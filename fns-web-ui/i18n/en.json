@@ -1,0 +1,563 @@
+{
+  "Common": {
+    "appName": "Fitness Management System",
+    "productName": "Fitness Management System",
+    "toggleSidebar": "Toggle sidebar",
+    "logout": "Log out",
+    "goBack": "Go back",
+    "view": "View",
+    "edit": "Edit",
+    "add": "Add"
+  },
+  "Navigation": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "intermediaries": "Intermediaries",
+    "suppliers": "Suppliers",
+    "containers": "Containers",
+    "items": "Items",
+    "commitments": "Commitments",
+    "sellerLocations": "Seller Locations",
+    "settings": "Settings"
+  },
+  "Auth": {
+    "welcomeBack": "Welcome back",
+    "loginDescription": "Enter your credentials to access your account",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "validation": {
+      "emailRequired": "Email is required",
+      "invalidEmail": "Invalid email",
+      "passwordMin": "Password must be at least 6 characters"
+    }
+  },
+  "Errors": {
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "invalidCredentials": "Invalid email or password",
+    "sessionExpired": "Your session has expired. Please sign in again."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist or was moved.",
+    "goToDashboard": "Go to Dashboard"
+  },
+  "Unauthorized": {
+    "title": "Access Denied",
+    "invalidRoleDescription": "Your account role is not authorized to access the Supplier Management System.",
+    "noPermissionDescription": "You don't have permission to access this page.",
+    "invalidRoleHint": "Are you looking for the Equip-Bid Bidder platform? Please use the main platform.",
+    "genericHint": "Please contact your administrator if you believe this is an error.",
+    "returnToEquipBid": "Return to Equip-Bid",
+    "returnToLogin": "Return to Login",
+    "signOut": "Sign Out"
+  },
+  "Routes": {
+    "users": "Users",
+    "intermediaries": "Intermediaries",
+    "suppliers": "Suppliers",
+    "containers": "Containers",
+    "commitments": "Commitments",
+    "sellerLocations": "Seller Locations",
+    "items": "Items",
+    "update": "Update",
+    "create": "Create",
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "profile": "Profile"
+  },
+  "Locale": {
+    "title": "Language",
+    "hint": "Choose your preferred language",
+    "english": "English",
+    "chinese": "Chinese (Simplified)"
+  },
+  "Table": {
+    "emptyTitle": "No results",
+    "emptyDescription": "No data matches your current filters or criteria.",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "Timezone": {
+    "placeholder": "Select timezone",
+    "empty": "No timezone found.",
+    "currentTime": "Current time"
+  },
+  "Countries": {
+    "USA": "United States",
+    "CN": "China"
+  },
+  "Forms": {
+    "phoneNumber": "Phone number",
+    "labels": {
+      "commitment": "Commitment",
+      "supplier": "Supplier",
+      "intermediary": "Intermediary",
+      "destination": "Destination",
+      "destinationSellerLocation": "Destination (Seller Location)",
+      "shipmentDate": "Shipment Date",
+      "trackingInformation": "Tracking Information",
+      "containers": "Containers",
+      "startDate": "Start Date",
+      "notesOptional": "Notes (Optional)",
+      "emailAddress": "Email Address",
+      "email": "Email",
+      "role": "Role",
+      "name": "Name",
+      "address": "Address",
+      "country": "Country",
+      "city": "City",
+      "state": "State",
+      "zipCode": "Zip Code",
+      "capacityLimit": "Capacity Limit",
+      "notes": "Notes",
+      "contactName": "Contact Name",
+      "companyName": "Company Name",
+      "preferredContact": "Preferred Contact",
+      "phoneWhatsApp": "Phone / WhatsApp",
+      "status": "Status",
+      "depositsEnabled": "Deposits Enabled",
+      "note": "Note",
+      "scRate": "SC Rate (%)",
+      "icRate": "IC Rate (%)",
+      "snRate": "SN Rate (%)",
+      "optionalNotes": "Optional notes",
+      "contact": "Contact",
+      "addressRegion": "Address & Region",
+      "notesSection": "Notes"
+    },
+    "placeholders": {
+      "selectSupplier": "Select supplier",
+      "selectDestination": "Select destination",
+      "selectShipmentDate": "Select shipment date",
+      "trackingExample": "e.g. https://track.example.com/CNTR-001",
+      "selectCommitmentOrDirect": "Select a commitment or create a direct container",
+      "noneDirectContainer": "None — direct container",
+      "noneCreateDirect": "None — create a direct container",
+      "linkingHint": "Linking to a commitment auto-fills supplier, intermediary, and destination. Choose \"None\" for a standalone container.",
+      "loadingCommitments": "Loading commitments...",
+      "noCommitmentsWithSlots": "No commitments with available slots",
+      "remainingLeft": "{remaining}/{total} left",
+      "noLimit": "No limit",
+      "trackingHint": "Tracking URL or reference number for the shipment.",
+      "selectSupplierCommitment": "Select supplier",
+      "selectDestinationCommitment": "Select destination",
+      "containersExample": "e.g. 1",
+      "selectStartDate": "Select start date",
+      "notesOptional": "Additional notes (optional)",
+      "capacityPlaceholder": "10",
+      "optionalNotes": "Optional notes",
+      "emailPlaceholder": "name@company.com",
+      "supplierName": "Supplier name",
+      "selectContactMethod": "Select contact method",
+      "selectStatus": "Select status",
+      "phoneExample": "138 XXX XXXX",
+      "selectCountry": "Select country",
+      "fullAddress": "Full address"
+    },
+    "actions": {
+      "addIntermediary": "Add Intermediary",
+      "addingIntermediary": "Adding...",
+      "addSupplier": "Add Supplier",
+      "addingSupplier": "Adding...",
+      "addContainer": "Add Container",
+      "addingContainer": "Adding...",
+      "createCommitment": "Create Commitment",
+      "creatingCommitment": "Creating...",
+      "save": "Save",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "removeFile": "Remove file"
+    },
+    "select": {
+      "direct": "Direct",
+      "linkToCommitment": "Link to commitment",
+      "noSuppliersAvailable": "No suppliers available"
+    },
+    "tooltips": {
+      "scRate": "Supplier Commission (e.g. 10%)",
+      "icRate": "Intermediary Commission (e.g. 10%)",
+      "snRate": "Seller Net (e.g. 10%)"
+    }
+  },
+  "AdminQuickActions": {
+    "title": "Common tasks",
+    "addIntermediary": "Add intermediary",
+    "addIntermediaryDesc": "Create the intermediary account and email login details",
+    "createCommitment": "Create commitment",
+    "createCommitmentDesc": "Assign a supplier to a seller location with a container quota",
+    "sellerLocations": "Seller locations",
+    "sellerLocationsDesc": "Edit capacity, status, and notes per location",
+    "viewIntermediaries": "Intermediaries",
+    "viewIntermediariesDesc": "Open the directory of intermediaries and their suppliers"
+  },
+  "UsersTable": {
+    "name": "Name",
+    "email": "Email",
+    "company": "Company",
+    "role": "Role",
+    "status": "Status",
+    "statusActive": "Active",
+    "statusDisabled": "Disabled"
+  },
+  "IntermediariesTable": {
+    "name": "Name",
+    "companyName": "Company Name",
+    "supplierCount": "Supplier Count",
+    "preferredContact": "Preferred Contact",
+    "status": "Status",
+    "actions": "Actions",
+    "view": "View intermediary",
+    "edit": "Edit intermediary"
+  },
+  "SuppliersTable": {
+    "name": "Name",
+    "email": "Email",
+    "scRate": "SC Rate",
+    "icRate": "IC Rate",
+    "snRate": "SN Rate",
+    "depositsEnabled": "Deposits Enabled",
+    "actions": "Actions",
+    "edit": "Edit supplier",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "SellerLocationsTable": {
+    "name": "Name",
+    "city": "City",
+    "state": "State",
+    "capacityLimit": "Capacity Limit",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit seller location"
+  },
+  "Items": {
+    "match": {
+      "pending": "Pending",
+      "matched": "Matched",
+      "new": "New",
+      "skipped": "Skipped"
+    },
+    "columns": {
+      "item": "Item",
+      "container": "Container",
+      "supplier": "Supplier",
+      "qty": "Qty",
+      "condition": "Condition",
+      "status": "Status"
+    }
+  },
+  "Pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Suppliers, intermediaries, commitments, and containers.",
+      "unableToLoadTitle": "Unable to load dashboard",
+      "unableToLoadDescription": "Your dashboard could not be loaded. Please try again later."
+    },
+    "users": {
+      "title": "Users",
+      "description": "View all users in the system"
+    },
+    "intermediaries": {
+      "title": "Intermediaries",
+      "description": "Manage and view all intermediaries in the system",
+      "create": "Add Intermediary"
+    },
+    "sellerLocations": {
+      "title": "Seller Locations",
+      "description": "View and update seller location capacity, status, and notes"
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "description": "Manage suppliers linked to your intermediary account",
+      "create": "Add Supplier"
+    },
+    "items": {
+      "title": "Items",
+      "description": "Items in your assigned containers"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage your account and capacity settings",
+      "capacityTitle": "Capacity",
+      "capacityDescription": "{used} of {limit} used. Resets on {date}.",
+      "maxCapacityLabel": "Capacity limit",
+      "saving": "Saving...",
+      "save": "Save",
+      "capacityTooLow": "Capacity cannot be less than current usage",
+      "capacityUpdated": "Capacity updated",
+      "capacityUpdateFailed": "Failed to update capacity"
+    },
+    "containers": {
+      "title": "Containers",
+      "description": "View all containers, track shipments, and manage check-ins",
+      "descriptionSeller": "View your assigned containers and check them in on arrival",
+      "descriptionIntermediary": "View containers and check them in on arrival",
+      "create": "Add Container",
+      "update": "Update Container",
+      "notFoundTitle": "Container not found",
+      "notFoundDescription": "The container you're looking for doesn't exist or was removed.",
+      "addedSuccess": "Container added successfully",
+      "updateSuccess": "Container updated successfully",
+      "updateFailed": "Failed to update container",
+      "addFailed": "Failed to add container",
+      "totalContainers": "Total Containers",
+      "inTransit": "In Transit",
+      "checkedIn": "Checked In",
+      "filterByStatus": "Filter by status",
+      "allStatuses": "All Statuses",
+      "showingCount": "Showing {filtered} of {total} containers"
+    },
+    "commitments": {
+      "title": "Commitments",
+      "adminDescription": "Manage and view all commitments in the system",
+      "sellerDescription": "Supplier commitments and capacity",
+      "intermediaryDescription": "Your supplier commitments and destinations",
+      "create": "Create Commitment",
+      "createDescription": "Create a new commitment",
+      "add": "Add Commitment",
+      "update": "Update Commitment",
+      "notFoundTitle": "Commitment not found",
+      "notFoundDescription": "The commitment you're looking for doesn't exist or was removed.",
+      "createdSuccess": "Commitment created successfully",
+      "createFailed": "Failed to create commitment",
+      "updatedSuccess": "Commitment updated successfully",
+      "updateFailed": "Failed to update commitment",
+      "deletedSuccess": "Commitment deleted successfully",
+      "deleteFailed": "Failed to delete commitment",
+      "capacityOverview": "Capacity Overview",
+      "sellersAtCapacity": "{count} seller(s) at capacity",
+      "viewSellerLocations": "View seller locations"
+    },
+    "intermediary": {
+      "addedSuccess": "Intermediary added successfully",
+      "updateSuccess": "Intermediary updated successfully",
+      "updateFailed": "Failed to update intermediary",
+      "addFailed": "Failed to add intermediary",
+      "create": "Add Intermediary",
+      "update": "Update Intermediary",
+      "notFoundTitle": "Intermediary not found",
+      "notFoundDescription": "The intermediary you're looking for doesn't exist or was removed."
+    },
+    "supplier": {
+      "create": "Add Supplier",
+      "update": "Update Supplier",
+      "notFoundTitle": "Supplier not found",
+      "notFoundDescription": "The supplier you're looking for doesn't exist or was removed.",
+      "accessDeniedTitle": "Access denied",
+      "accessDeniedDescription": "You don't have permission to edit this supplier.",
+      "addedSuccess": "Supplier added successfully",
+      "updateSuccess": "Supplier updated successfully",
+      "updateFailed": "Failed to update supplier",
+      "addFailed": "Failed to add supplier",
+      "unableToLoadIntermediary": "Unable to load intermediary. Please try again."
+    },
+    "sellerLocation": {
+      "update": "Update Seller Location",
+      "notFoundTitle": "Seller location not found",
+      "notFoundDescription": "The seller location you're looking for doesn't exist or was removed.",
+      "updatedSuccess": "Seller location updated successfully",
+      "updateFailed": "Failed to update seller location"
+    },
+    "dashboardSeller": {
+      "title": "Dashboard",
+      "description": "Containers, capacity, and recent activity.",
+      "unableToLoadTitle": "Unable to load dashboard",
+      "unableToLoadDescription": "Your dashboard could not be loaded. Please try again later.",
+      "incoming": "Incoming",
+      "onsite": "Checked in",
+      "arrivingToday": "Arriving today",
+      "activeSuppliers": "Suppliers",
+      "noSuppliersYet": "None yet",
+      "containers": "containers",
+      "recentActivity": "Recent activity",
+      "noRecentActivity": "None yet",
+      "shipmentStatus": {
+        "inTransit": "In transit",
+        "checkedIn": "Checked in"
+      },
+      "activity": {
+        "type": {
+          "container_shipped": "Container"
+        },
+        "headlineStatus": "{status} · #{id}",
+        "subLine": "{supplier} · {date}"
+      }
+    },
+    "dashboardIntermediary": {
+      "title": "Dashboard",
+      "description": "Suppliers, locations, containers, commitments.",
+      "unableToLoadTitle": "Unable to load dashboard",
+      "unableToLoadDescription": "Your dashboard could not be loaded. Please try again later.",
+      "recentActivity": "Recent activity",
+      "topSuppliers": "Suppliers",
+      "withContainerCount": "{count} containers",
+      "noActivity": "None yet",
+      "noSuppliers": "None yet",
+      "shipmentStatus": {
+        "inTransit": "In transit",
+        "checkedIn": "Checked in"
+      },
+      "activity": {
+        "type": {
+          "container_shipped": "Container update"
+        },
+        "detailLine": "Container #{id} · {status}",
+        "supplierLine": "{supplier}"
+      }
+    },
+    "dashboardSupplier": {
+      "title": "Dashboard",
+      "description": "Containers and commitments.",
+      "unableToLoadTitle": "Unable to load dashboard",
+      "unableToLoadDescription": "Your dashboard could not be loaded. Please try again later.",
+      "intermediaryLabel": "Intermediary",
+      "statTotalContainers": "Containers",
+      "statContainersSub": "{inTransit} transit · {checkedIn} in",
+      "statOpenCommitments": "Open",
+      "statPartial": "Partial",
+      "statFulfilled": "Fulfilled",
+      "statSuppliers": "Suppliers",
+      "recentContainers": "Recent containers",
+      "recentCommitments": "Recent commitments",
+      "noneContainers": "None yet",
+      "noneCommitments": "None yet",
+      "statusOpen": "Open",
+      "statusPartial": "Partial",
+      "statusFulfilled": "Fulfilled"
+    },
+    "empty": {
+      "noLocationsTitle": "No locations",
+      "noLocationsDescription": "This intermediary has no commitments to seller locations yet.",
+      "noSuppliersLinkedTitle": "No suppliers",
+      "noSuppliersLinkedDescription": "No suppliers are linked to this intermediary yet.",
+      "noTimelineEventsTitle": "No timeline events",
+      "noTimelineEventsDescription": "Timeline events will appear here as status changes are recorded.",
+      "noManifestDataTitle": "No manifest data",
+      "noManifestDataDescription": "Manifest matching data will appear once the manifest is uploaded and processed.",
+      "manifestNotStartedTitle": "Manifest matching not started",
+      "manifestNotStartedDescription": "Items will appear once the manifest is uploaded and processed.",
+      "noEventsRecordedTitle": "No events recorded yet",
+      "noEventsRecordedDescription": "Add an event to track status changes for this container."
+    },
+    "containersDetail": {
+      "editContainer": "Edit Container",
+      "status": "Status",
+      "details": "Details",
+      "shipmentDate": "Shipment Date",
+      "commitment": "Commitment",
+      "supplier": "Supplier",
+      "intermediary": "Intermediary",
+      "destination": "Destination",
+      "supplierEmail": "Supplier Email",
+      "trackingInformation": "Tracking Information",
+      "checkIn": "Check In",
+      "checkInSuccess": "Container checked in successfully",
+      "checkInFailed": "Failed to check in container",
+      "moreActions": "More actions",
+      "manifest": "Manifest",
+      "manifestFormatHint": "Excel, CSV, PDF. max 100MB",
+      "currentFile": "Current",
+      "uploadManifest": "Upload manifest",
+      "manifestUploading": "Uploading…",
+      "manifestPleaseWait": "Please wait",
+      "manifestDropHint": "Drop file here or click",
+      "replaceManifest": "Replace manifest",
+      "changeManifest": "Change file",
+      "downloadManifest": "Download manifest",
+      "manifestUploadSuccess": "Manifest uploaded successfully",
+      "manifestUploadFailed": "Failed to upload manifest",
+      "manifestDownloadFailed": "No manifest found or download failed",
+      "removeFile": "Remove file"
+    },
+    "commitmentDetail": {
+      "overview": "Overview",
+      "details": "Details",
+      "startDate": "Start Date",
+      "containers": "Containers",
+      "supplierEmail": "Supplier Email",
+      "notes": "Notes",
+      "edit": "Edit",
+      "delete": "Delete",
+      "moreActions": "More actions"
+    },
+    "commitmentsTable": {
+      "commitmentNumber": "Commitment #",
+      "supplier": "Supplier",
+      "intermediary": "Intermediary",
+      "destination": "Destination",
+      "containers": "Containers",
+      "status": "Status",
+      "statusOpen": "Open",
+      "statusPartial": "Partial",
+      "statusFulfilled": "Fulfilled",
+      "startDate": "Start Date",
+      "start": "Start",
+      "actions": "Actions",
+      "view": "View commitment",
+      "edit": "Edit commitment",
+      "delete": "Delete commitment",
+      "deleteTitle": "Delete Commitment",
+      "deleteConfirmation": "Are you sure you want to delete this commitment? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "deleting": "Deleting..."
+    },
+    "containersTable": {
+      "containerNumber": "Container #",
+      "supplier": "Supplier",
+      "intermediary": "Intermediary",
+      "destination": "Destination",
+      "shipmentDate": "Shipment Date",
+      "commitment": "Commitment",
+      "status": "Status",
+      "downloadManifest": "Download manifest",
+      "manifestDownloadFailed": "No manifest found or download failed",
+      "actions": "Actions",
+      "view": "View container",
+      "edit": "Edit container"
+    },
+    "intermediaryDetail": {
+      "overview": "Overview",
+      "suppliers": "Suppliers",
+      "locations": "Locations",
+      "supplierCount": "{count} supplier",
+      "supplierCount_plural": "{count} suppliers",
+      "sellerLocationsTitle": "Seller Locations",
+      "sellerLocationsDescription": "Locations where this intermediary's suppliers have commitments",
+      "suppliersCardTitle": "Suppliers",
+      "suppliersCardDescription": "Suppliers managed by this intermediary"
+    },
+    "locationsTab": {
+      "location": "Location",
+      "cityState": "City, State",
+      "supplier": "Supplier",
+      "commitment": "Commitment",
+      "status": "Status"
+    },
+    "sellerCommitment": {
+      "capacity": "Capacity"
+    },
+    "intermediaryCommitment": {
+      "overview": "Overview",
+      "capacity": "Capacity",
+      "activeSuppliers": "Active Suppliers",
+      "activeLocations": "Active Locations",
+      "totalContainers": "Total Containers",
+      "pendingCommitments": "Pending Commitments",
+      "yourCommitments": "Your Commitments",
+      "subTotalSuppliers": "Total suppliers",
+      "subSellerLocations": "Seller locations",
+      "subAllTime": "All time",
+      "subAwaitingAction": "Awaiting action"
+    },
+    "adminDashboard": {
+      "statSuppliers": "Suppliers",
+      "statIntermediaries": "Intermediaries",
+      "statCommitments": "Open commitments",
+      "statContainers": "Containers",
+      "statContainersSub": "{inTransit} in transit"
+    }
+  }
+}
