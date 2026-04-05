@@ -13,10 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { CloudUpload, FileType, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  MANIFEST_ALLOWED_EXTENSIONS,
-  isManifestFileValid,
-} from "../schema";
+import { isManifestFileValid, MANIFEST_ALLOWED_EXTENSIONS } from "@/app/(dashboard)/containers/components/schema";
 
 export interface ManifestUploadFieldProps {
   value: File | null;

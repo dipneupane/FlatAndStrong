@@ -14,11 +14,11 @@ import {
 import type { ContainerList } from "@/store/slices/containers/types";
 import { FieldGroup } from "@/components/ui/field";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { ContainerFormFields } from "./container-form-fields";
 import { ManifestUploadField } from "../manifest/manifest-upload-field";
 import { EMPTY_READY } from "@/types/async-data";
+import { ExerciseFormFields } from "./exercise-form-fields";
 
-export function ContainerEditForm({
+export function ExerciseEditForm({
   initialData,
   onUpdate,
   isUpdating = false,
@@ -41,7 +41,7 @@ export function ContainerEditForm({
         <CardContent>
           <form id="edit-form" onSubmit={onSubmit(onUpdate)}>
             <FieldGroup className="grid gap-6 sm:grid-cols-2">
-              <ContainerFormFields
+              <ExerciseFormFields
                 isEditMode
                 suppliers={EMPTY_READY}
                 sellerLocations={EMPTY_READY}

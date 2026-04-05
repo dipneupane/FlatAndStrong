@@ -11,7 +11,7 @@ import {
   type ContainerForm,
 } from "@/app/(dashboard)/containers/components/schema";
 import { FormPageLayout } from "@/components/shared/form-page-layout";
-import { ContainerCreateForm } from "@/app/(dashboard)/containers/components/forms/container-create-form";
+import { ExerciseCreateForm } from "../components/forms/exercise-create-form";
 
 export default function CreateContainerPage() {
   const t = useTranslations("Pages.containers");
@@ -41,7 +41,7 @@ export default function CreateContainerPage() {
 
   return (
     <FormPageLayout title={t("create")} backHref={ROUTES.CONTAINERS.LIST}>
-      <ContainerCreateForm
+      <ExerciseCreateForm
         onCreate={handleCreate}
         isCreating={isCreating || isPending}
       />

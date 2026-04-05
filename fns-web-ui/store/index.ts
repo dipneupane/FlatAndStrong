@@ -1,3 +1,4 @@
+
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { rtkQueryErrorLogger } from "./rtkQueryErrorLogger";
@@ -8,7 +9,8 @@ import { commitmentsApi } from "./slices/commitments";
 import { sellerLocationsApi } from "./slices/seller-locations";
 import { sellerSettingsApi } from "./slices/seller-settings";
 import { dashboardApi } from "./slices/dashboard";
-import { masterApi } from "./slices/master";
+import { masterApi } from "./services/master";
+import { exerciseCatalogApi } from "./services/exerrciseCatalog";
 import { settingsReducer } from "./slices/settings";
 
 export const store = configureStore({
@@ -21,6 +23,7 @@ export const store = configureStore({
     [sellerSettingsApi.reducerPath]: sellerSettingsApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [masterApi.reducerPath]: masterApi.reducer,
+    [exerciseCatalogApi.reducerPath]: exerciseCatalogApi.reducer,
     settings: settingsReducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -33,6 +36,7 @@ export const store = configureStore({
       sellerLocationsApi.middleware,
       sellerSettingsApi.middleware,
       dashboardApi.middleware,
+      exerciseCatalogApi.middleware,
       masterApi.middleware,
     ]),
 });

@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
 import { CommitmentOverviewCard } from "@/components/shared/commitment-overview";
 import { FieldSkeleton } from "@/components/shared/skeletons/field-skeleton";
-import type { ContainerForm } from "../schema";
+import type { ContainerForm } from "../../../exercise-management/components/schema";
 import type { AsyncItems } from "@/types/async-data";
 import type { SupplierList } from "@/store/slices/suppliers/types";
 import type { SellerList } from "@/store/slices/seller-locations/types";

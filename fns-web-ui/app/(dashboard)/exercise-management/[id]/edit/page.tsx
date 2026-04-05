@@ -17,7 +17,7 @@ import { NoContent } from "@/components/shared/no-content";
 import { FormSkeleton } from "@/components/shared/skeletons/form-skeleton";
 import { FormPageLayout } from "@/components/shared/form-page-layout";
 import { Package } from "lucide-react";
-import { ContainerEditForm } from "@/app/(dashboard)/containers/components/forms/container-edit-form";
+import { ContainerEditForm } from "@/app/(dashboard)/containers/components/forms/exercise-edit-form";
 
 export default function EditContainerPage() {
   const t = useTranslations("Pages.containers");

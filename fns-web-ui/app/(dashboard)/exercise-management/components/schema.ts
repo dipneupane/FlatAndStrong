@@ -4,9 +4,7 @@ import type {
   ContainerList,
   ContainerUpdateRequest,
 } from "@/store/slices/containers/types";
-import {
-  type ShipmentStatus
-} from "@/store/slices/containers/types";
+import { type ShipmentStatus } from "@/store/slices/containers/types";
 import { z } from "zod";
 
 export const STATUS_LABELS: Record<ShipmentStatus, string> = {
@@ -22,34 +20,41 @@ export const STATUS_FILTER_OPTIONS = [
   { value: "BodyPosition", label: "BodyPosition" },
   { value: "Laterility", label: "Laterility" },
   { value: "PlaneOfMotion", label: "PlaneOfMotion" },
-  { value: "Variation", label: "Variation" }
+  { value: "Variation", label: "Variation" },
 ];
 
-
-export const ContainerFormSchema = z.object({
-  supplierInformationId: z.number().min(1, "Supplier is required"),
-  supplierName: z.string().min(1, "Supplier name is required"),
-  intermediaryInformationId: z.number().optional(),
-  intermediaryName: z.string().optional(),
-  sellerInformationId: z.number().min(1, "Seller location is required"),
-  sellerLocationName: z.string().min(1, "Seller location name is required"),
-  shipmentDate: z.string().min(1, "Shipment date is required"),
-  trackingInformation: z.string(),
-  commitmentId: z.number().nullable().optional(),
+export const ExerciseFormSchema = z.object({
+  parentExercise: z.string().min(1, "This field is required"),
+  restTimeInSeconds: z.string().min(1, "This field is required"),
+  uniqueName: z.string().min(1, "This field is required"),
+  displayName: z.string().min(1, "This field is required"),
+  slug: z.string().min(1, "This field is required"),
+  difficulty: z.string().min(1, "This field is required"),
+  exerciseType: z.string().min(1, "This field is required"),
+  movementPattern: z.string().min(1, "This field is required"),
+  bodyPosition: z.string().min(1, "This field is required"),
+  laterality: z.string().min(1, "This field is required"),
+  planeOfMotion: z.string().min(1, "This field is required"),
+  setsMin: z.string().min(1, "This field is required"),
+  setsMax: z.string().min(1, "This field is required"),
+  repetitionsMin: z.string().min(1, "This field is required"),
+  repetitionsMax: z.string().min(1, "This field is required"),
+  descriptions: z.string().min(1, "This field is required"),
+  cuesAndCommonMistakes: z.string().min(1, "This field is required"),
 });
 
-export type ContainerForm = z.infer<typeof ContainerFormSchema>;
+export type ExerciseForm = z.infer<typeof ExerciseFormSchema>;
 
-export const containerFormDefaults: ContainerForm = {
-  supplierInformationId: 0,
-  supplierName: "",
-  intermediaryInformationId: 0,
-  intermediaryName: "",
-  sellerInformationId: 0,
-  sellerLocationName: "",
-  shipmentDate: "",
-  trackingInformation: "",
-  commitmentId: null,
+export const exerciseFormDefaults: ExerciseForm = {
+  // restTimeInSeconds: 0,
+  // supplierName: "",
+  // intermediaryInformationId: 0,
+  // intermediaryName: "",
+  // sellerInformationId: 0,
+  // sellerLocationName: "",
+  // shipmentDate: "",
+  // trackingInformation: "",
+  // commitmentId: null,
 };
 
 export function containerEditDefaults(data: ContainerList): ContainerForm {
@@ -68,7 +73,9 @@ export function containerEditDefaults(data: ContainerList): ContainerForm {
   };
 }
 
-export function toContainerCreateRequest(data: ContainerForm): ContainerCreateRequest {
+export function toContainerCreateRequest(
+  data: ContainerForm,
+): ContainerCreateRequest {
   return {
     supplierInformationId: data.supplierInformationId,
     sellerInformationId: data.sellerInformationId,
@@ -80,7 +87,7 @@ export function toContainerCreateRequest(data: ContainerForm): ContainerCreateRe
 
 export function toContainerUpdateRequest(
   id: number,
-  data: ContainerForm
+  data: ContainerForm,
 ): ContainerUpdateRequest {
   return {
     id,

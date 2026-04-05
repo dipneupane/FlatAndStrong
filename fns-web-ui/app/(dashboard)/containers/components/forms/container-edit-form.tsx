@@ -10,12 +10,12 @@ import {
   ContainerFormSchema,
   containerEditDefaults,
   type ContainerForm,
-} from "../schema";
+} from "../../../exercise-management/components/schema";
 import type { ContainerList } from "@/store/slices/containers/types";
 import { FieldGroup } from "@/components/ui/field";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { ContainerFormFields } from "./container-form-fields";
-import { ManifestUploadField } from "../manifest/manifest-upload-field";
+import { ManifestUploadField } from "../../../exercise-management/components/manifest/manifest-upload-field";
 import { EMPTY_READY } from "@/types/async-data";
 
 export function ContainerEditForm({

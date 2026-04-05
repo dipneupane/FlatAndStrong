@@ -10,12 +10,12 @@ import {
   ContainerFormSchema,
   containerFormDefaults,
   type ContainerForm,
-} from "../schema";
+} from "../../../exercise-management/components/schema";
 import { FieldGroup } from "@/components/ui/field";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { ContainerFormFields } from "./container-form-fields";
-import { ManifestUploadField } from "../manifest/manifest-upload-field";
-import { useContainerFormData } from "../hooks/use-container-form-data";
+import { ManifestUploadField } from "../../../exercise-management/components/manifest/manifest-upload-field";
+import { useContainerFormData } from "../../../exercise-management/components/hooks/use-container-form-data";
 
 export function ContainerCreateForm({
   onCreate,
