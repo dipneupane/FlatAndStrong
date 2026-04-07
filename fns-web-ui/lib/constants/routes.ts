@@ -24,8 +24,8 @@ export const ROUTES = {
   },
     EXERCISE_MANAGEMENT: {
     LIST: `/exercise-management`,
-    DETAIL: (id: number | string) => `/containers/${id}`,
-    UPDATE: (id: number | string) => `/containers/${id}/edit`,
+    // DETAIL: (id: number | string) => `/exercise-management/${id}`,
+    UPDATE: (id: number | string) => `/exercise-management/${id}/edit`,
     CREATE: `/exercise-management/create`,
   },
   ITEMS: {

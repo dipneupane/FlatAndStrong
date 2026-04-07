@@ -33,7 +33,7 @@ function RowActionsCell({
   return (
     <RowActionsMenu>
       <RowActionLink
-        href={ROUTES.CONTAINERS.UPDATE(container.id)}
+        href={ROUTES.EXERCISE_MANAGEMENT.UPDATE(container.id)}
         icon={<Pencil className="size-4" />}
       >
         {"edit"}
@@ -52,16 +52,7 @@ export default function ExerciseManangementPage() {
   const columns: ColumnDef<exerciseDto>[] = [
     {
       header: "SN",
-      accessorKey: "id",
-      cell: ({ row }) => (
-        <ButtonLink
-          variant="link"
-          href={ROUTES.CONTAINERS.DETAIL(row.original.id)}
-          className="font-medium p-0 h-auto"
-        >
-          #{row.original.id}
-        </ButtonLink>
-      ),
+      accessorKey: "id"
     },
     { header: "Name", accessorKey: "exerciseName" },
     { header: "Difficulty", accessorKey: "difficultyLevel" },
