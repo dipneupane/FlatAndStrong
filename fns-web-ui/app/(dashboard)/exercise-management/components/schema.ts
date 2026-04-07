@@ -1,4 +1,5 @@
 import { toDateInputValue } from "@/lib/utils/date";
+import { exerciseGroupBy } from "@/store/services/exerrciseCatalog/types";
 import type {
   ContainerCreateRequest,
   ContainerList,
@@ -13,14 +14,14 @@ export const STATUS_LABELS: Record<ShipmentStatus, string> = {
 };
 
 export const STATUS_FILTER_OPTIONS = [
-  { value: "Exercise", label: "Exercise" },
-  { value: "Difficulty", label: "Difficulty" },
-  { value: "Type", label: "Type" },
-  { value: "Movement", label: "Movement" },
-  { value: "BodyPosition", label: "BodyPosition" },
-  { value: "Laterility", label: "Laterility" },
-  { value: "PlaneOfMotion", label: "PlaneOfMotion" },
-  { value: "Variation", label: "Variation" },
+  { value: exerciseGroupBy.Exercise, label: "Exercise" },
+  { value: exerciseGroupBy.Difficulty, label: "Difficulty" },
+  { value: exerciseGroupBy.ExerciseType, label: "Type" },
+  { value: exerciseGroupBy.MovementPattern, label: "Movement" },
+  { value: exerciseGroupBy.BodyPosition, label: "BodyPosition" },
+  { value: exerciseGroupBy.Laterality, label: "Laterility" },
+  { value: exerciseGroupBy.PlaneOfMotion, label: "PlaneOfMotion" },
+  { value: exerciseGroupBy.Variation, label: "Variation" },
 ];
 
 export const ExerciseFormSchema = z.object({

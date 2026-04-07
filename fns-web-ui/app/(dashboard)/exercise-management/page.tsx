@@ -3,9 +3,8 @@
 import { DataTable } from "@/components/shared/data-table";
 import { ListPageLayout } from "@/components/shared/list-page-layout";
 import {
-  RowActionButton,
   RowActionLink,
-  RowActionsMenu,
+  RowActionsMenu
 } from "@/components/shared/row-actions-menu";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -17,87 +16,40 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ROUTES } from "@/lib/constants/routes";
-import { formatDate } from "@/lib/utils/date";
-import { downloadFile } from "@/lib/utils/download";
-import { useGetContainersQuery } from "@/store/slices/containers";
-import type { ContainerList, ShipmentStatus } from "@/store/slices/containers/types";
-import { useLazyGetManifestDownloadUrlQuery } from "@/store/slices/manifest";
+import { useGetExercisesQuery } from "@/store/services/exerrciseCatalog";
+import { exerciseDto, exerciseGroupBy } from "@/store/services/exerrciseCatalog/types";
 import { fromQuery } from "@/types/async-data";
 import { ColumnDef } from "@tanstack/react-table";
-import { Download, Eye, LinkIcon, Pencil } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { ShipmentStatusBadge } from "./components/badges";
+import { Pencil } from "lucide-react";
+import { useMemo, useState } from "react";
 import { STATUS_FILTER_OPTIONS } from "./components/schema";
 
-function getStatusFilterLabel(value: string): string {
-  return value;
-}
-
 function RowActionsCell({
-  container,
-  canEdit
+  container
 }: {
-  container: ContainerList;
-  canEdit: boolean;
+  container: exerciseDto;
 }) {
-  const [getDownloadUrl] = useLazyGetManifestDownloadUrlQuery();
-
-  const handleDownloadManifest = async () => {
-    try {
-      const result = await getDownloadUrl(container.id);
-      if (result.data) {
-        const filename =
-          container.manifestFileName ?? `manifest_container-${container.id}.xlsx`;
-        downloadFile(result.data, filename);
-      } else if (result.error) {
-        toast.error("manifestDownloadFailed");
-      }
-    } catch {
-      toast.error("manifestDownloadFailed");
-    }
-  };
 
   return (
     <RowActionsMenu>
       <RowActionLink
-        href={ROUTES.CONTAINERS.DETAIL(container.id)}
-        icon={<Eye className="size-4" />}
+        href={ROUTES.CONTAINERS.UPDATE(container.id)}
+        icon={<Pencil className="size-4" />}
       >
-        {"view"}
+        {"edit"}
       </RowActionLink>
-      {container.manifestFileName && (
-        <RowActionButton
-          onClick={handleDownloadManifest}
-          icon={<Download className="size-4" />}
-        >
-          {"downloadManifest"}
-        </RowActionButton>
-      )}
-      {canEdit && (
-        <RowActionLink
-          href={ROUTES.CONTAINERS.UPDATE(container.id)}
-          icon={<Pencil className="size-4" />}
-        >
-          {"edit"}
-        </RowActionLink>
-      )}
+
     </RowActionsMenu>
   );
 }
 
 export default function ExerciseManangementPage() {
-  const containersQuery = useGetContainersQuery();
-  const containers = containersQuery.data ?? [];
-  const [statusFilter, setStatusFilter] = useState("All");
 
 
-  const filteredContainers =
-    statusFilter === "All"
-      ? containers
-      : containers.filter((c) => c.shipmentStatus === statusFilter);
-
-  const columns: ColumnDef<ContainerList>[] = [
+  const [statusFilter, setStatusFilter] = useState(exerciseGroupBy.Exercise);
+  const { data: exerciseListData, isFetching } = useGetExercisesQuery(statusFilter, { refetchOnMountOrArgChange: true });
+  const exerciseList = useMemo(() => exerciseListData ?? [], [exerciseListData])
+  const columns: ColumnDef<exerciseDto>[] = [
     {
       header: "SN",
       accessorKey: "id",
@@ -111,47 +63,30 @@ export default function ExerciseManangementPage() {
         </ButtonLink>
       ),
     },
-    { header: "Name", accessorKey: "supplierName" },
-    { header: "Difficulty", accessorKey: "intermediaryName" },
-    { header: "Type", accessorKey: "sellerLocation" },
+    { header: "Name", accessorKey: "exerciseName" },
+    { header: "Difficulty", accessorKey: "difficultyLevel" },
+    { header: "Type", accessorKey: "exerciseType" },
     {
       header: "Movement",
-      cell: ({ row }) => formatDate(row.original.shipmentDate),
+      accessorKey: "movementPattern",
     },
     {
       header: "BodyPosition",
-      cell: ({ row }) =>
-        row.original.commitmentId ? (
-          <ButtonLink
-            variant="link"
-            href={ROUTES.COMMITMENTS.DETAIL(row.original.commitmentId)}
-            className="p-0 h-auto gap-1"
-          >
-            <LinkIcon className="size-3" />
-            #{row.original.commitmentId}
-          </ButtonLink>
-        ) : (
-          <Badge variant="outline" className="text-xs text-muted-foreground">
-            Direct
-          </Badge>
-        ),
+      accessorKey: "bodyPosition"
     },
     {
       header: "Laterility",
-      cell: ({ row }) => (
-        <ShipmentStatusBadge value={row.original.shipmentStatus as ShipmentStatus} />
-      ),
+      accessorKey: "laterality"
     },
     {
       header: "Plane of Motion",
-      cell: ({ row }) => (
-        <ShipmentStatusBadge value={row.original.shipmentStatus as ShipmentStatus} />
-      ),
+      accessorKey: "planeOfMotion"
     },
     {
       header: "Is Active",
+      accessorKey: "isActive",
       cell: ({ row }) => (
-        <ShipmentStatusBadge value={row.original.shipmentStatus as ShipmentStatus} />
+        <Badge variant={row.original.isActive ? "default" : "destructive"}>{row.original.isActive ? "Yes" : "No"}</Badge>
       ),
     },
     {
@@ -160,12 +95,10 @@ export default function ExerciseManangementPage() {
       cell: ({ row }) => (
         <RowActionsCell
           container={row.original}
-          canEdit={true}
         />
       ),
     },
   ];
-
 
   return (
     <ListPageLayout
@@ -181,29 +114,43 @@ export default function ExerciseManangementPage() {
         </p>
         <Select
           value={statusFilter}
-          onValueChange={(v) => setStatusFilter(v ?? "Exercise")}
+          onValueChange={(v) => setStatusFilter(v ?? exerciseGroupBy.Exercise)}
         >
           <SelectTrigger className="w-full sm:w-[200px]">
             <SelectValue
               placeholder={"filterByStatus"}
-              display={getStatusFilterLabel(statusFilter)}
+              display={exerciseGroupBy[statusFilter]}
             />
           </SelectTrigger>
           <SelectContent>
             {STATUS_FILTER_OPTIONS.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
-                {getStatusFilterLabel(opt.value)}
+                {exerciseGroupBy[opt.value]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
       </div>
+      {
+        exerciseList.map((item) => {
+          return (
+            <div key={item.groupName}>
+              <h2 className="text-lg font-semibold mb-2">{item.groupName}</h2>
 
-      <DataTable
-        columns={columns}
-        source={fromQuery({ data: filteredContainers, isLoading: containersQuery.isLoading })}
-      />
+              <DataTable
+                columns={columns}
+                source={fromQuery({
+                  data: item.exercises, // ✅ full array
+                  isLoading: isFetching,
+                })}
+              />
+            </div>
+          );
+        })
+      }
+
+
     </ListPageLayout>
   );
 }
