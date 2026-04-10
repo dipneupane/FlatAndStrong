@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addExerciseReqDto, exercisesListDto } from "./types";
+import { addEquipmentReq, addExerciseReqDto, addFitnessGoadReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -23,7 +23,184 @@ export const exerciseCatalogApi = createApi({
         response.data,
       providesTags: [],
     }),
+    getExerciseById: builder.query<exerciseByIdDto, number>({
+      query: (id) => `/ExerciseCatalog/getExerciseById?id=${id}`,
+      transformResponse: (response: ApiResponse<exerciseByIdDto>) =>
+        response.data,
+      providesTags: [],
+    }),
+    updateActiveStatus: builder.mutation<boolean, number>({
+      query: (id) => ({
+        url: `/ExerciseCatalog/updateActiveStatus?id=${id}`,
+        method: "PUT",
+        // body,
+      }),
+      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      invalidatesTags: [],
+    }),
+    getMuscle: builder.query<muscleDto[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getMuscle?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<muscleDto[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addMuscle: builder.mutation<boolean, addMuscleReq>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/AddExercise",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteMuscle: builder.mutation<boolean, number>({
+      query: (id) => ({
+        url: `/ExerciseCatalog/Delete?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      invalidatesTags: [],
+    }),
+    getEquipment: builder.query<equipmentDto[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<equipmentDto[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addEquipment: builder.mutation<boolean, addEquipmentReq>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/AddExercise",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteEquipment: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/ExerciseCatalog/deleteEquipment?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+     getContraindication: builder.query<contraindication[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<contraindication[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addContraindication: builder.mutation<string, addExerciseReqDto>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/getContraindication",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteContraindication: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/Container/deleteContraindication?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+     getFitnessGoal: builder.query<fitnessGoalDto[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<fitnessGoalDto[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addFitnessGoal: builder.mutation<string, addFitnessGoadReq>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/addFitnessGoal",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteFitnessGoal: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/ExerciseCatalog/deleteFitnessGoal?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+     getFitnessLevel: builder.query<fitnessLevelDto[], number>({
+      query: (groupBy) => `/ExerciseCatalog/GetExercise?groupBy=${groupBy}`,
+      transformResponse: (response: ApiResponse<fitnessLevelDto[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addFitnessLevel: builder.mutation<string, addExerciseReqDto>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/AddExercise",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteFitnessLevel: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/Container/Delete?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+     getWorkoutType: builder.query<exercisesListDto[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<exercisesListDto[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addWorkoutType: builder.mutation<string, addWorkoutReq>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/addWorkoutType",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteWorkoutType: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/exerciseCatalog/deleteWorkoutType?id=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
   }),
 });
 
-export const { useAddExerciseMutation ,useGetExercisesQuery} = exerciseCatalogApi;
+export const { 
+  useAddExerciseMutation,
+   useGetExercisesQuery,
+   useGetExerciseByIdQuery,
+   useUpdateActiveStatusMutation,
+   useGetMuscleQuery,
+   useAddMuscleMutation,
+   useDeleteMuscleMutation,
+   useGetEquipmentQuery,
+   useAddEquipmentMutation,
+   useDeleteEquipmentMutation,
+   useGetContraindicationQuery,
+   useAddContraindicationMutation,
+   useDeleteContraindicationMutation,
+   useGetFitnessGoalQuery,
+   useAddFitnessGoalMutation,
+   useDeleteFitnessGoalMutation,
+   useGetFitnessLevelQuery,
+   useAddFitnessLevelMutation,
+   useDeleteFitnessLevelMutation,
+   useGetWorkoutTypeQuery,
+   useAddWorkoutTypeMutation,
+   useDeleteWorkoutTypeMutation
+   } =
+  exerciseCatalogApi;

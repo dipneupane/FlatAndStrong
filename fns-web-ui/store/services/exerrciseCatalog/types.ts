@@ -46,3 +46,66 @@ export enum exerciseGroupBy {
   PlaneOfMotion = 7,
   Variation = 8,
 }
+
+export type exerciseByIdDto = {
+  id: number;
+  items: [
+    {
+      title: string;
+      count: number;
+      isComplete: boolean;
+    },
+  ];
+  isComplete: boolean;
+};
+
+export type muscleDto = {
+  id: number;
+  muscle: string;
+  musclePair: string;
+};
+
+export type addMuscleReq = {
+  exerciseId: number;
+  muscleId: number;
+  musclePairId: number;
+};
+
+export type equipmentDto = {
+  id: number;
+  equipment: string;
+};
+
+export type addEquipmentReq = {
+  exerciseId: number;
+  equipmentId: number;
+};
+
+export type contraindication = {
+  id: number;
+  injury: string;
+};
+
+export type addContraindicationReq = {
+  exerciseId: number;
+  injuryId: number;
+};
+
+export type fitnessGoalDto = {
+  id: number;
+  fitnessGoal: string;
+};
+
+export type addFitnessGoadReq = {
+  exerciseId: number;
+  fitnessGoalId: number;
+};
+
+export type addWorkoutReq = {
+  exerciseId: number;
+  workTypeId: number;
+};
+export type fitnessLevelDto = {
+  id: number;
+  fitnessLevel: string;
+};
