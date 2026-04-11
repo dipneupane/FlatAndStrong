@@ -29,13 +29,13 @@ export const exerciseCatalogApi = createApi({
         response.data,
       providesTags: [],
     }),
-    updateActiveStatus: builder.mutation<boolean, number>({
+    updateActiveStatus: builder.mutation<string, number>({
       query: (id) => ({
         url: `/ExerciseCatalog/updateActiveStatus?id=${id}`,
         method: "PUT",
         // body,
       }),
-      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
     getMuscle: builder.query<muscleDto[], number>({
@@ -44,21 +44,21 @@ export const exerciseCatalogApi = createApi({
         response.data,
       providesTags: [],
     }),
-    addMuscle: builder.mutation<boolean, addMuscleReq>({
+    addMuscle: builder.mutation<string, addMuscleReq>({
       query: (body) => ({
         url: "/ExerciseCatalog/AddExercise",
         method: "POST",
         body,
       }),
-      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-    deleteMuscle: builder.mutation<boolean, number>({
+    deleteMuscle: builder.mutation<string, number>({
       query: (id) => ({
         url: `/ExerciseCatalog/Delete?id=${id}`,
         method: "DELETE",
       }),
-      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
     getEquipment: builder.query<equipmentDto[], number>({
@@ -67,13 +67,13 @@ export const exerciseCatalogApi = createApi({
         response.data,
       providesTags: [],
     }),
-    addEquipment: builder.mutation<boolean, addEquipmentReq>({
+    addEquipment: builder.mutation<string, addEquipmentReq>({
       query: (body) => ({
         url: "/ExerciseCatalog/AddExercise",
         method: "POST",
         body,
       }),
-      transformResponse: (response: ApiResponse<boolean>) => response.data,
+      transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
     deleteEquipment: builder.mutation<string, number>({

@@ -1,43 +1,62 @@
-import { Button } from '@/components/ui/button';
-import { useGetExerciseByIdQuery } from '@/store/services/exerrciseCatalog'
+import { useGetExerciseByIdQuery, useUpdateActiveStatusMutation } from '@/store/services/exerrciseCatalog';
 import { useParams } from 'next/navigation';
-import React, { useMemo } from 'react'
-import { FaCheck } from "react-icons/fa";
-import { CiEdit } from "react-icons/ci";
+import { useMemo } from 'react';
 
 
-import { ImCross } from "react-icons/im";
 import { Badge } from '@/components/ui/badge';
+import { CustomModalForExercise, EXERCISE_TYPE_ENUM } from './CustomModalForExercise';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
 
 const ExerciseUpdateForm = () => {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const { data: exersizeData } = useGetExerciseByIdQuery(Number(id));
+  const [updateActiveStatus,{isLoading}] = useUpdateActiveStatusMutation();
   const exerciseDetails = useMemo(() => exersizeData ?? null, [exersizeData])
-  console.log("exersizeData", exersizeData)
+
+  const handleMarkAsComplete = async () => {
+    if (!exersizeData) {
+      toast("Load data first")
+    }
+    const markAsCompleteRes = await updateActiveStatus(Number(exersizeData?.id));
+    if (markAsCompleteRes) {
+      toast("Marked exercise as complete")
+    }
+  }
   return (
     <div className='flex flex-col gap-3'>
+      <div className='flex justify-between items-center'>
+        <Badge variant={exerciseDetails?.isComplete ? 'outline' : 'destructive'}>{exerciseDetails?.isComplete ? "Complete" : "InComplete"}</Badge>
+        <Button variant="outline" onClick={handleMarkAsComplete}>
+          Mark As complete
+          {
+            isLoading && <Loader2 className="mr-2 size-4 animate-spin" />
+          }
+        </Button>
+      </div>
       {
         exerciseDetails?.items.map((data) => {
           return <div key={data.title} className='flex justify-between items-center border rounded-sm px-3 py-2'>
             <div className='flex justify-between items-center gap-3'>
               <p>{data.title}</p>
               {
-                data?.count &&  <b>({data?.count})</b>
+                data?.count && <b>({data?.count})</b>
               }
-             
+
             </div>
             <div className='flex justify-between items-center gap-3'>
+                <CustomModalForExercise exerciseType={data.title as EXERCISE_TYPE_ENUM} />
+
               {
                 data.isComplete ?
                   <Badge variant="outline">Complete</Badge>
                   :
-                   <Badge variant="destructive">InComplete</Badge>
+                  <Badge variant="destructive">InComplete</Badge>
 
 
               }
-              <Button variant="outline"><CiEdit />
-              </Button>
-              
+            
             </div>
           </div>
         })
