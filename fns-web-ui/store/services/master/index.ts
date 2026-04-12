@@ -78,8 +78,8 @@ export const masterApi = createApi({
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
       providesTags: [],
     }),
-    getMuscleRepair: builder.query<IdNameDto[], void>({
-      query: () => "/Master/getMuscleRepair",
+    getMusclePair: builder.query<IdNameDto[], void>({
+      query: () => "/Master/getMusclePair",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
       providesTags: [],
     }),
@@ -121,7 +121,7 @@ export const {
   useGetMediaTypeQuery,
   useGetMovementPatternQuery,
   useGetMuscleQuery,
-  useGetMuscleRepairQuery,
+  useGetMusclePairQuery,
   useGetPlaneOfMotionQuery,
   useGetWorkOutDayQuery,
   useGetWorkOutDurationQuery,
