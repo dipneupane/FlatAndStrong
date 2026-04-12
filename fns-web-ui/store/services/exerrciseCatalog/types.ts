@@ -96,7 +96,7 @@ export type fitnessGoalDto = {
   fitnessGoal: string;
 };
 
-export type addFitnessGoadReq = {
+export type addFitnessGoalsReq = {
   exerciseId: number;
   fitnessGoalId: number;
 };

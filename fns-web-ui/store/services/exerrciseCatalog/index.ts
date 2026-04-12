@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoadReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
+import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -107,13 +107,13 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getFitnessGoal: builder.query<fitnessGoalDto[], number>({
+     getFitnessGoalById: builder.query<fitnessGoalDto[], number>({
       query: (exerciseId) => `/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessGoalDto[]>) =>
         response.data,
       providesTags: [],
     }),
-    addFitnessGoal: builder.mutation<string, addFitnessGoadReq>({
+    addFitnessGoals: builder.mutation<string, addFitnessGoalsReq>({
       query: (body) => ({
         url: "/ExerciseCatalog/addFitnessGoal",
         method: "POST",
@@ -193,8 +193,8 @@ export const {
    useGetContraindicationByIdQuery,
    useAddContraindicationMutation,
    useDeleteContraindicationMutation,
-   useGetFitnessGoalQuery,
-   useAddFitnessGoalMutation,
+   useGetFitnessGoalByIdQuery,
+   useAddFitnessGoalsMutation,
    useDeleteFitnessGoalMutation,
    useGetFitnessLevelQuery,
    useAddFitnessLevelMutation,
