@@ -109,3 +109,4 @@ export type fitnessLevelDto = {
   id: number;
   fitnessLevel: string;
 };
+

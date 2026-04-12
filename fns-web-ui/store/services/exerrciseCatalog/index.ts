@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addEquipmentReq, addExerciseReqDto, addFitnessGoadReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
+import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoadReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -84,15 +84,15 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getContraindication: builder.query<contraindication[], number>({
+     getContraindicationById: builder.query<contraindication[], number>({
       query: (exerciseId) => `/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<contraindication[]>) =>
         response.data,
       providesTags: [],
     }),
-    addContraindication: builder.mutation<string, addExerciseReqDto>({
+    addContraindication: builder.mutation<string, addContraindicationReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/getContraindication",
+        url: "/ExerciseCatalog/addContraindication",
         method: "POST",
         body,
       }),
@@ -101,7 +101,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteContraindication: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/Container/deleteContraindication?id=${id}`,
+        url: `/ExerciseCatalog/deleteContraindication?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -147,7 +147,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteFitnessLevel: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/Container/Delete?id=${id}`,
+        url: `/ExerciseCatalog/Delete?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -190,7 +190,7 @@ export const {
    useGetEquipmentByIdQuery,
    useAddEquipmentMutation,
    useDeleteEquipmentMutation,
-   useGetContraindicationQuery,
+   useGetContraindicationByIdQuery,
    useAddContraindicationMutation,
    useDeleteContraindicationMutation,
    useGetFitnessGoalQuery,
