@@ -101,6 +101,11 @@ export type addFitnessGoalsReq = {
   fitnessGoalId: number;
 };
 
+export type addFitnessLevelReq = {
+  exerciseId: number;
+  fitnessLevelId: number;
+};
+
 export type addWorkoutReq = {
   exerciseId: number;
   workTypeId: number;
@@ -109,4 +114,3 @@ export type fitnessLevelDto = {
   id: number;
   fitnessLevel: string;
 };
-

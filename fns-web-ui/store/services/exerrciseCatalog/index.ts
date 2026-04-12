@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
+import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -130,15 +130,15 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getFitnessLevel: builder.query<fitnessLevelDto[], number>({
-      query: (groupBy) => `/ExerciseCatalog/GetExercise?groupBy=${groupBy}`,
+     getFitnessLevelById: builder.query<fitnessLevelDto[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/getFitnessLevel?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessLevelDto[]>) =>
         response.data,
       providesTags: [],
     }),
-    addFitnessLevel: builder.mutation<string, addExerciseReqDto>({
+    addFitnessLevel: builder.mutation<string, addFitnessLevelReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/AddExercise",
+        url: "/ExerciseCatalog/addFitnessLevel",
         method: "POST",
         body,
       }),
@@ -147,7 +147,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteFitnessLevel: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/Delete?id=${id}`,
+        url: `/ExerciseCatalog/deleteFitnessLevel?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -196,7 +196,7 @@ export const {
    useGetFitnessGoalByIdQuery,
    useAddFitnessGoalsMutation,
    useDeleteFitnessGoalMutation,
-   useGetFitnessLevelQuery,
+   useGetFitnessLevelByIdQuery,
    useAddFitnessLevelMutation,
    useDeleteFitnessLevelMutation,
    useGetWorkoutTypeQuery,
