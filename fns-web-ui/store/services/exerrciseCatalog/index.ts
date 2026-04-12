@@ -61,7 +61,7 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-    getEquipment: builder.query<equipmentDto[], number>({
+    getEquipmentById: builder.query<equipmentDto[], number>({
       query: (exerciseId) => `/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<equipmentDto[]>) =>
         response.data,
@@ -69,7 +69,7 @@ export const exerciseCatalogApi = createApi({
     }),
     addEquipment: builder.mutation<string, addEquipmentReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/AddExercise",
+        url: "/ExerciseCatalog/addEquipment",
         method: "POST",
         body,
       }),
@@ -187,7 +187,7 @@ export const {
    useGetMuscleByIdQuery,
    useAddMuscleMutation,
    useDeleteMuscleMutation,
-   useGetEquipmentQuery,
+   useGetEquipmentByIdQuery,
    useAddEquipmentMutation,
    useDeleteEquipmentMutation,
    useGetContraindicationQuery,

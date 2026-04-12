@@ -144,7 +144,7 @@ const Muscles = ({ exerciseType }: props) => {
       </div>
 
       <div className="w-full mt-4">
-       
+
         <Table>
           <TableHeader>
             <TableRow>
@@ -156,17 +156,17 @@ const Muscles = ({ exerciseType }: props) => {
           </TableHeader>
           <TableBody>
 
-              {
-                musclesDataById?.map((data) => {
-                  return <TableRow key={data.id}>
-                    <TableCell>{data.id}</TableCell>
-                    <TableCell>{data.muscle}</TableCell>
-                    <TableCell>{data.musclePair}</TableCell>
-                    <TableCell> <Button variant="destructive" onClick={() => handleDelete(data.id)}>Delete</Button></TableCell>
-                  </TableRow>
-                })
+            {
+              musclesDataById?.map((data) => {
+                return <TableRow key={data.id}>
+                  <TableCell>{data.id}</TableCell>
+                  <TableCell>{data.muscle}</TableCell>
+                  <TableCell>{data.musclePair}</TableCell>
+                  <TableCell> <Button variant="destructive" onClick={() => handleDelete(data.id)}>Delete</Button></TableCell>
+                </TableRow>
+              })
 
-              }
+            }
           </TableBody>
         </Table>
       </div>
