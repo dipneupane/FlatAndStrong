@@ -118,3 +118,11 @@ export type fitnessLevelDto = {
   id: number;
   fitnessLevel: string;
 };
+
+export type listMedia = {
+  mediaType: string;
+  medias: {
+      id: number;
+      url: string;
+    }[];
+};

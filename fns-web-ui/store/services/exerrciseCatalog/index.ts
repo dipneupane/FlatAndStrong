@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto, workoutType } from "./types";
+import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, listMedia, muscleDto, workoutType } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -176,6 +176,29 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
+     listMediaById: builder.query<listMedia[], number>({
+      query: (exerciseId) => `/ExerciseCatalog/listMedia?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<listMedia[]>) =>
+        response.data,
+      providesTags: [],
+    }),
+    addMedia: builder.mutation<string, FormData>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/addMedia",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    deleteMedia: builder.mutation<string, number>({
+      query: (id) => ({
+        url: `/exerciseCatalog/deleteMedia?mediaId=${id}`,
+        method: "DELETE",
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
   }),
 });
 
@@ -201,6 +224,9 @@ export const {
    useDeleteFitnessLevelMutation,
    useGetWorkoutTypeByIdQuery,
    useAddWorkoutTypeMutation,
-   useDeleteWorkoutTypeMutation
+   useDeleteWorkoutTypeMutation,
+   useListMediaByIdQuery,
+   useAddMediaMutation,
+   useDeleteMediaMutation
    } =
   exerciseCatalogApi;
