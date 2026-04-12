@@ -1,7 +1,7 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto } from "./types";
+import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, muscleDto, workoutType } from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -153,9 +153,9 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getWorkoutType: builder.query<exercisesListDto[], number>({
+     getWorkoutTypeById: builder.query<workoutType[], number>({
       query: (exerciseId) => `/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
-      transformResponse: (response: ApiResponse<exercisesListDto[]>) =>
+      transformResponse: (response: ApiResponse<workoutType[]>) =>
         response.data,
       providesTags: [],
     }),
@@ -199,7 +199,7 @@ export const {
    useGetFitnessLevelByIdQuery,
    useAddFitnessLevelMutation,
    useDeleteFitnessLevelMutation,
-   useGetWorkoutTypeQuery,
+   useGetWorkoutTypeByIdQuery,
    useAddWorkoutTypeMutation,
    useDeleteWorkoutTypeMutation
    } =

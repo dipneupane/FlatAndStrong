@@ -110,6 +110,10 @@ export type addWorkoutReq = {
   exerciseId: number;
   workTypeId: number;
 };
+export type workoutType = {
+  id: number;
+  workoutType: string;
+};
 export type fitnessLevelDto = {
   id: number;
   fitnessLevel: string;
