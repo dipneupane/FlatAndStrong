@@ -14,7 +14,10 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
+import { useGetBasicInformationQuery } from "@/store/services/exerrciseCatalog";
 import { useGetBodyPositionQuery, useGetDifficultyLevelQuery, useGetExerciseQuery, useGetExerciseTypeQuery, useGetLateralityQuery, useGetMovementPatternQuery, useGetPlaneOfMotionQuery } from "@/store/services/master";
+import { useParams } from "next/navigation";
+import { useLayoutEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import type { ExerciseForm } from "../schema";
 
@@ -23,10 +26,7 @@ export interface ContainerFormFieldsProps {
 }
 
 export function ExerciseFormFields({
-  // isEditMode = false,
-  // suppliers,
-  // sellerLocations,
-  // commitments,
+  isEditMode = false,
 }: ContainerFormFieldsProps) {
 
   const { control, setValue, formState: { errors } } = useFormContext<ExerciseForm>();
@@ -38,6 +38,31 @@ export function ExerciseFormFields({
   const { data: bodyPosition } = useGetBodyPositionQuery();
   const { data: laterality } = useGetLateralityQuery();
   const { data: planeOfMotion } = useGetPlaneOfMotionQuery();
+
+  const { id } = useParams();
+  const { data: basicInformationData } = useGetBasicInformationQuery(Number(id), { skip: !(isEditMode && id), refetchOnMountOrArgChange: true });
+
+  useLayoutEffect(() => {
+    if (basicInformationData) {
+      setValue("parentExercise", String(basicInformationData.parentExerciseId))
+      setValue("restTimeInSeconds", String(basicInformationData.restTimeSeconds))
+      setValue("uniqueName", String(basicInformationData.uniqueName))
+      setValue("displayName", String(basicInformationData.displayName))
+      setValue("slug", String(basicInformationData.slug))
+      setValue("difficulty", String(basicInformationData.difficultyLevelId))
+      setValue("exerciseType", String(basicInformationData.exerciseTypeId))
+      setValue("movementPattern", String(basicInformationData.movementPatternId))
+      setValue("bodyPosition", String(basicInformationData.bodyPositionId))
+      setValue("laterality", String(basicInformationData.lateralityId))
+      setValue("planeOfMotion", String(basicInformationData.planeOfMotionId))
+      setValue("setsMin", String(basicInformationData.minSets))
+      setValue("setsMax", String(basicInformationData.maxSets))
+      setValue("repetitionsMin", String(basicInformationData.minReps))
+      setValue("repetitionsMax", String(basicInformationData.maxReps))
+      setValue("descriptions", String(basicInformationData.description))
+      setValue("cuesAndCommonMistakes", String(basicInformationData.cues))
+    }
+  }, [basicInformationData, setValue])
 
   // if (isInitialLoad) {
   //   return (

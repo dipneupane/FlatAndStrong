@@ -11,6 +11,7 @@ import FitnessGoals from "./FitnessGoals"
 import FitnessLevel from "./FitnessLevel"
 import WorkoutType from "./WorkoutType"
 import Medias from "./Medias"
+import { BasicInfomrationUpdate } from "./BasicInformation"
 
 export enum EXERCISE_TYPE_ENUM {
   BASIC_INFOMRMATION = "Basic Information",
@@ -32,7 +33,8 @@ export function CustomModalForExercise({ exerciseType }: props) {
   const displayFormBasedOnExerciseType = (exerciseType: EXERCISE_TYPE_ENUM) => {
     switch (exerciseType) {
       case EXERCISE_TYPE_ENUM.BASIC_INFOMRMATION:
-        break;
+        return <BasicInfomrationUpdate exerciseType={EXERCISE_TYPE_ENUM.MUSCLES} />
+
       case EXERCISE_TYPE_ENUM.MUSCLES:
         return <Muscles exerciseType={EXERCISE_TYPE_ENUM.MUSCLES} />
 
@@ -59,8 +61,11 @@ export function CustomModalForExercise({ exerciseType }: props) {
       <DialogTrigger render={<Button variant="outline" />}>
         Edit {exerciseType}
       </DialogTrigger>
-      <DialogContent className="max-w-[90vw] w-full">
-        {displayFormBasedOnExerciseType(exerciseType)}
+      <DialogContent className="max-w-[90vw] w-full ">
+        <div className="-mx-4 no-scrollbar max-h-[50vh] overflow-y-auto px-4">
+          {displayFormBasedOnExerciseType(exerciseType)}
+        </div>
+
       </DialogContent>
     </Dialog>
   )

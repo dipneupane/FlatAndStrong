@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 
-import { ExerciseForm, exerciseFormDefaults, ExerciseFormSchema } from "../schema";
+import { ExerciseForm, ExerciseFormSchema } from "../schema";
 import { ExerciseFormFields } from "./exercise-form-fields";
 
 export function ExerciseCreateForm({
@@ -20,11 +20,10 @@ export function ExerciseCreateForm({
 
   const methods = useForm<ExerciseForm>({
     resolver: zodResolver(ExerciseFormSchema),
-    // defaultValues: exerciseFormDefaults,
     mode: "onSubmit",
   });
 
-  const { control, formState: { errors }, handleSubmit: onSubmit } = methods;
+  const {handleSubmit: onSubmit } = methods;
 
   return (
     <FormProvider {...methods}>

@@ -1,7 +1,26 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { addContraindicationReq, addEquipmentReq, addExerciseReqDto, addFitnessGoalsReq, addFitnessLevelReq, addMuscleReq, addWorkoutReq, contraindication, equipmentDto, exerciseByIdDto, exercisesListDto, fitnessGoalDto, fitnessLevelDto, listMedia, muscleDto, workoutType } from "./types";
+import {
+  addContraindicationReq,
+  addEquipmentReq,
+  addExerciseReqDto,
+  addFitnessGoalsReq,
+  addFitnessLevelReq,
+  addMuscleReq,
+  addWorkoutReq,
+  basicInfromationDto,
+  contraindication,
+  equipmentDto,
+  exerciseByIdDto,
+  exercisesListDto,
+  fitnessGoalDto,
+  fitnessLevelDto,
+  listMedia,
+  muscleDto,
+  updateExerciseReqDto,
+  workoutType,
+} from "./types";
 
 export const exerciseCatalogApi = createApi({
   reducerPath: "exerciseCatalogApi",
@@ -16,6 +35,21 @@ export const exerciseCatalogApi = createApi({
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
+    }),
+    updateExercise: builder.mutation<string, updateExerciseReqDto>({
+      query: (body) => ({
+        url: "/ExerciseCatalog/updateExercise",
+        method: "PUT",
+        body,
+      }),
+      transformResponse: (response: ApiResponse<string>) => response.data,
+      invalidatesTags: [],
+    }),
+    getBasicInformation: builder.query<basicInfromationDto, number>({
+      query: (groupBy) => `/ExerciseCatalog/getBasicInformation?id=${groupBy}`,
+      transformResponse: (response: ApiResponse<basicInfromationDto>) =>
+        response.data,
+      providesTags: [],
     }),
     getExercises: builder.query<exercisesListDto[], number>({
       query: (groupBy) => `/ExerciseCatalog/GetExercise?groupBy=${groupBy}`,
@@ -39,9 +73,9 @@ export const exerciseCatalogApi = createApi({
       invalidatesTags: [],
     }),
     getMuscleById: builder.query<muscleDto[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getMuscle?exerciseId=${exerciseId}`,
-      transformResponse: (response: ApiResponse<muscleDto[]>) =>
-        response.data,
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getMuscle?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<muscleDto[]>) => response.data,
       providesTags: [],
     }),
     addMuscle: builder.mutation<string, addMuscleReq>({
@@ -62,7 +96,8 @@ export const exerciseCatalogApi = createApi({
       invalidatesTags: [],
     }),
     getEquipmentById: builder.query<equipmentDto[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<equipmentDto[]>) =>
         response.data,
       providesTags: [],
@@ -84,8 +119,9 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getContraindicationById: builder.query<contraindication[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
+    getContraindicationById: builder.query<contraindication[], number>({
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<contraindication[]>) =>
         response.data,
       providesTags: [],
@@ -107,8 +143,9 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getFitnessGoalById: builder.query<fitnessGoalDto[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
+    getFitnessGoalById: builder.query<fitnessGoalDto[], number>({
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessGoalDto[]>) =>
         response.data,
       providesTags: [],
@@ -130,8 +167,9 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getFitnessLevelById: builder.query<fitnessLevelDto[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getFitnessLevel?exerciseId=${exerciseId}`,
+    getFitnessLevelById: builder.query<fitnessLevelDto[], number>({
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getFitnessLevel?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessLevelDto[]>) =>
         response.data,
       providesTags: [],
@@ -153,8 +191,9 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     getWorkoutTypeById: builder.query<workoutType[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
+    getWorkoutTypeById: builder.query<workoutType[], number>({
+      query: (exerciseId) =>
+        `/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<workoutType[]>) =>
         response.data,
       providesTags: [],
@@ -176,10 +215,10 @@ export const exerciseCatalogApi = createApi({
       transformResponse: (response: ApiResponse<string>) => response.data,
       invalidatesTags: [],
     }),
-     listMediaById: builder.query<listMedia[], number>({
-      query: (exerciseId) => `/ExerciseCatalog/listMedia?exerciseId=${exerciseId}`,
-      transformResponse: (response: ApiResponse<listMedia[]>) =>
-        response.data,
+    listMediaById: builder.query<listMedia[], number>({
+      query: (exerciseId) =>
+        `/ExerciseCatalog/listMedia?exerciseId=${exerciseId}`,
+      transformResponse: (response: ApiResponse<listMedia[]>) => response.data,
       providesTags: [],
     }),
     addMedia: builder.mutation<string, FormData>({
@@ -202,31 +241,32 @@ export const exerciseCatalogApi = createApi({
   }),
 });
 
-export const { 
+export const {
   useAddExerciseMutation,
-   useGetExercisesQuery,
-   useGetExerciseByIdQuery,
-   useUpdateActiveStatusMutation,
-   useGetMuscleByIdQuery,
-   useAddMuscleMutation,
-   useDeleteMuscleMutation,
-   useGetEquipmentByIdQuery,
-   useAddEquipmentMutation,
-   useDeleteEquipmentMutation,
-   useGetContraindicationByIdQuery,
-   useAddContraindicationMutation,
-   useDeleteContraindicationMutation,
-   useGetFitnessGoalByIdQuery,
-   useAddFitnessGoalsMutation,
-   useDeleteFitnessGoalMutation,
-   useGetFitnessLevelByIdQuery,
-   useAddFitnessLevelMutation,
-   useDeleteFitnessLevelMutation,
-   useGetWorkoutTypeByIdQuery,
-   useAddWorkoutTypeMutation,
-   useDeleteWorkoutTypeMutation,
-   useListMediaByIdQuery,
-   useAddMediaMutation,
-   useDeleteMediaMutation
-   } =
-  exerciseCatalogApi;
+  useGetExercisesQuery,
+  useGetExerciseByIdQuery,
+  useUpdateActiveStatusMutation,
+  useGetMuscleByIdQuery,
+  useAddMuscleMutation,
+  useDeleteMuscleMutation,
+  useGetEquipmentByIdQuery,
+  useAddEquipmentMutation,
+  useDeleteEquipmentMutation,
+  useGetContraindicationByIdQuery,
+  useAddContraindicationMutation,
+  useDeleteContraindicationMutation,
+  useGetFitnessGoalByIdQuery,
+  useAddFitnessGoalsMutation,
+  useDeleteFitnessGoalMutation,
+  useGetFitnessLevelByIdQuery,
+  useAddFitnessLevelMutation,
+  useDeleteFitnessLevelMutation,
+  useGetWorkoutTypeByIdQuery,
+  useAddWorkoutTypeMutation,
+  useDeleteWorkoutTypeMutation,
+  useListMediaByIdQuery,
+  useAddMediaMutation,
+  useDeleteMediaMutation,
+  useGetBasicInformationQuery,
+  useUpdateExerciseMutation
+} = exerciseCatalogApi;

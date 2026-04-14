@@ -18,6 +18,10 @@ export type addExerciseReqDto = {
   cues: string;
 };
 
+export type updateExerciseReqDto = addExerciseReqDto & {
+  id:number
+}
+export type basicInfromationDto= updateExerciseReqDto;
 export type exerciseDto = {
   id: 0;
   exerciseName: string;
