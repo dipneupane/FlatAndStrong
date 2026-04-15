@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-import { useAddFitnessLevelMutation, useAddWorkoutTypeMutation, useDeleteFitnessLevelMutation, useDeleteWorkoutTypeMutation, useGetWorkoutTypeByIdQuery } from "@/store/services/exerrciseCatalog";
-import { addFitnessLevelReq, addWorkoutReq } from "@/store/services/exerrciseCatalog/types";
+import { useAddWorkoutTypeMutation, useDeleteWorkoutTypeMutation, useGetWorkoutTypeByIdQuery } from "@/store/services/exerrciseCatalog";
+import { addWorkoutReq } from "@/store/services/exerrciseCatalog/types";
 import { useGetFitnessLevelQuery } from "@/store/services/master";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";

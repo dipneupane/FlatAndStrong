@@ -10,6 +10,9 @@ import {
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { useAddFitnessGoalsMutation, useDeleteFitnessGoalMutation, useGetFitnessGoalByIdQuery } from "@/store/services/exerrciseCatalog";
+import { addFitnessGoalsReq } from "@/store/services/exerrciseCatalog/types";
+import { useGetFitnessGoalQuery } from "@/store/services/master";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
@@ -17,9 +20,6 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 import { EXERCISE_TYPE_ENUM } from "./CustomModalForExercise";
-import { useAddContraindicationMutation, useAddFitnessGoalsMutation, useDeleteContraindicationMutation, useDeleteFitnessGoalMutation, useGetContraindicationByIdQuery, useGetFitnessGoalByIdQuery } from "@/store/services/exerrciseCatalog";
-import { useGetFitnessGoalQuery, useGetInjuryQuery } from "@/store/services/master";
-import { addContraindicationReq, addFitnessGoalsReq } from "@/store/services/exerrciseCatalog/types";
 type props = {
   exerciseType: EXERCISE_TYPE_ENUM
 }

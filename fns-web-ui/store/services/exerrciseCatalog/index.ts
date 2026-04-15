@@ -29,7 +29,7 @@ export const exerciseCatalogApi = createApi({
   endpoints: (builder) => ({
     addExercise: builder.mutation<string, addExerciseReqDto>({
       query: (body) => ({
-        url: "/ExerciseCatalog/AddExercise",
+        url: "/web/expert/ExerciseCatalog/AddExercise",
         method: "POST",
         body,
       }),
@@ -38,7 +38,7 @@ export const exerciseCatalogApi = createApi({
     }),
     updateExercise: builder.mutation<string, updateExerciseReqDto>({
       query: (body) => ({
-        url: "/ExerciseCatalog/updateExercise",
+        url: "/web/expert/ExerciseCatalog/updateExercise",
         method: "PUT",
         body,
       }),
@@ -46,26 +46,26 @@ export const exerciseCatalogApi = createApi({
       invalidatesTags: [],
     }),
     getBasicInformation: builder.query<basicInfromationDto, number>({
-      query: (groupBy) => `/ExerciseCatalog/getBasicInformation?id=${groupBy}`,
+      query: (groupBy) => `/web/expert/ExerciseCatalog/getBasicInformation?id=${groupBy}`,
       transformResponse: (response: ApiResponse<basicInfromationDto>) =>
         response.data,
       providesTags: [],
     }),
     getExercises: builder.query<exercisesListDto[], number>({
-      query: (groupBy) => `/ExerciseCatalog/GetExercise?groupBy=${groupBy}`,
+      query: (groupBy) => `/web/expert/ExerciseCatalog/GetExercise?groupBy=${groupBy}`,
       transformResponse: (response: ApiResponse<exercisesListDto[]>) =>
         response.data,
       providesTags: [],
     }),
     getExerciseById: builder.query<exerciseByIdDto, number>({
-      query: (id) => `/ExerciseCatalog/getExerciseById?id=${id}`,
+      query: (id) => `/web/expert/ExerciseCatalog/getExerciseById?id=${id}`,
       transformResponse: (response: ApiResponse<exerciseByIdDto>) =>
         response.data,
       providesTags: [],
     }),
     updateActiveStatus: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/updateActiveStatus?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/updateActiveStatus?id=${id}`,
         method: "PUT",
         // body,
       }),
@@ -74,13 +74,13 @@ export const exerciseCatalogApi = createApi({
     }),
     getMuscleById: builder.query<muscleDto[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getMuscle?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getMuscle?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<muscleDto[]>) => response.data,
       providesTags: [],
     }),
     addMuscle: builder.mutation<string, addMuscleReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addMuscle",
+        url: "/web/expert/ExerciseCatalog/addMuscle",
         method: "POST",
         body,
       }),
@@ -89,7 +89,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteMuscle: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/deleteMuscle?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteMuscle?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -97,14 +97,14 @@ export const exerciseCatalogApi = createApi({
     }),
     getEquipmentById: builder.query<equipmentDto[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getEquipment?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<equipmentDto[]>) =>
         response.data,
       providesTags: [],
     }),
     addEquipment: builder.mutation<string, addEquipmentReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addEquipment",
+        url: "/web/expert/ExerciseCatalog/addEquipment",
         method: "POST",
         body,
       }),
@@ -113,7 +113,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteEquipment: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/deleteEquipment?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteEquipment?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -121,14 +121,14 @@ export const exerciseCatalogApi = createApi({
     }),
     getContraindicationById: builder.query<contraindication[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getContraindication?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<contraindication[]>) =>
         response.data,
       providesTags: [],
     }),
     addContraindication: builder.mutation<string, addContraindicationReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addContraindication",
+        url: "/web/expert/ExerciseCatalog/addContraindication",
         method: "POST",
         body,
       }),
@@ -137,7 +137,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteContraindication: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/deleteContraindication?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteContraindication?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -145,14 +145,14 @@ export const exerciseCatalogApi = createApi({
     }),
     getFitnessGoalById: builder.query<fitnessGoalDto[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getFitnessGoal?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessGoalDto[]>) =>
         response.data,
       providesTags: [],
     }),
     addFitnessGoals: builder.mutation<string, addFitnessGoalsReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addFitnessGoal",
+        url: "/web/expert/ExerciseCatalog/addFitnessGoal",
         method: "POST",
         body,
       }),
@@ -161,7 +161,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteFitnessGoal: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/deleteFitnessGoal?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteFitnessGoal?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -169,14 +169,14 @@ export const exerciseCatalogApi = createApi({
     }),
     getFitnessLevelById: builder.query<fitnessLevelDto[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getFitnessLevel?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getFitnessLevel?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<fitnessLevelDto[]>) =>
         response.data,
       providesTags: [],
     }),
     addFitnessLevel: builder.mutation<string, addFitnessLevelReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addFitnessLevel",
+        url: "/web/expert/ExerciseCatalog/addFitnessLevel",
         method: "POST",
         body,
       }),
@@ -185,7 +185,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteFitnessLevel: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/ExerciseCatalog/deleteFitnessLevel?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteFitnessLevel?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -193,14 +193,14 @@ export const exerciseCatalogApi = createApi({
     }),
     getWorkoutTypeById: builder.query<workoutType[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/getWorkoutType?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<workoutType[]>) =>
         response.data,
       providesTags: [],
     }),
     addWorkoutType: builder.mutation<string, addWorkoutReq>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addWorkoutType",
+        url: "/web/expert/ExerciseCatalog/addWorkoutType",
         method: "POST",
         body,
       }),
@@ -209,7 +209,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteWorkoutType: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/exerciseCatalog/deleteWorkoutType?id=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteWorkoutType?id=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
@@ -217,13 +217,13 @@ export const exerciseCatalogApi = createApi({
     }),
     listMediaById: builder.query<listMedia[], number>({
       query: (exerciseId) =>
-        `/ExerciseCatalog/listMedia?exerciseId=${exerciseId}`,
+        `/web/expert/ExerciseCatalog/listMedia?exerciseId=${exerciseId}`,
       transformResponse: (response: ApiResponse<listMedia[]>) => response.data,
       providesTags: [],
     }),
     addMedia: builder.mutation<string, FormData>({
       query: (body) => ({
-        url: "/ExerciseCatalog/addMedia",
+        url: "/web/expert/ExerciseCatalog/addMedia",
         method: "POST",
         body,
       }),
@@ -232,7 +232,7 @@ export const exerciseCatalogApi = createApi({
     }),
     deleteMedia: builder.mutation<string, number>({
       query: (id) => ({
-        url: `/exerciseCatalog/deleteMedia?mediaId=${id}`,
+        url: `/web/expert/ExerciseCatalog/deleteMedia?mediaId=${id}`,
         method: "DELETE",
       }),
       transformResponse: (response: ApiResponse<string>) => response.data,
