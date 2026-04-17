@@ -14,7 +14,7 @@ async function getToken(): Promise<string | null> {
   const { getSession } = await import("next-auth/react");
   const session = await getSession();
 
-  const token = session?.token?.accessToken ?? null;
+  const token = session?.accessToken ?? null;
 
   if (token !== cachedToken) {
     cachedToken = token;
