@@ -57,16 +57,17 @@ export function CustomModalForExercise({ exerciseType }: props) {
     }
   }
   return (
-    <Dialog >
+    <div>
+      <Dialog >
       <DialogTrigger render={<Button variant="outline" />}>
         Edit {exerciseType}
       </DialogTrigger>
-      <DialogContent className="max-w-[90vw] w-full ">
-        <div className="-mx-4 no-scrollbar max-h-[50vh] overflow-y-auto px-4">
+      <DialogContent className="h-full">
+        <div className="max-h-[70vh] overflow-y-auto ">
           {displayFormBasedOnExerciseType(exerciseType)}
         </div>
-
       </DialogContent>
     </Dialog>
+    </div>
   )
 }

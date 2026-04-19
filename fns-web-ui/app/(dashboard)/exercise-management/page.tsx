@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGetExercisesQuery } from "@/store/services/exerrciseCatalog";
 import { exerciseDto, exerciseGroupBy } from "@/store/services/exerrciseCatalog/types";
@@ -123,23 +124,29 @@ export default function ExerciseManangementPage() {
         </Select>
 
       </div>
-      {
-        exerciseList.map((item) => {
-          return (
-            <div key={item.groupName}>
-              <h2 className="text-lg font-semibold mb-2">{item.groupName}</h2>
-
-              <DataTable
-                columns={columns}
-                source={fromQuery({
-                  data: item.exercises, // ✅ full array
-                  isLoading: isFetching,
-                })}
-              />
+      {isFetching && exerciseList.length === 0 ? (
+        <div className="flex flex-col gap-4">
+          {["group-1", "group-2", "group-3"].map((key) => (
+            <div key={key} className="flex flex-col gap-2">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-48 w-full" />
             </div>
-          );
-        })
-      }
+          ))}
+        </div>
+      ) : (
+        exerciseList.map((item) => (
+          <div key={item.groupName}>
+            <h2 className="text-lg font-semibold mb-2">{item.groupName}</h2>
+            <DataTable
+              columns={columns}
+              source={fromQuery({
+                data: item.exercises,
+                isLoading: isFetching,
+              })}
+            />
+          </div>
+        ))
+      )}
 
 
     </ListPageLayout>

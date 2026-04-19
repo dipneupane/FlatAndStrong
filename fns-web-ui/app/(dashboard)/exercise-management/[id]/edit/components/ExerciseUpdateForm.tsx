@@ -8,10 +8,11 @@ import { CustomModalForExercise, EXERCISE_TYPE_ENUM } from './CustomModalForExer
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const ExerciseUpdateForm = () => {
   const { id } = useParams<{ id: string }>();
-  const { data: exersizeData } = useGetExerciseByIdQuery(Number(id));
+  const { data: exersizeData, isLoading: isLoadingExercise } = useGetExerciseByIdQuery(Number(id));
   const [updateActiveStatus,{isLoading}] = useUpdateActiveStatusMutation();
   const exerciseDetails = useMemo(() => exersizeData ?? null, [exersizeData])
 
@@ -24,6 +25,23 @@ const ExerciseUpdateForm = () => {
       toast("Marked exercise as complete")
     }
   }
+  if (isLoadingExercise) {
+    return (
+      <div className='flex flex-col gap-3'>
+        <div className='flex justify-between items-center'>
+          <Skeleton className='h-6 w-24' />
+          <Skeleton className='h-9 w-36' />
+        </div>
+        {['sk-1', 'sk-2', 'sk-3', 'sk-4'].map((key) => (
+          <div key={key} className='flex justify-between items-center border rounded-sm px-3 py-2'>
+            <Skeleton className='h-5 w-32' />
+            <Skeleton className='h-6 w-20' />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className='flex flex-col gap-3'>
       <div className='flex justify-between items-center'>

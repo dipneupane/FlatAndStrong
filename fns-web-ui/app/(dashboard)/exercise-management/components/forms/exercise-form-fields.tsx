@@ -7,6 +7,7 @@ import {
   FieldLabel
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import {
   Select,
   SelectContent,
@@ -464,18 +465,16 @@ export function ExerciseFormFields({
         </FieldContent>
       </Field>
 
-      <Field className="col-span-half">
+      <Field className="col-span-full">
         <FieldLabel>Cues and Common mistakes</FieldLabel>
         <FieldContent>
           <Controller
             name="cuesAndCommonMistakes"
             control={control}
             render={({ field }) => (
-              <Input
-                {...field}
+              <RichTextEditor
                 value={field.value ?? ""}
-                placeholder={""}
-                type="string"
+                onChange={field.onChange}
               />
             )}
           />
