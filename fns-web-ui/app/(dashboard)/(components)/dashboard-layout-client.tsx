@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { AppSidebar } from "@/app/(dashboard)/(components)/sidebar";
 import {
   SidebarInset,
@@ -11,17 +10,15 @@ import {
 import { Menu } from "lucide-react";
 import { Container } from "@/components/shared/container";
 import { AutoBreadcrumb } from "@/components/shared/auto-breadcrumb";
-import { LocaleToggle } from "@/components/shared/locale-toggle";
 
 function DashboardHeader() {
   const pathname = usePathname();
-  const tCommon = useTranslations("Common");
   const segments = pathname.split("/").filter(Boolean);
 
   if (segments.length <= 1) {
     return (
       <h1 className="text-lg font-semibold font-display truncate">
-        {tCommon("productName")}
+        Fitness Management System
       </h1>
     );
   }
@@ -38,8 +35,6 @@ export function DashboardLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-  const tCommon = useTranslations("Common");
-
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -49,12 +44,9 @@ export function DashboardLayoutClient({
             <DashboardHeader />
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden md:block">
-              <LocaleToggle variant="compact" />
-            </div>
             <SidebarTrigger
               className="md:hidden"
-              aria-label={tCommon("toggleSidebar")}
+              aria-label="Toggle sidebar"
             >
               <Menu className="size-4" aria-hidden="true" />
             </SidebarTrigger>

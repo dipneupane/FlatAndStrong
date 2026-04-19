@@ -4,19 +4,17 @@ import { Suspense, useEffect, useTransition } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
 import { LoginForm } from "./components/login-form";
 import type { LoginFormData } from "./components/schema";
 
 function LoginErrorToast() {
   const searchParams = useSearchParams();
-  const tErrors = useTranslations("Errors");
 
   useEffect(() => {
     if (searchParams.get("error") === "SessionExpired") {
-      toast.info(tErrors("sessionExpired"));
+      toast.info("Your session has expired. Please sign in again.");
     }
-  }, [searchParams, tErrors]);
+  }, [searchParams]);
 
   return null;
 }
@@ -24,7 +22,6 @@ function LoginErrorToast() {
 export default function LoginPage() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const tErrors = useTranslations("Errors");
 
   const handleSubmit = async (data: LoginFormData) => {
     try {
@@ -33,7 +30,6 @@ export default function LoginPage() {
         password: data.password,
         redirect: false,
       });
-   
 
       const session = await getSession();
       if (session?.accessToken) {
@@ -44,13 +40,13 @@ export default function LoginPage() {
         return;
       }
       if (result && typeof result === "object" && result.error) {
-        toast.error(tErrors("invalidCredentials"));
+        toast.error("Invalid email or password");
         return;
       }
 
-      toast.error(tErrors("somethingWentWrong"));
+      toast.error("Something went wrong. Please try again.");
     } catch {
-      toast.error(tErrors("somethingWentWrong"));
+      toast.error("Something went wrong. Please try again.");
     }
   };
 

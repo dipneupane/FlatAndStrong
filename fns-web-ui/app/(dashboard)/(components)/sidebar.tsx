@@ -20,7 +20,6 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -36,19 +35,15 @@ import { NAVIGATION_CONFIG } from "@/lib/navigation/navigation-config"
 import { cn } from "@/lib/utils"
 import { ChevronRight, LogOut, Menu } from "lucide-react"
 import { signOut } from "next-auth/react"
-import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 export function AppSidebar() {
   const { user } = useAuth()
-  // const navigationItems = getNavigationForRole(NAVIGATION_CONFIG)
-  const navigationItems=NAVIGATION_CONFIG;
+  const navigationItems = NAVIGATION_CONFIG
   const pathname = usePathname()
   const { isMobile, setOpenMobile } = useSidebar()
-  const tCommon = useTranslations("Common")
-  // const tNav = useTranslations("Navigation")
 
   useEffect(() => {
     if (isMobile) {
@@ -58,23 +53,21 @@ export function AppSidebar() {
 
   return (
     <ShadcnSidebar collapsible="icon">
-      <SidebarHeader
-        className="border-b border-sidebar-border flex h-14 min-h-14 flex-row items-center justify-between gap-2 overflow-hidden px-3 py-2 group-data-[collapsible=icon]:justify-center"
-      >
+      <SidebarHeader className="border-b border-sidebar-border flex h-14 min-h-14 flex-row items-center justify-between gap-2 overflow-hidden px-3 py-2 group-data-[collapsible=icon]:justify-center">
         <Tooltip>
           <TooltipTrigger className="flex h-10 w-full min-w-0 cursor-default items-center gap-2 overflow-hidden rounded-md px-2 outline-none group-data-[collapsible=icon]:hidden">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground font-display font-bold text-xs">
               EB
             </span>
             <span className="truncate text-sm font-semibold text-sidebar-foreground">
-              {tCommon("productName")}
+              Fitness Management System
             </span>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={8}>
-            {tCommon("productName")}
+            Fitness Management System
           </TooltipContent>
         </Tooltip>
-        <SidebarTrigger className="shrink-0" aria-label={tCommon("toggleSidebar")}>
+        <SidebarTrigger className="shrink-0" aria-label="Toggle sidebar">
           <Menu className="size-4" aria-hidden="true" />
         </SidebarTrigger>
       </SidebarHeader>
@@ -84,13 +77,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5 group-data-[collapsible=icon]:items-center">
               {navigationItems.map((item) => (
-                <NavItem
-                  key={item.id}
-                  item={item}
-                  pathname={pathname}
-                  level={0}
-                  // tNav={tNav}
-                />
+                <NavItem key={item.id} item={item} pathname={pathname} level={0} />
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -117,12 +104,7 @@ export function AppSidebar() {
                         Admin
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col items-start overflow-hidden group-data-[collapsible=icon]:hidden">
-                        <span className="truncate text-sm font-medium w-full">
-                         Admin
-                        </span>
-                        <span className="truncate text-xs text-sidebar-foreground/70 w-full">
-                          {/* {role ?? ""} */}
-                        </span>
+                        <span className="truncate text-sm font-medium w-full">Admin</span>
                       </span>
                     </Button>
                   )}
@@ -137,17 +119,8 @@ export function AppSidebar() {
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex flex-col gap-1">
-                        <p className="text-sm font-medium truncate">
-                         Admin
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          Admin
-                        </p>
-                        {/* {role ? (
-                          <p className="text-xs text-muted-foreground truncate">
-                            {role}
-                          </p>
-                        ) : null} */}
+                        <p className="text-sm font-medium truncate">Admin</p>
+                        <p className="text-xs text-muted-foreground truncate">Admin</p>
                       </div>
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
@@ -157,7 +130,7 @@ export function AppSidebar() {
                     variant="destructive"
                   >
                     <LogOut className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{tCommon("logout")}</span>
+                    <span>Log out</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -175,7 +148,6 @@ interface NavItemProps {
   item: NavigationItem
   pathname: string
   level: number
-  // tNav: NavigationTranslator
 }
 
 function NavItem({ item, pathname, level }: NavItemProps) {
@@ -194,13 +166,11 @@ function NavItem({ item, pathname, level }: NavItemProps) {
       : pathname === item.href || pathname.startsWith(item.href + "/")
 
   const isChildActive = !!children?.some(
-    (child) =>
-      pathname === child.href || pathname.startsWith(child.href + "/")
+    (child) => pathname === child.href || pathname.startsWith(child.href + "/")
   )
 
   const [isOpen, setIsOpen] = useState(isChildActive)
   const isExpanded = isChildActive || isOpen
-
   const menuSize = isMobile ? "lg" : "default"
 
   if (hasChildren) {
@@ -219,7 +189,6 @@ function NavItem({ item, pathname, level }: NavItemProps) {
           >
             <item.icon className="size-4 shrink-0" aria-hidden="true" />
             <span className="flex-1 truncate text-left">{item.labelKey}</span>
-            {/* {item.badge ? <SidebarMenuBadge>{item.badge}</SidebarMenuBadge> : null} */}
             <ChevronRight
               className={cn(
                 "size-4 shrink-0 transition-transform duration-200 text-sidebar-foreground/70",
@@ -243,15 +212,11 @@ function NavItem({ item, pathname, level }: NavItemProps) {
                         }}
                       />
                     )}
-                    isActive={
-                      pathname === child.href ||
-                      pathname.startsWith(child.href + "/")
-                    }
+                    isActive={pathname === child.href || pathname.startsWith(child.href + "/")}
                     size="md"
                   >
                     <child.icon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{child.labelKey}</span>
-                    {/* {child.badge ? <SidebarMenuBadge>{child.badge}</SidebarMenuBadge> : null} */}
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
               ))}
@@ -281,7 +246,6 @@ function NavItem({ item, pathname, level }: NavItemProps) {
       >
         <item.icon className="size-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 truncate">{item.labelKey}</span>
-        
       </SidebarMenuButton>
     </SidebarMenuItem>
   )

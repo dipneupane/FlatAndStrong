@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ArrowLeft } from "lucide-react";
@@ -19,7 +18,6 @@ export function PageHeader({
   backHref?: string;
   className?: string;
 }) {
-  const tCommon = useTranslations("Common");
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
@@ -29,7 +27,7 @@ export function PageHeader({
               variant="ghost"
               size="icon"
               href={backHref}
-              aria-label={tCommon("goBack")}
+              aria-label="Go back"
               className="shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />

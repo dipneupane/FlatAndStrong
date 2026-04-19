@@ -4,7 +4,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ReduxProvider } from "@/components/providers/redux-provider";
-import { IntlProvider } from "@/components/providers/intl-provider";
 
 import "./globals.css";
 
@@ -13,8 +12,7 @@ export const metadata: Metadata = {
     default: "Fitness Management System",
     template: "%s | Fitness Management System",
   },
-  description:
-    "Manage fitness related chain operations",
+  description: "Manage fitness related chain operations",
   keywords: ["fitness", "management", "gym", "gym management", "inventory"],
   authors: [{ name: "Dipendra Neupane" }],
   creator: "Dipendra Neupane",
@@ -50,11 +48,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ReduxProvider>
-            <IntlProvider>
-              <AuthProvider>
-                <TooltipProvider>{children}</TooltipProvider>
-              </AuthProvider>
-            </IntlProvider>
+            <AuthProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+            </AuthProvider>
           </ReduxProvider>
           <Toaster position="top-center" />
         </ThemeProvider>

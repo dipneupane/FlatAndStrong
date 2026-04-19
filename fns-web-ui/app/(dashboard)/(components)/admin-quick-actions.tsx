@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
 import { CardDescription, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -48,48 +47,47 @@ function QuickAction({
   );
 }
 
+const QUICK_ACTIONS = [
+  {
+    href: "/intermediaries/create",
+    icon: Handshake,
+    label: "Add intermediary",
+    description: "Create the intermediary account and email login details",
+  },
+  {
+    href: "/commitments/create",
+    icon: FileCheck,
+    label: "Create commitment",
+    description: "Assign a supplier to a seller location with a container quota",
+  },
+  {
+    href: "/seller-locations",
+    icon: Store,
+    label: "Seller locations",
+    description: "Edit capacity, status, and notes per location",
+  },
+  {
+    href: "/intermediaries",
+    icon: Users,
+    label: "Intermediaries",
+    description: "Open the directory of intermediaries and their suppliers",
+  },
+];
+
 export function AdminQuickActions() {
-  const t = useTranslations("AdminQuickActions");
   const reveal = dashRevealProps(1);
 
   return (
     <div className={cn(reveal.className)} style={reveal.style}>
-      <DashboardSimpleSection title={t("title")}>
+      <DashboardSimpleSection title="Common tasks">
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-          {(
-            [
-              {
-                href: "/intermediaries/create",
-                icon: Handshake,
-                labelKey: "addIntermediary",
-                descKey: "addIntermediaryDesc",
-              },
-              {
-                href: "/commitments/create",
-                icon: FileCheck,
-                labelKey: "createCommitment",
-                descKey: "createCommitmentDesc",
-              },
-              {
-                href: "/seller-locations",
-                icon: Store,
-                labelKey: "sellerLocations",
-                descKey: "sellerLocationsDesc",
-              },
-              {
-                href: "/intermediaries",
-                icon: Users,
-                labelKey: "viewIntermediaries",
-                descKey: "viewIntermediariesDesc",
-              },
-            ] as const
-          ).map((action) => (
+          {QUICK_ACTIONS.map((action) => (
             <QuickAction
               key={action.href}
               href={action.href}
               icon={action.icon}
-              label={t(action.labelKey)}
-              description={t(action.descKey)}
+              label={action.label}
+              description={action.description}
             />
           ))}
         </div>

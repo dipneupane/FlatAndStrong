@@ -2,7 +2,6 @@
 
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,11 +18,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import {
-  getLoginFormSchema,
-  loginFormDefaults,
-  type LoginFormData,
-} from "./schema";
+import { LoginFormSchema, loginFormDefaults, type LoginFormData } from "./schema";
 
 const EMAIL_FIELD_ID = "login-email";
 const PASSWORD_FIELD_ID = "login-password";
@@ -37,9 +32,8 @@ export function LoginForm({
   onSubmit: (data: LoginFormData) => Promise<void>;
   isPending?: boolean;
 }>) {
-  const tAuth = useTranslations("Auth");
   const methods = useForm<LoginFormData>({
-    resolver: zodResolver(getLoginFormSchema(tAuth)),
+    resolver: zodResolver(LoginFormSchema),
     defaultValues: loginFormDefaults,
     mode: "onSubmit",
   });
@@ -49,18 +43,14 @@ export function LoginForm({
     <FormProvider {...methods}>
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl text-balance">
-            {tAuth("welcomeBack")}
-          </CardTitle>
-          <CardDescription>
-            {tAuth("loginDescription")}
-          </CardDescription>
+          <CardTitle className="text-2xl text-balance">Welcome back</CardTitle>
+          <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
               <Field data-invalid={!!errors.email}>
-                <FieldLabel htmlFor={EMAIL_FIELD_ID}>{tAuth("email")}</FieldLabel>
+                <FieldLabel htmlFor={EMAIL_FIELD_ID}>Email</FieldLabel>
                 <FieldContent>
                   <Controller
                     name="email"
@@ -83,7 +73,7 @@ export function LoginForm({
               </Field>
 
               <Field data-invalid={!!errors.password}>
-                <FieldLabel htmlFor={PASSWORD_FIELD_ID}>{tAuth("password")}</FieldLabel>
+                <FieldLabel htmlFor={PASSWORD_FIELD_ID}>Password</FieldLabel>
                 <FieldContent>
                   <Controller
                     name="password"
@@ -106,7 +96,7 @@ export function LoginForm({
               </Field>
 
               <Button type="submit" disabled={isPending}>
-                {isPending ? tAuth("signingIn") : tAuth("signIn")}
+                {isPending ? "Signing in..." : "Sign in"}
               </Button>
             </FieldGroup>
           </form>

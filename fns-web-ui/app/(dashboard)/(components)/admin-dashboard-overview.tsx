@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { Building2, Container, FileStack, Users } from "lucide-react";
 import {
@@ -19,8 +18,6 @@ export function AdminDashboardOverview({
   data: AdminDashboardPayload | undefined;
   isLoading: boolean;
 }) {
-  const t = useTranslations("Pages.adminDashboard");
-
   if (isLoading) {
     return (
       <div className={DASHBOARD_METRICS_GRID}>
@@ -38,50 +35,33 @@ export function AdminDashboardOverview({
 
   const items: {
     href: string;
-    labelKey: "statSuppliers" | "statIntermediaries" | "statCommitments" | "statContainers";
+    label: string;
     value: number;
     icon: LucideIcon;
-    subKey?: "statContainersSub";
-    subParams?: Record<string, number>;
+    subline?: string;
   }[] = [
-    { href: "/suppliers", labelKey: "statSuppliers", value: stats.activeSuppliers, icon: Users },
-    {
-      href: "/intermediaries",
-      labelKey: "statIntermediaries",
-      value: stats.activeIntermediaries,
-      icon: Building2,
-    },
-    {
-      href: "/commitments",
-      labelKey: "statCommitments",
-      value: stats.pendingApprovals,
-      icon: FileStack,
-    },
+    { href: "/suppliers", label: "Suppliers", value: stats.activeSuppliers, icon: Users },
+    { href: "/intermediaries", label: "Intermediaries", value: stats.activeIntermediaries, icon: Building2 },
+    { href: "/commitments", label: "Open commitments", value: stats.pendingApprovals, icon: FileStack },
     {
       href: "/containers",
-      labelKey: "statContainers",
+      label: "Containers",
       value: stats.activeContainers,
       icon: Container,
-      subKey: "statContainersSub",
-      subParams: { inTransit: stats.inTransit },
+      subline: `${stats.inTransit} in transit`,
     },
   ];
 
   return (
-    <div
-      className={cn(DASHBOARD_METRICS_GRID, r0.className)}
-      style={r0.style}
-    >
+    <div className={cn(DASHBOARD_METRICS_GRID, r0.className)} style={r0.style}>
       {items.map((item) => (
         <DashboardStatLinkCard
           key={item.href}
           href={item.href}
-          label={t(item.labelKey)}
+          label={item.label}
           value={item.value}
           icon={item.icon}
-          subline={
-            item.subKey && item.subParams ? t(item.subKey, item.subParams) : undefined
-          }
+          subline={item.subline}
         />
       ))}
     </div>

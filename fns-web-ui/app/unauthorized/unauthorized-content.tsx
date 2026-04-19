@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -15,7 +14,6 @@ import { ButtonLink } from "@/components/ui/button-link";
 
 export function UnauthorizedContent({ error }: { error: string | null }) {
   const isInvalidRole = error === "unauthorized_role";
-  const t = useTranslations("Unauthorized");
   const equipBidUrl =
     process.env.NEXT_PUBLIC_EB_SITE_URL || "https://www.equip-bid.com";
 
@@ -25,11 +23,11 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
           <AlertCircle className="size-6 text-destructive" />
         </div>
-        <CardTitle className="text-2xl font-display">{t("title")}</CardTitle>
+        <CardTitle className="text-2xl font-display">Access Denied</CardTitle>
         <CardDescription className="text-base">
           {isInvalidRole
-            ? t("invalidRoleDescription")
-            : t("noPermissionDescription")}
+            ? "Your account role is not authorized to access the Supplier Management System."
+            : "You don't have permission to access this page."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -37,8 +35,8 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
           <CardContent className="p-4 text-sm text-muted-foreground">
             <p>
               {isInvalidRole
-                ? t("invalidRoleHint")
-                : t("genericHint")}
+                ? "Are you looking for the Equip-Bid Bidder platform? Please use the main platform."
+                : "Please contact your administrator if you believe this is an error."}
             </p>
           </CardContent>
         </Card>
@@ -51,7 +49,7 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
             {...(isInvalidRole && { target: "_blank", rel: "noopener noreferrer" })}
           >
             <Home className="size-4" />
-            {isInvalidRole ? t("returnToEquipBid") : t("returnToLogin")}
+            {isInvalidRole ? "Return to Equip-Bid" : "Return to Login"}
           </ButtonLink>
 
           <Button
@@ -60,7 +58,7 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
             onClick={() => signOut({ callbackUrl: "/login" })}
           >
             <LogOut className="size-4" />
-            {t("signOut")}
+            Sign Out
           </Button>
         </div>
       </CardContent>

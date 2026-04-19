@@ -1,24 +1,16 @@
-import type { AuthTranslator } from "@/types/i18n";
 import { z } from "zod";
 
-const BaseLoginFormSchema = z.object({
-  email: z.string().min(1).pipe(z.email()),
-  password: z.string().min(6),
+export const LoginFormSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .pipe(z.email({ message: "Invalid email" })),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-export type LoginFormData = z.infer<typeof BaseLoginFormSchema>;
+export type LoginFormData = z.infer<typeof LoginFormSchema>;
 
 export const loginFormDefaults: LoginFormData = {
   email: "",
   password: "",
 };
-
-export function getLoginFormSchema(tAuth: AuthTranslator) {
-  return BaseLoginFormSchema.extend({
-    email: z
-      .string()
-      .min(1, tAuth("validation.emailRequired"))
-      .pipe(z.email({ message: tAuth("validation.invalidEmail") })),
-    password: z.string().min(6, tAuth("validation.passwordMin")),
-  });
-}

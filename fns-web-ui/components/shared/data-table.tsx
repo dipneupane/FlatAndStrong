@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import {
   ColumnDef,
   flexRender,
@@ -51,7 +50,6 @@ export function DataTable<TData, TValue>({
   headerClassName,
 }: DataTableProps<TData, TValue>) {
   "use no memo";
-  const t = useTranslations("Table");
   const isLoading = source.status === "loading";
   const data = source.items;
 
@@ -65,8 +63,8 @@ export function DataTable<TData, TValue>({
   const emptyState = (
     <Empty className="min-h-48 border-0 rounded-none">
       <EmptyHeader>
-        <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-        <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
+        <EmptyTitle>No results</EmptyTitle>
+        <EmptyDescription>No data matches your current filters or criteria.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -82,7 +80,7 @@ export function DataTable<TData, TValue>({
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-md border">
-        <Table className="min-w-[640px]">
+        <Table className="min-w-160">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -91,14 +89,11 @@ export function DataTable<TData, TValue>({
                   return (
                     <TableHead
                       key={header.id}
-                      className={isActions ? "w-[50px]" : headerClassName}
+                      className={isActions ? "w-12.5" : headerClassName}
                     >
                       {header.isPlaceholder
                         ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                        : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   );
                 })}
@@ -115,20 +110,14 @@ export function DataTable<TData, TValue>({
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className={cellClassName}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns?.length ?? 0}
-                  className="h-48 p-0 align-middle"
-                >
+                <TableCell colSpan={columns?.length ?? 0} className="h-48 p-0 align-middle">
                   {emptyState}
                 </TableCell>
               </TableRow>
@@ -146,7 +135,7 @@ export function DataTable<TData, TValue>({
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
               >
-                {t("previous")}
+                Previous
               </Button>
             </PaginationItem>
             <PaginationItem>
@@ -156,7 +145,7 @@ export function DataTable<TData, TValue>({
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
               >
-                {t("next")}
+                Next
               </Button>
             </PaginationItem>
           </PaginationContent>
