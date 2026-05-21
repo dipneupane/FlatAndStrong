@@ -1,0 +1,47 @@
+# .github/workflows/deploy.yml
+#
+# Auto-deploy on push to main: SSH into the droplet and run redeploy.sh.
+#
+# REQUIRED REPO SECRETS (Settings -> Secrets and variables -> Actions):
+#   SSH_HOST        68.183.97.240
+#   SSH_USER        deploy
+#   SSH_PORT        22
+#   SSH_PRIVATE_KEY (the private half of an SSH key whose public half is in
+#                    /home/deploy/.ssh/authorized_keys on the droplet)
+#   APP_DIR         /srv/fns-web        (optional; defaults to this in the script)
+#
+# Generating the key locally (one-time):
+#   ssh-keygen -t ed25519 -C "github-actions-fns-web" -f gh_deploy_key
+#   # paste gh_deploy_key.pub into /home/deploy/.ssh/authorized_keys on the droplet
+#   # paste gh_deploy_key (private) into the SSH_PRIVATE_KEY secret
+
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: SSH redeploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host:     ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port:     ${{ secrets.SSH_PORT }}
+          key:      ${{ secrets.SSH_PRIVATE_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.APP_DIR || '/srv/fns-web' }}"
+            ./deploy/redeploy.sh
