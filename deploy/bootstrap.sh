@@ -143,13 +143,9 @@ if [[ -f "$NGINX_SRC" ]]; then
   ln -sf "$NGINX_DST" /etc/nginx/sites-enabled/fns-web.conf
   rm -f /etc/nginx/sites-enabled/default
 
-  # Temporarily disable the HTTPS server block so nginx can start
-  # before the cert exists. Certbot will re-enable it.
-  sed -i 's/^\(\s*listen 443 ssl\)/    # \1/' "$NGINX_DST"
-  sed -i 's/^\(\s*listen \[::\]:443 ssl\)/    # \1/' "$NGINX_DST"
-  sed -i 's/^\(\s*http2 on\)/    # \1/' "$NGINX_DST"
-
+  # ACME challenge webroot (used during cert issuance)
   mkdir -p /var/www/certbot
+
   nginx -t
   systemctl reload nginx
 else
