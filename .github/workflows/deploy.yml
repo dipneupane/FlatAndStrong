@@ -44,4 +44,4 @@ jobs:
           script: |
             set -euo pipefail
             cd "${{ secrets.APP_DIR || '/srv/fns-web' }}"
-            ./deploy/redeploy.sh
+            bash ./deploy/redeploy.sh
