@@ -28,6 +28,9 @@ WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+# Cap Node heap so the build doesn't OOM on small (1 GB) droplets.
+# 1536 MB is a safe ceiling when ~4 GB swap is available; raise on bigger boxes.
+ENV NODE_OPTIONS="--max-old-space-size=1536"
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

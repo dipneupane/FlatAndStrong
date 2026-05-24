@@ -33,5 +33,3 @@ export const ExerciseFormSchema = z.object({
 });
 
 export type ExerciseForm = z.infer<typeof ExerciseFormSchema>;
-
-export const exerciseFormDefaults: ExerciseForm = {};
