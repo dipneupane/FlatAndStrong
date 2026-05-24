@@ -29,7 +29,8 @@ function QuickAction({
         "touch-manipulation sm:min-h-[3.25rem] sm:flex-row sm:items-start sm:gap-3 sm:p-4",
       )}
     >
-      <Badge variant="secondary"
+      <Badge
+        variant="secondary"
         className="flex h-9 w-9 shrink-0 items-center justify-center self-start rounded-md p-0 sm:mt-0.5 [&>svg]:size-4"
       >
         <Icon className="size-4" aria-hidden />
