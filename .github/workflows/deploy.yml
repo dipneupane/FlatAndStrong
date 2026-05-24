@@ -1,39 +1,88 @@
 # .github/workflows/deploy.yml
 #
-# Auto-deploy on push to main: SSH into the droplet and run redeploy.sh.
+# Build the Docker image on GitHub-hosted runners (4 vCPU / 16 GB RAM, fast),
+# push it to GitHub Container Registry, then SSH into the droplet and tell it
+# to `docker compose pull && up -d`.
 #
-# REQUIRED REPO SECRETS (Settings -> Secrets and variables -> Actions):
-#   SSH_HOST        68.183.97.240
-#   SSH_USER        deploy
-#   SSH_PORT        22
-#   SSH_PRIVATE_KEY (the private half of an SSH key whose public half is in
-#                    /home/deploy/.ssh/authorized_keys on the droplet)
-#   APP_DIR         /srv/fns-web        (optional; defaults to this in the script)
+# Required repo secrets:
+#   SSH_HOST         68.183.97.240
+#   SSH_USER         deploy
+#   SSH_PORT         22
+#   SSH_PRIVATE_KEY  private key whose .pub is in /home/deploy/.ssh/authorized_keys
+#   APP_DIR          (optional) /srv/fns-web
 #
-# Generating the key locally (one-time):
-#   ssh-keygen -t ed25519 -C "github-actions-fns-web" -f gh_deploy_key
-#   # paste gh_deploy_key.pub into /home/deploy/.ssh/authorized_keys on the droplet
-#   # paste gh_deploy_key (private) into the SSH_PRIVATE_KEY secret
+# One-time setup on the droplet (so it can pull a private image from GHCR):
+#   sudo docker login ghcr.io -u <your-github-username>
+#   # paste a PAT with read:packages scope when prompted
 
-name: Deploy to DigitalOcean
+name: Build & Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+env:
+  REGISTRY: ghcr.io
+
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: SSH redeploy
+  build-and-push:
+    name: Build & push image
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 30
     steps:
-      - name: Deploy over SSH
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Lowercase repo path
+        id: vars
+        run: echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+        env:
+          REGISTRY: ${{ env.REGISTRY }}
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract tags / metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.vars.outputs.image }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # GHA-backed layer cache so npm ci / next build reuse layers between runs.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to droplet
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: SSH and pull new image
         uses: appleboy/ssh-action@v1.2.0
         with:
           host:     ${{ secrets.SSH_HOST }}

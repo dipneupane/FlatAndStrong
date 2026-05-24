@@ -1,19 +1,20 @@
 # docker-compose.yml — production stack for fns-web.
 #
+# The image is built by GitHub Actions (.github/workflows/deploy.yml) and
+# pushed to ghcr.io. The droplet just pulls it.
+#
 # Usage on the server:
-#   docker compose up -d --build       # build & start
+#   docker compose pull                # fetch newest image tag
+#   docker compose up -d               # recreate container with new image
 #   docker compose logs -f web         # follow logs
 #   docker compose down                # stop
 #
-# Nginx + Certbot run on the HOST (not in compose) and reverse-proxy to
-# 127.0.0.1:3000. Keeps SSL renewal simple.
+# Nginx + Certbot run on the HOST and reverse-proxy to 127.0.0.1:3000.
 
 services:
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: fns-web:latest
+    image: ghcr.io/absolvis/fns-web:latest
+    pull_policy: always
     container_name: fns-web
     restart: unless-stopped
     # Bind only to localhost — Nginx on the host terminates TLS and proxies in.
