@@ -22,7 +22,7 @@ set -euo pipefail
 # ============================================================
 DEPLOY_USER="deploy"
 APP_DIR="/srv/fns-web"
-REPO_URL="https://github.com/Absolvis/Fns-Web.git"
+REPO_URL="git@github.com:Absolvis/Fns-Web.git"
 DOMAIN="flatandstrong.com"
 DOMAIN_ALT="www.flatandstrong.com"
 LETSENCRYPT_EMAIL="neupanedip3@gmail.com"
