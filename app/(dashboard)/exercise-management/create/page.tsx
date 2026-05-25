@@ -16,7 +16,7 @@ export default function CreateContainerPage() {
     useAddExerciseMutation();
 
   const handleCreate = async (data: ExerciseForm): Promise<void> => {
-    debugger
+    
     try {
       const result = await addExercise({
         uniqueName: data?.uniqueName,
