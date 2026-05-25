@@ -24,7 +24,7 @@ export default function NotFound() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
-          <ButtonLink href="/">Go to Dashboard</ButtonLink>
+          <ButtonLink href="/dashboard">Go to Dashboard</ButtonLink>
         </CardContent>
       </Card>
     </div>

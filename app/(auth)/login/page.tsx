@@ -34,7 +34,7 @@ export default function LoginPage() {
       const session = await getSession();
       if (session?.accessToken) {
         startTransition(() => {
-          router.push("/");
+          router.push("/dashboard");
           router.refresh();
         });
         return;

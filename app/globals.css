@@ -54,6 +54,18 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Flat & Strong marketing brand tokens (used by landing + onboarding) */
+  --color-fs-yellow: #facc15;
+  --color-fs-yellow-deep: #eab308;
+  --color-fs-yellow-soft: #fef9c3;
+  --color-fs-yellow-tint: #fffbea;
+  --color-fs-black: #0b0f0e;
+  --color-fs-ink-800: #11161a;
+  --color-fs-ink-700: #1a2126;
+
+  --shadow-fs-glow: 0 20px 60px -20px rgba(250, 204, 21, 0.55);
+  --shadow-fs-card: 0 10px 40px -12px rgba(11, 15, 14, 0.12);
 }
 
 :root {
@@ -193,6 +205,22 @@
 /* Brand and sidebar utilities are generated from @theme inline (--color-brand-primary, etc.) */
 
 @layer utilities {
+  /* Landing-page marquee (continuous horizontal scroll) */
+  @keyframes fs-marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .fs-marquee-track {
+    animation: fs-marquee 30s linear infinite;
+  }
+  .fs-marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fs-marquee-track { animation: none; }
+  }
+
   @keyframes dash-reveal {
     from {
       opacity: 0;

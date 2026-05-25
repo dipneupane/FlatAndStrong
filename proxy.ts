@@ -1,18 +1,30 @@
 import { auth } from "@/auth";
-import { isAuthorizedRole } from "@/lib/constants/role-permission-constant";
 import { NextResponse } from "next/server";
 
+/** Routes that are never gated (auth screens). */
 const AUTH_ROUTES = ["/login", "/unauthorized"];
 
-function isAuthRoute(pathname: string) {
-  return AUTH_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
+/**
+ * Public marketing/onboarding routes — anonymous visitors can hit these
+ * without being bounced to /login. Authenticated users can hit them too.
+ */
+const PUBLIC_ROUTES = ["/", "/onboarding"];
+
+function matches(pathname: string, routes: string[]) {
+  return routes.some(
+    (route) =>
+      pathname === route ||
+      (route !== "/" && pathname.startsWith(`${route}/`)),
   );
 }
+
+const isAuthRoute = (pathname: string) => matches(pathname, AUTH_ROUTES);
+const isPublicRoute = (pathname: string) => matches(pathname, PUBLIC_ROUTES);
 
 function isProtectedRoute(pathname: string) {
   return (
     !isAuthRoute(pathname) &&
+    !isPublicRoute(pathname) &&
     !pathname.startsWith("/api") &&
     !pathname.startsWith("/_next")
   );
@@ -22,6 +34,7 @@ export const proxy = auth((req) => {
   const { pathname, origin } = req.nextUrl;
   const session = req.auth;
 
+  // Expired refresh tokens always bounce to login (with a notice flag).
   if (
     session &&
     (session as { error?: string }).error === "RefreshTokenError" &&
@@ -33,26 +46,27 @@ export const proxy = auth((req) => {
   }
 
   const token = session?.accessToken;
-  const hasSessionError = (session as { error?: string })?.error === "RefreshTokenError";
+  const hasSessionError =
+    (session as { error?: string })?.error === "RefreshTokenError";
   const isAuthenticated = !!token && !hasSessionError;
 
+  // Signed-in users hitting /login -> send them to the dashboard.
   if (isAuthenticated && isAuthRoute(pathname) && pathname !== "/unauthorized") {
-    return NextResponse.redirect(new URL("/", origin));
+    return NextResponse.redirect(new URL("/dashboard", origin));
   }
 
+  // Anonymous users hitting a protected route -> bounce to /login.
   if (!isAuthenticated && isProtectedRoute(pathname)) {
     const loginUrl = new URL("/login", origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthenticated && isProtectedRoute(pathname)) {
-    const accessToken = session?.accessToken;
-    if (!accessToken) {
-      return NextResponse.redirect(
-        new URL("/unauthorized?error=unauthorized_role", origin)
-      );
-    }
+  // Sanity check: protected route reached with a session but no token.
+  if (isAuthenticated && isProtectedRoute(pathname) && !token) {
+    return NextResponse.redirect(
+      new URL("/unauthorized?error=unauthorized_role", origin),
+    );
   }
 
   const response = NextResponse.next();

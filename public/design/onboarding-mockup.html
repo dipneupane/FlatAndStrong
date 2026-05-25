@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flat &amp; Strong — Start your fitness journey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+            },
+            colors: {
+              ink: {
+                900: '#0B0F0E',
+                800: '#11161A',
+                700: '#1A2126',
+              },
+              /* brand yellow — kept under the 'lime' key so existing class names stay valid */
+              lime: {
+                accent: '#FACC15',
+                deep: '#EAB308',
+              },
+              brand: {
+                yellow: '#FACC15',
+                deepYellow: '#EAB308',
+                black: '#0B0F0E',
+              },
+            },
+            boxShadow: {
+              glow: '0 20px 60px -20px rgba(250, 204, 21, 0.55)',
+              card: '0 10px 40px -12px rgba(11, 15, 14, 0.12)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { font-family: 'Inter', sans-serif; }
+      .font-display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+      .grain::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+        background-size: 3px 3px;
+        pointer-events: none;
+      }
+      .step-hidden { display: none; }
+      .chip {
+        transition: all .15s ease;
+      }
+      .chip[data-selected="true"] {
+        background: #FACC15;
+        color: #0B0F0E;
+        border-color: #FACC15;
+      }
+      /* Radio dot indicator (single-select rows) */
+      .radio-dot {
+        width: 20px; height: 20px; border-radius: 9999px;
+        border: 2px solid #d4d4d4;
+        display: inline-block; flex-shrink: 0;
+        transition: all .15s ease;
+        position: relative;
+      }
+      .chip[data-selected="true"] .radio-dot {
+        background: #0B0F0E; border-color: #0B0F0E;
+      }
+      .chip[data-selected="true"] .radio-dot::after {
+        content: ''; position: absolute; inset: 4px;
+        border-radius: 9999px; background: #FACC15;
+      }
+      /* Checkbox indicator (multi-select rows) */
+      .check-box {
+        width: 22px; height: 22px; border-radius: 6px;
+        border: 2px solid #d4d4d4;
+        display: inline-grid; place-items: center; flex-shrink: 0;
+        transition: all .15s ease;
+      }
+      .chip[data-selected="true"] .check-box {
+        background: #0B0F0E; border-color: #0B0F0E;
+      }
+      .chip[data-selected="true"] .check-box::after {
+        content: '✓'; color: #FACC15; font-size: 13px; font-weight: 900; line-height: 1;
+      }
+      .progress-dot { transition: all .25s ease; }
+      .marquee {
+        mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      }
+      @keyframes scroll-x {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+      }
+      .marquee-track { animation: scroll-x 30s linear infinite; }
+      .qr-cell { background: #0B0F0E; }
+    </style>
+  </head>
+  <body class="bg-neutral-50 text-ink-900">
+    <!-- ============================================================ -->
+    <!-- LANDING                                                       -->
+    <!-- ============================================================ -->
+    <section id="landing" class="screen">
+      <!-- Top nav -->
+      <header class="absolute top-0 inset-x-0 z-20">
+        <div class="mx-auto max-w-7xl px-6 py-5 flex items-center justify-between text-white">
+          <a href="#" class="flex items-center gap-2">
+            <span class="grid place-items-center h-9 w-9 rounded-lg bg-lime-accent text-ink-900 font-display text-lg font-bold">F</span>
+            <span class="font-display text-lg font-bold tracking-tight">Flat &amp; Strong</span>
+          </a>
+          <nav class="hidden md:flex items-center gap-8 text-sm text-white/70">
+            <a href="#features" class="hover:text-white">Features</a>
+            <a href="#how" class="hover:text-white">How it works</a>
+            <a href="#download" class="hover:text-white">Download</a>
+          </nav>
+          <button
+            onclick="goToStep(1)"
+            class="rounded-full bg-lime-accent text-ink-900 px-5 py-2 text-sm font-semibold hover:bg-lime-deep transition"
+          >
+            Get started
+          </button>
+        </div>
+      </header>
+
+      <!-- HERO -->
+      <div class="relative overflow-hidden bg-ink-900 text-white grain">
+        <div class="absolute -top-40 -right-40 h-[480px] w-[480px] rounded-full bg-lime-accent/20 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-20 h-[420px] w-[420px] rounded-full bg-yellow-400/20 blur-3xl"></div>
+
+        <div class="relative mx-auto max-w-7xl px-6 pt-32 pb-24 md:pt-40 md:pb-32 grid md:grid-cols-12 gap-12 items-center">
+          <div class="md:col-span-7">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/80">
+              <span class="h-1.5 w-1.5 rounded-full bg-lime-accent"></span>
+              New • AI-powered fitness coach
+            </span>
+            <h1 class="font-display mt-6 text-5xl md:text-7xl font-bold leading-[0.95]">
+              Train smarter. <br />
+              <span class="text-lime-accent">Feel stronger.</span>
+            </h1>
+            <p class="mt-6 max-w-xl text-lg text-white/70 leading-relaxed">
+              Personalized workout plans built around your body, your goals
+              and your schedule — with smart reminders so you never miss a session.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+              <button
+                onclick="goToStep(1)"
+                class="group rounded-full bg-lime-accent text-ink-900 px-7 py-4 font-semibold shadow-glow hover:bg-lime-deep transition flex items-center justify-center gap-2"
+              >
+                Start free assessment
+                <svg class="h-4 w-4 group-hover:translate-x-1 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <!-- Trust row -->
+            <div class="mt-12 grid grid-cols-3 max-w-md gap-6">
+              <div>
+                <div class="font-display text-3xl font-bold">60s</div>
+                <div class="text-xs text-white/60 mt-1">To your first plan</div>
+              </div>
+              <div>
+                <div class="font-display text-3xl font-bold">100<span class="text-lime-accent">%</span></div>
+                <div class="text-xs text-white/60 mt-1">Personalized to you</div>
+              </div>
+              <div>
+                <div class="font-display text-3xl font-bold">Free</div>
+                <div class="text-xs text-white/60 mt-1">To get started</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone mock (mirrors real app dashboard) -->
+          <div class="md:col-span-5 relative">
+            <div class="relative mx-auto w-[290px] h-[600px] rounded-[44px] border-[10px] border-ink-700 bg-black shadow-2xl overflow-hidden">
+              <!-- notch -->
+              <div class="absolute top-0 inset-x-0 h-6 flex justify-center pointer-events-none">
+                <div class="mt-2 h-1.5 w-20 rounded-full bg-white/15"></div>
+              </div>
+
+              <div class="px-5 pt-9 pb-0 h-full flex flex-col gap-3 text-white">
+                <!-- Greeting -->
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div class="text-[11px] text-white/55">Great to see you</div>
+                    <div class="font-display text-[22px] font-bold leading-tight mt-0.5">Dneupane</div>
+                    <div class="text-[11px] text-white/55 mt-0.5">Today could be your Day 1.</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <div class="h-8 w-8 rounded-full bg-white/5 grid place-items-center text-yellow-400 text-sm">☀</div>
+                    <div class="h-8 w-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 border border-white/10"></div>
+                  </div>
+                </div>
+
+                <div class="h-px bg-white/10"></div>
+
+                <!-- Active plan card -->
+                <div class="rounded-2xl bg-white/[0.06] border border-white/5 p-3.5">
+                  <div class="text-[9px] tracking-[0.2em] text-white/45 font-semibold">ACTIVE PLAN</div>
+                  <div class="font-display text-lg font-bold mt-1">Weight loss 101</div>
+                  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/70">
+                    <span class="inline-flex items-center gap-1"><span class="text-yellow-400">↗</span> Intermediate</span>
+                    <span class="inline-flex items-center gap-1"><span class="text-yellow-400">⏱</span> 60 min</span>
+                    <span class="inline-flex items-center gap-1"><span class="text-yellow-400">⇄</span> 5×/wk</span>
+                  </div>
+                </div>
+
+                <!-- This week -->
+                <div class="flex items-center justify-between mt-1">
+                  <div class="font-display text-sm font-bold">This week</div>
+                  <div class="inline-flex items-center gap-1 text-[11px] font-semibold text-white/70">
+                    <span class="text-yellow-400">●</span> 3 of 5
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <!-- Sessions done (yellow) -->
+                  <div class="rounded-2xl bg-yellow-400 text-black p-3">
+                    <div class="text-base">🔥</div>
+                    <div class="font-display text-2xl font-bold leading-none mt-1.5">
+                      3<span class="text-base font-bold text-black/40">/5</span>
+                    </div>
+                    <div class="text-[10px] text-black/70 mt-2">Sessions done</div>
+                  </div>
+                  <!-- Total volume (dark) -->
+                  <div class="rounded-2xl bg-white/[0.06] border border-white/5 p-3">
+                    <div class="text-yellow-400 text-base">⚡</div>
+                    <div class="font-display text-2xl font-bold leading-none mt-1.5">
+                      12K<span class="text-[10px] font-semibold text-white/55 ml-1">Lbs</span>
+                    </div>
+                    <div class="text-[10px] text-white/55 mt-2">Total volume</div>
+                  </div>
+                </div>
+
+                <!-- Weekly streak -->
+                <div class="flex items-center justify-between mt-1">
+                  <div class="font-display text-sm font-bold">Weekly streak</div>
+                  <div class="inline-flex items-center gap-1 text-[11px] font-semibold">
+                    <span class="text-yellow-400">🔥</span> 4 days
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white/[0.05] border border-white/5 p-2.5">
+                  <div class="grid grid-cols-7 gap-1 text-center">
+                    <!-- SUN done -->
+                    <div>
+                      <div class="text-[8px] text-white/50 font-semibold">SUN</div>
+                      <div class="mt-1 h-7 rounded-md bg-yellow-400 grid place-items-center text-black text-xs font-bold">✓</div>
+                      <div class="text-[10px] font-bold mt-1">26</div>
+                      <div class="text-[7px] text-yellow-400 font-semibold tracking-wider">DONE</div>
+                    </div>
+                    <!-- MON done -->
+                    <div>
+                      <div class="text-[8px] text-white/50 font-semibold">MON</div>
+                      <div class="mt-1 h-7 rounded-md bg-yellow-400 grid place-items-center text-black text-xs font-bold">✓</div>
+                      <div class="text-[10px] font-bold mt-1">27</div>
+                      <div class="text-[7px] text-yellow-400 font-semibold tracking-wider">DONE</div>
+                    </div>
+                    <!-- TUE done -->
+                    <div>
+                      <div class="text-[8px] text-white/50 font-semibold">TUE</div>
+                      <div class="mt-1 h-7 rounded-md bg-yellow-400 grid place-items-center text-black text-xs font-bold">✓</div>
+                      <div class="text-[10px] font-bold mt-1">28</div>
+                      <div class="text-[7px] text-yellow-400 font-semibold tracking-wider">DONE</div>
+                    </div>
+                    <!-- WED rest -->
+                    <div>
+                      <div class="text-[8px] text-white/40 font-semibold">WED</div>
+                      <div class="mt-1 h-7 rounded-md bg-white/5 grid place-items-center text-white/40 text-xs">☾</div>
+                      <div class="text-[10px] font-bold mt-1 text-white/60">29</div>
+                      <div class="text-[7px] text-white/40 font-semibold tracking-wider">REST</div>
+                    </div>
+                    <!-- THU rest -->
+                    <div>
+                      <div class="text-[8px] text-white/40 font-semibold">THU</div>
+                      <div class="mt-1 h-7 rounded-md bg-white/5 grid place-items-center text-white/40 text-xs">☾</div>
+                      <div class="text-[10px] font-bold mt-1 text-white/60">30</div>
+                      <div class="text-[7px] text-white/40 font-semibold tracking-wider">REST</div>
+                    </div>
+                    <!-- FRI soon -->
+                    <div>
+                      <div class="text-[8px] text-white/50 font-semibold">FRI</div>
+                      <div class="mt-1 h-7 rounded-md bg-white/5 grid place-items-center"><span class="h-1.5 w-1.5 rounded-full bg-white/40"></span></div>
+                      <div class="text-[10px] font-bold mt-1">1</div>
+                      <div class="text-[7px] text-white/50 font-semibold tracking-wider">SOON</div>
+                    </div>
+                    <!-- SAT done -->
+                    <div>
+                      <div class="text-[8px] text-white/50 font-semibold">SAT</div>
+                      <div class="mt-1 h-7 rounded-md bg-yellow-400 grid place-items-center text-black text-xs font-bold">✓</div>
+                      <div class="text-[10px] font-bold mt-1">2</div>
+                      <div class="text-[7px] text-yellow-400 font-semibold tracking-wider">DONE</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Today section -->
+                <div class="flex items-center justify-between mt-1">
+                  <div class="font-display text-sm font-bold">Today &mdash; Thursday</div>
+                </div>
+
+                <!-- Bottom nav -->
+                <div class="mt-auto -mx-5 border-t border-white/10 bg-black px-5 py-2 flex items-center justify-around">
+                  <div class="flex flex-col items-center gap-0.5 text-yellow-400">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V11z"/></svg>
+                    <span class="text-[9px] font-semibold">Home</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5 text-white/45">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M9 3v4M15 3v4"/></svg>
+                    <span class="text-[9px] font-semibold">Plan</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5 text-white/45">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                    <span class="text-[9px] font-semibold">Stats</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating action button -->
+              <div class="absolute right-4 bottom-14 h-11 w-11 rounded-full bg-yellow-400 grid place-items-center text-black shadow-glow">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+              </div>
+            </div>
+
+            <!-- Floating chips (off-phone, marketing) -->
+            <div class="hidden md:flex absolute -left-8 top-16 rounded-2xl bg-white text-ink-900 px-4 py-3 shadow-card items-center gap-3">
+              <div class="h-9 w-9 rounded-full bg-yellow-400 grid place-items-center">🔥</div>
+              <div>
+                <div class="text-xs text-neutral-500">Current streak</div>
+                <div class="font-display font-bold">4 days</div>
+              </div>
+            </div>
+            <div class="hidden md:flex absolute -right-8 bottom-20 rounded-2xl bg-white text-ink-900 px-4 py-3 shadow-card items-center gap-3">
+              <div class="h-9 w-9 rounded-full bg-yellow-100 grid place-items-center">🎯</div>
+              <div>
+                <div class="text-xs text-neutral-500">Active plan</div>
+                <div class="font-display font-bold">Weight loss 101</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Marquee -->
+        <div class="border-t border-white/10 py-6 marquee overflow-hidden">
+          <div class="marquee-track flex gap-12 whitespace-nowrap text-white/40 font-display font-bold text-xl">
+            <span>STRENGTH ★</span><span>MOBILITY ★</span><span>CARDIO ★</span><span>MINDSET ★</span>
+            <span>STRENGTH ★</span><span>MOBILITY ★</span><span>CARDIO ★</span><span>MINDSET ★</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <section id="features" class="mx-auto max-w-7xl px-6 py-24">
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Why Flat &amp; Strong</span>
+          <h2 class="font-display text-4xl md:text-5xl font-bold mt-3">Everything you need.<br/>Nothing you don't.</h2>
+        </div>
+        <div class="mt-14 grid md:grid-cols-3 gap-6">
+          <div class="rounded-3xl border border-neutral-200 bg-white p-7 hover:shadow-card transition">
+            <div class="h-12 w-12 rounded-2xl bg-lime-accent grid place-items-center text-2xl">🎯</div>
+            <h3 class="font-display text-xl font-bold mt-5">Smart workout plans</h3>
+            <p class="text-neutral-600 mt-2 leading-relaxed">Built around your fitness level, goal and any contraindications — so every session fits you, not the other way around.</p>
+          </div>
+          <div class="rounded-3xl border border-neutral-200 bg-white p-7 hover:shadow-card transition">
+            <div class="h-12 w-12 rounded-2xl bg-yellow-100 grid place-items-center text-2xl">⏰</div>
+            <h3 class="font-display text-xl font-bold mt-5">Workout reminders</h3>
+            <p class="text-neutral-600 mt-2 leading-relaxed">Friendly nudges before every session so you show up on time — set the schedule once, we'll handle the rest.</p>
+          </div>
+          <div class="rounded-3xl border border-neutral-200 bg-white p-7 hover:shadow-card transition">
+            <div class="h-12 w-12 rounded-2xl bg-neutral-900 text-lime-accent grid place-items-center text-2xl">⚡</div>
+            <h3 class="font-display text-xl font-bold mt-5">Auto-adaptive sessions</h3>
+            <p class="text-neutral-600 mt-2 leading-relaxed">Your workouts evolve with your settings — change your goal, level or schedule and the plan updates automatically.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how" class="bg-ink-900 text-white py-24">
+        <div class="mx-auto max-w-7xl px-6">
+          <div class="flex items-end justify-between flex-wrap gap-4">
+            <div class="max-w-xl">
+              <span class="text-xs font-semibold tracking-widest uppercase text-lime-accent">How it works</span>
+              <h2 class="font-display text-4xl md:text-5xl font-bold mt-3">Three steps to your<br/>personal coach.</h2>
+            </div>
+            <button onclick="goToStep(1)" class="rounded-full bg-lime-accent text-ink-900 px-6 py-3 font-semibold hover:bg-lime-deep transition">
+              Start now →
+            </button>
+          </div>
+
+          <div class="mt-14 grid md:grid-cols-3 gap-6">
+            <div class="rounded-3xl border border-white/10 p-7">
+              <div class="font-display text-lime-accent text-5xl font-bold">01</div>
+              <h3 class="font-display text-xl font-bold mt-3">Quick assessment</h3>
+              <p class="text-white/60 mt-2 leading-relaxed">Tell us about your body, goals and how active you are. Takes 60 seconds.</p>
+            </div>
+            <div class="rounded-3xl border border-white/10 p-7">
+              <div class="font-display text-lime-accent text-5xl font-bold">02</div>
+              <h3 class="font-display text-xl font-bold mt-3">Get your plan</h3>
+              <p class="text-white/60 mt-2 leading-relaxed">We build a workout program designed for your week, your equipment and your level.</p>
+            </div>
+            <div class="rounded-3xl border border-white/10 p-7">
+              <div class="font-display text-lime-accent text-5xl font-bold">03</div>
+              <h3 class="font-display text-xl font-bold mt-3">Download the app</h3>
+              <p class="text-white/60 mt-2 leading-relaxed">Scan the QR. Your plan is ready the moment you log in on mobile.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section id="download" class="mx-auto max-w-7xl px-6 py-24">
+        <div class="rounded-[36px] bg-gradient-to-br from-lime-accent via-lime-accent to-amber-400 p-10 md:p-16 text-ink-900 relative overflow-hidden">
+          <div class="absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-white/20 blur-3xl"></div>
+          <div class="relative max-w-2xl">
+            <h2 class="font-display text-4xl md:text-5xl font-bold leading-tight">Ready to start? Your first workout is one minute away.</h2>
+            <p class="mt-4 text-ink-900/70 text-lg">Free to begin. Cancel anytime. No credit card required.</p>
+            <div class="mt-8 flex gap-3 flex-wrap">
+              <button onclick="goToStep(1)" class="rounded-full bg-ink-900 text-white px-7 py-4 font-semibold hover:bg-ink-800 transition">
+                Begin assessment
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="border-t border-neutral-200">
+        <div class="mx-auto max-w-7xl px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-sm text-neutral-500">
+          <div class="flex items-center gap-2">
+            <span class="grid place-items-center h-7 w-7 rounded-md bg-ink-900 text-lime-accent font-display font-bold">F</span>
+            <span class="font-display font-bold text-ink-900">Flat &amp; Strong</span>
+            <span>© 2026</span>
+          </div>
+          <div class="flex gap-6">
+            <a href="#" class="hover:text-ink-900">Privacy</a>
+            <a href="#" class="hover:text-ink-900">Terms</a>
+            <a href="#" class="hover:text-ink-900">Support</a>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ONBOARDING WIZARD                                             -->
+    <!-- ============================================================ -->
+    <section id="wizard" class="screen step-hidden min-h-screen bg-neutral-50">
+      <!-- Top bar -->
+      <header class="border-b border-neutral-200 bg-white sticky top-0 z-20">
+        <div class="mx-auto max-w-3xl px-6 py-4 flex items-center justify-between">
+          <a href="#" onclick="event.preventDefault(); goToLanding()" class="flex items-center gap-2">
+            <span class="grid place-items-center h-8 w-8 rounded-lg bg-ink-900 text-lime-accent font-display font-bold">F</span>
+            <span class="font-display font-bold">Flat &amp; Strong</span>
+          </a>
+          <div class="flex items-center gap-2 text-xs text-neutral-500">
+            <span id="step-label">Step 1 of 5</span>
+          </div>
+          <button onclick="goToLanding()" class="text-sm text-neutral-500 hover:text-ink-900">Exit</button>
+        </div>
+        <!-- Progress -->
+        <div class="h-1 bg-neutral-100 relative">
+          <div id="progress-bar" class="h-full bg-lime-accent transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-3xl px-6 py-12 md:py-16">
+        <!-- STEP 1: INTRO (gender · language · units) -->
+        <div data-step="1" class="step">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Step 1 of 5</span>
+          <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">Let's build your<br/>perfect plan.</h1>
+          <p class="text-neutral-600 mt-2">5 quick questions — we'll create a workout programme designed exactly for you.</p>
+
+          <!-- Trust badge -->
+          <div class="mt-8 rounded-2xl bg-yellow-50 border border-yellow-200 p-4 flex gap-4 items-start">
+            <div class="h-10 w-10 rounded-xl bg-yellow-400 grid place-items-center text-ink-900 shrink-0">
+              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z" stroke-linejoin="round"/><path d="M8 12l2.5 2.5L16 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="font-display font-bold text-ink-900">Your data is 100% private</div>
+              <p class="text-sm text-neutral-700 mt-1">We only use your answers to build your plan. We never share or sell your data.</p>
+            </div>
+          </div>
+
+          <!-- Gender -->
+          <div class="mt-10">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">I am a</div>
+            <div class="mt-3 grid grid-cols-3 gap-3">
+              <button type="button" data-group="gender" data-selected="true" class="chip rounded-2xl border border-neutral-300 bg-white px-4 py-5 text-sm font-semibold flex flex-col items-center gap-2" onclick="toggleChip(this,true)">
+                <span class="text-2xl">👨</span> Male
+              </button>
+              <button type="button" data-group="gender" class="chip rounded-2xl border border-neutral-300 bg-white px-4 py-5 text-sm font-semibold flex flex-col items-center gap-2" onclick="toggleChip(this,true)">
+                <span class="text-2xl">👩</span> Female
+              </button>
+              <button type="button" data-group="gender" class="chip rounded-2xl border border-neutral-300 bg-white px-4 py-5 text-sm font-semibold flex flex-col items-center gap-2" onclick="toggleChip(this,true)">
+                <span class="text-2xl">🧑</span> Other
+              </button>
+            </div>
+          </div>
+
+          <!-- Language -->
+          <div class="mt-8">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Language</div>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <button type="button" data-group="lang" data-selected="true" class="chip rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2" onclick="toggleChip(this,true)">🇺🇸 English</button>
+              <button type="button" data-group="lang" class="chip rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2" onclick="toggleChip(this,true)">🇳🇵 नेपाली</button>
+            </div>
+          </div>
+
+          <!-- Units -->
+          <div class="mt-8">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Measurement</div>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <button type="button" data-group="units" data-selected="true" class="chip rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2" onclick="toggleChip(this,true)">📏 Metric (cm / kg)</button>
+              <button type="button" data-group="units" class="chip rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2" onclick="toggleChip(this,true)">📐 Imperial (in / lb)</button>
+            </div>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6">
+            <span class="text-sm text-neutral-500">Already have an account? <a href="#" class="text-ink-900 font-semibold underline">Log in</a></span>
+            <button onclick="goToStep(2)" class="rounded-full bg-ink-900 text-white px-7 py-3 font-semibold hover:bg-ink-700 transition">Get started →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: FITNESS PROFILE (level · goal) -->
+        <div data-step="2" class="step step-hidden">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Step 2 of 5</span>
+          <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">Your fitness profile.</h1>
+          <p class="text-neutral-600 mt-2">We'll calibrate intensity and progression to match exactly where you are.</p>
+
+          <!-- Fitness level -->
+          <div class="mt-10">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Current fitness level</div>
+            <div class="mt-3 grid gap-3">
+              <button type="button" data-group="level" data-selected="true" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-5 flex items-center justify-between hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div>
+                  <div class="font-display font-bold">Beginner</div>
+                  <div class="text-sm text-neutral-600 mt-0.5">New to training or returning after a break.</div>
+                </div>
+                <span class="radio-dot"></span>
+              </button>
+              <button type="button" data-group="level" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-5 flex items-center justify-between hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div>
+                  <div class="font-display font-bold">Intermediate</div>
+                  <div class="text-sm text-neutral-600 mt-0.5">Training consistently for 6+ months.</div>
+                </div>
+                <span class="radio-dot"></span>
+              </button>
+              <button type="button" data-group="level" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-5 flex items-center justify-between hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div>
+                  <div class="font-display font-bold">Advanced</div>
+                  <div class="text-sm text-neutral-600 mt-0.5">2+ years of structured training.</div>
+                </div>
+                <span class="radio-dot"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary goal -->
+          <div class="mt-8">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Primary goal</div>
+            <div class="mt-3 grid sm:grid-cols-2 gap-3">
+              <button type="button" data-group="goal" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">🔥</div>
+                <div class="font-display font-bold mt-2">Fat Loss</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Lose weight and lean out.</div>
+              </button>
+              <button type="button" data-group="goal" data-selected="true" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">💪</div>
+                <div class="font-display font-bold mt-2">Muscle Gain</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Build size and add mass.</div>
+              </button>
+              <button type="button" data-group="goal" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">🏋️</div>
+                <div class="font-display font-bold mt-2">Strength</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Lift heavier, get stronger.</div>
+              </button>
+              <button type="button" data-group="goal" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">🏃</div>
+                <div class="font-display font-bold mt-2">Endurance</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Improve stamina and cardio.</div>
+              </button>
+              <button type="button" data-group="goal" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">✨</div>
+                <div class="font-display font-bold mt-2">General Fitness</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Stay active and healthy.</div>
+              </button>
+              <button type="button" data-group="goal" class="chip text-left rounded-2xl border border-neutral-300 bg-white p-4 hover:border-ink-900 transition" onclick="toggleChip(this,true)">
+                <div class="text-2xl">🧘</div>
+                <div class="font-display font-bold mt-2">Mobility</div>
+                <div class="text-xs text-neutral-600 mt-0.5">Flexibility, posture, movement.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6">
+            <button onclick="goToStep(1)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back</button>
+            <button onclick="goToStep(3)" class="rounded-full bg-ink-900 text-white px-7 py-3 font-semibold hover:bg-ink-700 transition">Next →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: SCHEDULE (duration · days · time) -->
+        <div data-step="3" class="step step-hidden">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Step 3 of 5</span>
+          <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">Your schedule.</h1>
+          <p class="text-neutral-600 mt-2">When and how long do you want to train? We'll send a reminder before each session.</p>
+
+          <!-- Session duration -->
+          <div class="mt-10">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Session duration</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" data-group="duration" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">20 min</button>
+              <button type="button" data-group="duration" data-selected="true" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">30 min</button>
+              <button type="button" data-group="duration" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">45 min</button>
+              <button type="button" data-group="duration" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">60 min</button>
+              <button type="button" data-group="duration" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">90 min</button>
+              <button type="button" data-group="duration" class="chip rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-semibold" onclick="toggleChip(this,true)">120 min</button>
+            </div>
+            <p class="text-xs text-neutral-500 mt-3">💡 30–45 min suits most beginners. Advanced athletes often go 60–120 min.</p>
+          </div>
+
+          <!-- Workout days -->
+          <div class="mt-8">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Workout days</div>
+            <div class="mt-3 grid grid-cols-7 gap-2">
+              <button type="button" data-group="days" data-selected="true" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Su</button>
+              <button type="button" data-group="days" data-selected="true" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Mo</button>
+              <button type="button" data-group="days" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Tu</button>
+              <button type="button" data-group="days" data-selected="true" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">We</button>
+              <button type="button" data-group="days" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Th</button>
+              <button type="button" data-group="days" data-selected="true" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Fr</button>
+              <button type="button" data-group="days" data-selected="true" class="chip aspect-square rounded-xl border border-neutral-300 bg-white text-sm font-semibold" onclick="toggleChip(this,false)">Sa</button>
+            </div>
+            <p class="text-xs text-neutral-500 mt-3">5 days selected · Rest: Tuesday, Thursday</p>
+          </div>
+
+          <!-- Preferred time -->
+          <div class="mt-8">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Preferred workout time</div>
+            <div class="mt-3 flex items-center rounded-xl border border-neutral-300 bg-white">
+              <input type="time" value="07:00" class="w-full px-4 py-3 font-display font-bold text-lg outline-none rounded-xl"/>
+              <svg class="h-5 w-5 mr-4 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">5 AM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">6 AM</button>
+              <button type="button" data-group="time" data-selected="true" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">7 AM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">9 AM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">12 PM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">5 PM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">7 PM</button>
+              <button type="button" data-group="time" class="chip rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold" onclick="toggleChip(this,true)">9 PM</button>
+            </div>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6">
+            <button onclick="goToStep(2)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back</button>
+            <button onclick="goToStep(4)" class="rounded-full bg-ink-900 text-white px-7 py-3 font-semibold hover:bg-ink-700 transition">Next →</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: EQUIPMENT & HEALTH -->
+        <div data-step="4" class="step step-hidden">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Step 4 of 5</span>
+          <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">Equipment &amp; health.</h1>
+          <p class="text-neutral-600 mt-2">We'll only programme exercises that suit your setup and keep you safe.</p>
+
+          <!-- Equipment -->
+          <div class="mt-10">
+            <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Available equipment</div>
+            <div class="mt-3 grid sm:grid-cols-2 gap-3">
+              <button type="button" data-group="equip" data-selected="true" class="chip text-left rounded-xl border border-neutral-300 bg-white p-4 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleChip(this,false)">
+                <span class="flex items-center gap-3 font-semibold"><span class="text-xl">🤸</span> Bodyweight</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="equip" class="chip text-left rounded-xl border border-neutral-300 bg-white p-4 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleChip(this,false)">
+                <span class="flex items-center gap-3 font-semibold"><span class="text-xl">🏋️</span> Dumbbells</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="equip" class="chip text-left rounded-xl border border-neutral-300 bg-white p-4 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleChip(this,false)">
+                <span class="flex items-center gap-3 font-semibold"><span class="text-xl">🔔</span> Kettlebells</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="equip" class="chip text-left rounded-xl border border-neutral-300 bg-white p-4 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleChip(this,false)">
+                <span class="flex items-center gap-3 font-semibold"><span class="text-xl">➰</span> Resistance band</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="equip" data-selected="true" class="chip text-left rounded-xl border border-neutral-300 bg-white p-4 flex items-center justify-between gap-3 hover:border-ink-900 transition sm:col-span-2" onclick="toggleChip(this,false)">
+                <span class="flex items-center gap-3 font-semibold"><span class="text-xl">🏟️</span> Full gym access</span>
+                <span class="check-box"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Injuries -->
+          <div class="mt-8">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-semibold tracking-widest uppercase text-red-500">Injuries / limitations</div>
+              <span class="text-xs text-neutral-500">select all that apply</span>
+            </div>
+            <div class="mt-3 grid sm:grid-cols-2 gap-2">
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Knee</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Back</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Shoulder</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Ankle</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Neck</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Wrist</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleInjury(this)">
+                <span class="text-sm font-semibold">Elbow</span>
+                <span class="check-box"></span>
+              </button>
+              <button type="button" data-group="injury-none" data-selected="true" class="chip text-left rounded-xl border border-neutral-300 bg-white px-4 py-3 flex items-center justify-between gap-3 hover:border-ink-900 transition" onclick="toggleNoneInjury(this)">
+                <span class="text-sm font-semibold italic text-neutral-500">None of the above</span>
+                <span class="check-box"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6">
+            <button onclick="goToStep(3)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back</button>
+            <button onclick="goToStep(5)" class="rounded-full bg-ink-900 text-white px-7 py-3 font-semibold hover:bg-ink-700 transition">Preview plan →</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: PREVIEW -->
+        <div data-step="5" class="step step-hidden">
+          <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600">Step 5 of 5</span>
+          <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">Review your plan.</h1>
+          <p class="text-neutral-600 mt-2">Tap <span class="font-semibold text-yellow-600">Edit</span> on any card to update it before you continue.</p>
+
+          <!-- Looking great banner -->
+          <div class="mt-8 rounded-2xl bg-yellow-50 border border-yellow-200 p-4 flex gap-4 items-center">
+            <div class="h-11 w-11 rounded-xl bg-yellow-400 grid place-items-center text-ink-900 shrink-0 text-xl">⭐</div>
+            <div>
+              <div class="font-display font-bold text-ink-900">Looking great!</div>
+              <p class="text-sm text-neutral-700">Your personalised plan is ready. Just one more step.</p>
+            </div>
+          </div>
+
+          <!-- Summary cards -->
+          <div class="mt-6 grid gap-4">
+            <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">About you</div>
+                <button onclick="goToStep(1)" class="text-xs font-bold text-yellow-600 underline">Edit</button>
+              </div>
+              <div class="grid divide-y divide-neutral-100">
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Gender</span><span class="font-semibold">Male</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Language</span><span class="font-semibold">English 🇺🇸</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Units</span><span class="font-semibold">Metric (cm / kg)</span></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Fitness profile</div>
+                <button onclick="goToStep(2)" class="text-xs font-bold text-yellow-600 underline">Edit</button>
+              </div>
+              <div class="grid divide-y divide-neutral-100">
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Level</span><span class="font-semibold">Beginner</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Goal</span><span class="font-semibold">Muscle Gain</span></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Schedule</div>
+                <button onclick="goToStep(3)" class="text-xs font-bold text-yellow-600 underline">Edit</button>
+              </div>
+              <div class="grid divide-y divide-neutral-100">
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Duration</span><span class="font-semibold">30 min</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Days</span><span class="font-semibold">Sun, Mon, Wed, Fri, Sat</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Time</span><span class="font-semibold">07:00 AM</span></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Equipment &amp; health</div>
+                <button onclick="goToStep(4)" class="text-xs font-bold text-yellow-600 underline">Edit</button>
+              </div>
+              <div class="grid divide-y divide-neutral-100">
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Equipment</span><span class="font-semibold">Bodyweight, Full gym</span></div>
+                <div class="flex justify-between py-2 text-sm"><span class="text-neutral-500">Injuries</span><span class="font-semibold">None</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6">
+            <button onclick="goToStep(4)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back</button>
+            <button onclick="goToStep(6)" class="rounded-full bg-ink-900 text-white px-7 py-3 font-semibold hover:bg-ink-700 transition">Create account →</button>
+          </div>
+        </div>
+
+        <!-- STEP 6: CREATE ACCOUNT -->
+        <div data-step="6" class="step step-hidden">
+          <div class="text-center max-w-md mx-auto">
+            <div class="mx-auto h-14 w-14 rounded-2xl bg-yellow-400 grid place-items-center text-2xl text-ink-900">⭐</div>
+            <h1 class="font-display text-3xl md:text-4xl font-bold mt-5">Almost there!</h1>
+            <p class="text-neutral-600 mt-2">Save your personalised plan by creating a free account.</p>
+          </div>
+
+          <div class="mt-10 max-w-md mx-auto">
+            <!-- Google -->
+            <button class="w-full rounded-xl border border-neutral-300 bg-white py-3 px-4 font-semibold flex items-center justify-center gap-3 hover:border-ink-900 transition">
+              <svg viewBox="0 0 24 24" class="h-5 w-5"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Register with Google
+            </button>
+
+            <div class="flex items-center gap-4 my-6 text-xs text-neutral-400 font-semibold uppercase tracking-widest">
+              <div class="flex-1 h-px bg-neutral-200"></div>or register with email<div class="flex-1 h-px bg-neutral-200"></div>
+            </div>
+
+            <div class="grid gap-4">
+              <div>
+                <label class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Email address</label>
+                <div class="mt-2 flex items-center rounded-xl border border-neutral-300 bg-white px-4">
+                  <svg class="h-4 w-4 text-neutral-400 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <input type="email" placeholder="sam@gmail.com" class="w-full py-3 outline-none"/>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Password</label>
+                <div class="mt-2 flex items-center rounded-xl border border-neutral-300 bg-white px-4">
+                  <svg class="h-4 w-4 text-neutral-400 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <input type="password" placeholder="At least 8 characters" class="w-full py-3 outline-none"/>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-semibold tracking-widest uppercase text-neutral-500">Confirm password</label>
+                <div class="mt-2 flex items-center rounded-xl border border-yellow-400 bg-white px-4">
+                  <svg class="h-4 w-4 text-yellow-600 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><polyline points="9,14 11,16 15,12"/></svg>
+                  <input type="password" placeholder="Repeat password" class="w-full py-3 outline-none"/>
+                </div>
+              </div>
+              <label class="flex items-start gap-3 text-sm text-neutral-600 mt-2">
+                <input type="checkbox" class="mt-1 h-4 w-4 rounded border-neutral-400" />
+                <span>I agree to the <a class="underline" href="#">Terms</a> and <a class="underline" href="#">Privacy Policy</a>.</span>
+              </label>
+            </div>
+
+            <button onclick="goToStep(7)" class="mt-6 w-full rounded-xl bg-yellow-400 text-ink-900 py-3.5 font-bold flex items-center justify-center gap-2 hover:bg-yellow-500 transition shadow-glow">
+              Complete setup ✓
+            </button>
+
+            <p class="text-center text-xs text-neutral-500 mt-4">
+              Already have an account? <a href="#" class="text-yellow-600 font-bold">Sign in</a>
+            </p>
+          </div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-neutral-200 pt-6 max-w-md mx-auto">
+            <button onclick="goToStep(5)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back to preview</button>
+          </div>
+        </div>
+
+        <!-- STEP 7: QR DOWNLOAD -->
+        <div data-step="7" class="step step-hidden">
+          <div class="text-center max-w-xl mx-auto">
+            <div class="mx-auto h-16 w-16 rounded-full bg-lime-accent grid place-items-center text-2xl">✓</div>
+            <span class="text-xs font-semibold tracking-widest uppercase text-yellow-600 mt-6 inline-block">Your plan is ready</span>
+            <h1 class="font-display text-3xl md:text-4xl font-bold mt-2">You're all set, Alex!</h1>
+            <p class="text-neutral-600 mt-3">Scan the QR code with your phone camera to download the Flat &amp; Strong app — your assessment is already saved to your account.</p>
+          </div>
+
+          <div class="mt-10 grid md:grid-cols-5 gap-8 items-center">
+            <!-- QR -->
+            <div class="md:col-span-2">
+              <div class="rounded-3xl bg-white p-6 border border-neutral-200 shadow-card">
+                <div class="aspect-square w-full rounded-2xl bg-white border border-neutral-200 p-4">
+                  <div id="qr-grid" class="grid grid-cols-21 gap-[2px] h-full w-full"></div>
+                </div>
+                <div class="mt-4 text-center">
+                  <div class="font-display font-bold">Scan to download</div>
+                  <div class="text-xs text-neutral-500 mt-1">Auto-detects iOS or Android</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Store buttons + summary -->
+            <div class="md:col-span-3 space-y-4">
+              <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+                <div class="text-xs uppercase tracking-widest text-neutral-500 font-semibold">Your plan summary</div>
+                <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                  <div class="flex justify-between border-b border-neutral-100 pb-2"><span class="text-neutral-500">Goal</span><span class="font-semibold">Build muscle</span></div>
+                  <div class="flex justify-between border-b border-neutral-100 pb-2"><span class="text-neutral-500">Frequency</span><span class="font-semibold">4 days / wk</span></div>
+                  <div class="flex justify-between border-b border-neutral-100 pb-2"><span class="text-neutral-500">Activity</span><span class="font-semibold">Moderate</span></div>
+                  <div class="flex justify-between border-b border-neutral-100 pb-2"><span class="text-neutral-500">Location</span><span class="font-semibold">Gym + Home</span></div>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3">
+                <a href="#" class="flex items-center gap-3 rounded-2xl bg-ink-900 text-white p-4 hover:bg-ink-700 transition">
+                  <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.13 1.74-3.15 1.82-3.2-1-1.45-2.55-1.65-3.1-1.67-1.31-.13-2.57.78-3.24.78-.68 0-1.71-.76-2.81-.74-1.44.02-2.78.84-3.52 2.13-1.5 2.6-.38 6.45 1.08 8.56.72 1.04 1.57 2.2 2.69 2.16 1.08-.04 1.49-.7 2.79-.7s1.67.7 2.81.68c1.16-.02 1.9-1.05 2.61-2.09.82-1.2 1.16-2.36 1.18-2.42-.03-.01-2.27-.87-2.29-3.49zM14.93 5.5c.59-.72.99-1.71.88-2.7-.85.04-1.88.57-2.5 1.28-.55.63-1.03 1.64-.9 2.6.95.07 1.92-.48 2.52-1.18z"/></svg>
+                  <div>
+                    <div class="text-[10px] text-white/70">Download on the</div>
+                    <div class="font-display font-bold">App Store</div>
+                  </div>
+                </a>
+                <a href="#" class="flex items-center gap-3 rounded-2xl bg-ink-900 text-white p-4 hover:bg-ink-700 transition">
+                  <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.2c-.36.38-.57.97-.57 1.74v16.12c0 .77.21 1.36.57 1.74l.09.08L13 12.1v-.21L3.69 2.12l-.09.08zM16.81 15.21l-3.1-3.11v-.21l3.1-3.1.07.04 3.67 2.08c1.05.6 1.05 1.57 0 2.17l-3.67 2.08-.07.05zm-1.13 1.18L12.18 12.9 3.6 21.62c.35.37.92.42 1.57.05l10.51-5.28zM12.18 11.1l3.5-3.49L5.17 2.33c-.65-.37-1.22-.32-1.57.05L12.18 11.1z"/></svg>
+                  <div>
+                    <div class="text-[10px] text-white/70">Get it on</div>
+                    <div class="font-display font-bold">Google Play</div>
+                  </div>
+                </a>
+              </div>
+
+              <div class="rounded-2xl bg-neutral-100 p-4 text-sm text-neutral-700">
+                💡 <span class="font-semibold">Tip:</span> Log in to the app with the same email you used here — your assessment is already there.
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button onclick="goToStep(6)" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">← Back</button>
+                <button onclick="goToLanding()" class="text-sm font-semibold text-neutral-600 hover:text-ink-900">Back to home</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <script>
+      // ---------- step routing ----------
+      const ASSESSMENT_STEPS = 5;
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.add('step-hidden'));
+        document.getElementById(id).classList.remove('step-hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      function goToLanding() { showScreen('landing'); }
+      function goToStep(n) {
+        showScreen('wizard');
+        document.querySelectorAll('#wizard .step').forEach(s => s.classList.add('step-hidden'));
+        const target = document.querySelector(`#wizard [data-step="${n}"]`);
+        if (target) target.classList.remove('step-hidden');
+        // Progress bar fills during the 5-step assessment; stays full through account + QR
+        const pct = n <= ASSESSMENT_STEPS ? Math.round((n / ASSESSMENT_STEPS) * 100) : 100;
+        document.getElementById('progress-bar').style.width = pct + '%';
+        let label;
+        if (n <= ASSESSMENT_STEPS) label = `Step ${n} of ${ASSESSMENT_STEPS}`;
+        else if (n === 6) label = 'Create account';
+        else label = 'Done';
+        document.getElementById('step-label').textContent = label;
+      }
+
+      // ---------- chip selection ----------
+      function toggleChip(el, single) {
+        if (single) {
+          document.querySelectorAll(`.chip[data-group="${el.dataset.group}"]`)
+            .forEach(c => c.setAttribute('data-selected', 'false'));
+          el.setAttribute('data-selected', 'true');
+        } else {
+          const cur = el.getAttribute('data-selected') === 'true';
+          el.setAttribute('data-selected', cur ? 'false' : 'true');
+        }
+      }
+
+      // ---------- injury checkboxes (selecting any injury clears "None") ----------
+      function toggleInjury(el) {
+        const cur = el.getAttribute('data-selected') === 'true';
+        el.setAttribute('data-selected', cur ? 'false' : 'true');
+        const none = document.querySelector('.chip[data-group="injury-none"]');
+        if (none && !cur) none.setAttribute('data-selected', 'false');
+      }
+      function toggleNoneInjury(el) {
+        el.setAttribute('data-selected', 'true');
+        document.querySelectorAll('.chip[data-group="injury"]')
+          .forEach(c => c.setAttribute('data-selected', 'false'));
+      }
+
+      // ---------- range readout ----------
+      const days = document.getElementById('days');
+      if (days) days.addEventListener('input', e => {
+        document.getElementById('days-out').textContent = e.target.value;
+      });
+
+      // ---------- fake QR (decorative, deterministic) ----------
+      (function buildQR() {
+        const grid = document.getElementById('qr-grid');
+        if (!grid) return;
+        const N = 21;
+        grid.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+        // simple PRNG so QR looks consistent
+        let s = 1337;
+        const rand = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+        const cells = [];
+        for (let i = 0; i < N * N; i++) cells.push(rand() > 0.5);
+        // finder patterns (corners)
+        function setFinder(r, c) {
+          for (let dr = 0; dr < 7; dr++) for (let dc = 0; dc < 7; dc++) {
+            const on = !(dr > 0 && dr < 6 && dc > 0 && dc < 6) || (dr > 1 && dr < 5 && dc > 1 && dc < 5);
+            cells[(r + dr) * N + (c + dc)] = on;
+          }
+        }
+        setFinder(0, 0); setFinder(0, N - 7); setFinder(N - 7, 0);
+        for (let i = 0; i < cells.length; i++) {
+          const cell = document.createElement('div');
+          cell.className = cells[i] ? 'qr-cell rounded-[1px]' : '';
+          grid.appendChild(cell);
+        }
+      })();
+    </script>
+  </body>
+</html>
