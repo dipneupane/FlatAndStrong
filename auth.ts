@@ -13,7 +13,7 @@ import {
 
 function authResponseToStoredFields(response: ApiAuthenticationResponseData) {
   return {
-    accessToken: response.jwt,
+    accessToken: response.accessToken,
     refreshToken: response.refreshToken
   };
 }
@@ -34,33 +34,42 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
+        // Endpoint name differs by environment until staging/prod catch up
+        // to the new "SignInByEmail" rename. Override per-env in .env.* files.
+        const path = process.env.AUTH_SIGNIN_PATH ?? "Account/SignInByEmail";
+        const url = `${process.env.NEXT_PUBLIC_FNS_API_URL}/${path}`;
+        console.log("[Auth] >>> POST", url, "username:", credentials?.email);
+
         try {
           const startTime = Date.now();
           const res = await axios.post<ApiAuthenticationResponse>(
-            `${process.env.NEXT_PUBLIC_FNS_API_URL}/Account/authenticate`,
+            url,
             {
-              username: credentials?.email,
-              password: credentials?.password,
+              Email: credentials?.email,
+              Password: credentials?.password,
             },
-            { timeout: 5000 },
+            { timeout: 10000 },
           );
 
           const duration = Date.now() - startTime;
-          if (duration > 2000) {
-            console.warn(`[Auth] Slow API response: ${duration}ms`);
-          }
-  
+          console.log("[Auth] <<<", res.status, "in", duration, "ms");
+          console.log("[Auth] body:", JSON.stringify(res.data, null, 2));
+
           if (res.data.data && res.data.succeeded) {
             return authResponseToUser(res.data.data);
           }
 
+          console.warn("[Auth] returning null: succeeded=", res.data?.succeeded, "data=", !!res.data?.data);
           return null;
         } catch (error) {
           if (axios.isAxiosError(error)) {
             console.error("[Auth] Request failed:", {
               message: error.message,
               code: error.code,
-              timeout: error.code === "ECONNABORTED",
+              status: error.response?.status,
+              statusText: error.response?.statusText,
+              responseData: error.response?.data,
+              url,
             });
           } else {
             console.error("[Auth] Unexpected error:", error);

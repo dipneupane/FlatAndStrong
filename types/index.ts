@@ -7,7 +7,7 @@ export interface ApiResponse<T> {
 }
 
 export interface ApiAuthenticationResponseData {
-  jwt: string;
+  accessToken: string;
   refreshToken: string;
 }
 
