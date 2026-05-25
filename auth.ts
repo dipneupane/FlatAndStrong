@@ -33,7 +33,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [
     Credentials({
-      name: "Equip-Bid-Auth",
+      name: "Fns-Auth",
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },

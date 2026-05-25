@@ -14,11 +14,11 @@ import { ButtonLink } from "@/components/ui/button-link";
 
 export function UnauthorizedContent({ error }: { error: string | null }) {
   const isInvalidRole = error === "unauthorized_role";
-  const equipBidUrl =
-    process.env.NEXT_PUBLIC_EB_SITE_URL || "https://www.equip-bid.com";
+  const fnsUrl =
+    process.env.NEXT_PUBLIC_EB_SITE_URL || "https://www.flatandstrong.com";
 
   return (
-    <Card className="max-w-md w-full border-destructive/20 shadow-lg animate-in fade-in zoom-in duration-300">
+    <Card className="max-w-md w-full` border-destructive/20 shadow-lg animate-in fade-in zoom-in duration-300">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
           <AlertCircle className="size-6 text-destructive" />
@@ -31,25 +31,15 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Card className="rounded-lg border-border bg-muted">
-          <CardContent className="p-4 text-sm text-muted-foreground">
-            <p>
-              {isInvalidRole
-                ? "Are you looking for the Equip-Bid Bidder platform? Please use the main platform."
-                : "Please contact your administrator if you believe this is an error."}
-            </p>
-          </CardContent>
-        </Card>
-
         <div className="grid gap-2">
           <ButtonLink
-            href={isInvalidRole ? equipBidUrl : "/login"}
+            href={isInvalidRole ? fnsUrl : "/login"}
             variant="default"
             className="w-full gap-2"
             {...(isInvalidRole && { target: "_blank", rel: "noopener noreferrer" })}
           >
             <Home className="size-4" />
-            {isInvalidRole ? "Return to Equip-Bid" : "Return to Login"}
+            {isInvalidRole ? "Return to Flat and Strong" : "Return to Login"}
           </ButtonLink>
 
           <Button
