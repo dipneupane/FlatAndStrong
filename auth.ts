@@ -26,6 +26,11 @@ function authResponseToUser(response: ApiAuthenticationResponseData) {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // We run behind nginx → docker → node. Without this, Auth.js refuses to
+  // recognize Host: flatandstrong.com (or the internal 127.0.0.1 healthcheck)
+  // and throws UntrustedHost errors. Equivalent to setting AUTH_TRUST_HOST=true,
+  // but read at module init so it doesn't depend on runtime env file loading.
+  trustHost: true,
   providers: [
     Credentials({
       name: "Equip-Bid-Auth",

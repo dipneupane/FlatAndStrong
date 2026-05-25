@@ -20,6 +20,12 @@ services:
     # Bind only to localhost — Nginx on the host terminates TLS and proxies in.
     ports:
       - "127.0.0.1:3000:3000"
+    # Belt-and-suspenders: Next.js auto-loads .env.production at runtime
+    # because NODE_ENV=production, but explicitly injecting it via compose
+    # guarantees AUTH_SECRET / AUTH_URL / AUTH_TRUST_HOST are in process.env
+    # even if Next.js's loader misbehaves.
+    env_file:
+      - .env.production
     environment:
       NODE_ENV: production
       PORT: "3000"

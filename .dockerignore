@@ -28,7 +28,7 @@ yarn-error.log*
 coverage
 .nyc_output
 
-# Env files we do NOT want in the image (keep only .env.prod)
+# Env files we do NOT want in the image (keep only .env.production)
 .env
 .env.local
 .env.development

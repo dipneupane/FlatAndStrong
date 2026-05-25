@@ -35,8 +35,8 @@ ENV NODE_OPTIONS="--max-old-space-size=1536"
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# `npm run build` runs `env-cmd -f .env.prod next build`,
-# so .env.prod must be present in the build context (it is — not gitignored).
+# `npm run build` runs `env-cmd -f .env.production next build`,
+# so .env.production must be present in the build context (it is — not gitignored).
 # NEXT_PUBLIC_* values are baked in here.
 RUN npm run build
 
@@ -63,9 +63,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 # Server-side runtime needs AUTH_SECRET (and any non-NEXT_PUBLIC_ values)
-# at *runtime*, not just build time. Ship .env.prod into the image so
-# next-auth and proxy.ts can read it. (No secrets-as-build-args needed.)
-COPY --from=builder --chown=nextjs:nodejs /app/.env.prod ./.env.prod
+# at *runtime*, not just build time. Ship .env.production into the image so
+# the Next.js standalone server auto-loads it (it reads .env.production when
+# NODE_ENV=production) and next-auth / proxy.ts can read those values.
+COPY --from=builder --chown=nextjs:nodejs /app/.env.production ./.env.production
 
 USER nextjs
 

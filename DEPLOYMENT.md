@@ -226,20 +226,20 @@ sudo tail -f /var/log/nginx/error.log
 
 ## 8. Updating env vars
 
-Server-side env (e.g. `AUTH_SECRET`) is read from `.env.prod` at runtime
+Server-side env (e.g. `AUTH_SECRET`) is read from `.env.production` at runtime
 because it's copied into the image. To change one:
 
-1. Edit `.env.prod` in the repo, commit, push to `main`.
+1. Edit `.env.production` in the repo, commit, push to `main`.
 2. Auto-deploy runs (or run `./deploy/redeploy.sh` manually).
 3. The build embeds the new `NEXT_PUBLIC_*` vars and the runtime picks up the
    new `AUTH_SECRET`.
 
 > `AUTH_SECRET` is currently the demo-looking JWT string from the original
-> `.env.prod`. **Rotate it to a real secret before going live:**
+> `.env.production`. **Rotate it to a real secret before going live:**
 > ```bash
 > openssl rand -base64 48
 > ```
-> Paste the output as the new `AUTH_SECRET=` value in `.env.prod`.
+> Paste the output as the new `AUTH_SECRET=` value in `.env.production`.
 
 ---
 
@@ -250,7 +250,7 @@ because it's copied into the image. To change one:
 | `certbot` fails with "DNS problem" | DNS hasn't propagated yet — wait, recheck with `dig`. |
 | Site loads on IP but not domain | DNS A record missing or wrong — recheck step 1. |
 | 502 Bad Gateway | Container is down or unhealthy. `sudo docker compose ps`, `…logs web`. |
-| `docker compose up` fails on build | Usually a missing `.env.prod`. Confirm it exists in the repo and was pulled. |
+| `docker compose up` fails on build | Usually a missing `.env.production`. Confirm it exists in the repo and was pulled. |
 | Out-of-memory during build | The 1 GB droplets are tight. Either resize to 2 GB or add swap: `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab` |
 | SSH locked out | Use the DigitalOcean web console to log in as root and check `/etc/ssh/sshd_config` + `~deploy/.ssh/authorized_keys`. |
 
@@ -262,6 +262,6 @@ because it's copied into the image. To change one:
 - [ ] `bootstrap.sh` finished cleanly
 - [ ] `docker compose ps` shows `fns-web` healthy
 - [ ] `https://flatandstrong.com` returns the app with a valid cert
-- [ ] `AUTH_SECRET` in `.env.prod` rotated to a real secret (see step 8)
+- [ ] `AUTH_SECRET` in `.env.production` rotated to a real secret (see step 8)
 - [ ] GitHub Actions secrets added; a manual workflow run succeeds
 - [ ] HSTS header turned on once HTTPS has been stable for a few days
