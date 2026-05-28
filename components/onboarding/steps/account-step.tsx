@@ -5,32 +5,47 @@ import Link from "next/link";
 import { Lock, LockKeyhole, Mail, Star } from "lucide-react";
 import { StepShell } from "./step-shell";
 import type { WizardData } from "../types";
+import {
+  useSignUpByEmailMutation,
+  toSignUpPayload,
+} from "@/store/services/account";
 
 interface Props {
   data: WizardData;
   update<K extends keyof WizardData>(key: K, value: WizardData[K]): void;
   onBack: () => void;
-  /** Final submit handler — parent decides what to do (currently just advances to the QR screen). */
   onComplete: () => void;
 }
 
 export function AccountStep({ data, update, onBack, onComplete }: Props) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const [signUp, { isLoading }] = useSignUpByEmailMutation();
 
   const canSubmit =
+    !isLoading &&
     data.account.email.length > 3 &&
     password.length >= 8 &&
     password === confirm &&
     data.account.acceptTerms;
 
-  function handleSubmit() {
-    // UI-only for now — payload is logged for inspection. Wire to /api/onboarding later.
-    if (typeof window !== "undefined") {
-      // eslint-disable-next-line no-console
-      console.log("[Onboarding] submit payload", { ...data, password });
+  async function handleSubmit() {
+    setError(null);
+    try {
+      const result = await signUp(toSignUpPayload(data, password)).unwrap();
+      if (result.succeeded) {
+        onComplete();
+      } else {
+        setError(result.messages?.[0] ?? "Sign up failed. Please try again.");
+      }
+    } catch (err: unknown) {
+      const apiErr = err as { data?: { messages?: string[] } };
+      setError(
+        apiErr?.data?.messages?.[0] ?? "Something went wrong. Please try again.",
+      );
     }
-    onComplete();
   }
 
   return (
@@ -142,12 +157,18 @@ export function AccountStep({ data, update, onBack, onComplete }: Props) {
           </label>
         </div>
 
+        {error && (
+          <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+
         <button
           onClick={handleSubmit}
           disabled={!canSubmit}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-fs-yellow py-3.5 font-bold text-fs-black shadow-fs-glow transition hover:bg-fs-yellow-deep disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
         >
-          Complete setup ✓
+          {isLoading ? "Creating account…" : "Complete setup ✓"}
         </button>
 
         <p className="mt-4 text-center text-xs text-neutral-500">

@@ -5,12 +5,14 @@ import { rtkQueryErrorLogger } from "./rtkQueryErrorLogger";
 import { dashboardApi } from "./slices/dashboard";
 import { masterApi } from "./services/master";
 import { exerciseCatalogApi } from "./services/exerrciseCatalog";
+import { accountApi } from "./services/account";
 
 export const store = configureStore({
   reducer: {
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [masterApi.reducerPath]: masterApi.reducer,
     [exerciseCatalogApi.reducerPath]: exerciseCatalogApi.reducer,
+    [accountApi.reducerPath]: accountApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
@@ -18,6 +20,7 @@ export const store = configureStore({
       dashboardApi.middleware,
       exerciseCatalogApi.middleware,
       masterApi.middleware,
+      accountApi.middleware,
     ]),
 });
 
