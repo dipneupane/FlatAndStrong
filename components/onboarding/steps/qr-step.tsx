@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { StepShell } from "./step-shell";
 import type { WizardData } from "../types";
+import { useGetFitnessGoalQuery, useGetFitnessLevelQuery } from "@/store/services/master";
 
 interface Props {
   data: WizardData;
@@ -110,11 +111,17 @@ export function QRStep({ data, onBack }: Props) {
 }
 
 function PlanSummary({ data }: { data: WizardData }) {
+  const { data: goals = [] } = useGetFitnessGoalQuery();
+  const { data: levels = [] } = useGetFitnessLevelQuery();
+
+  const goalName = goals.find((g) => g.id === data.fitnessGoalId)?.name ?? "—";
+  const levelName = levels.find((l) => l.id === data.fitnessLevelId)?.name ?? "—";
+
   const items = [
-    { k: "Goal", v: data.goal.replace("-", " ") },
-    { k: "Frequency", v: `${data.days.length} days / wk` },
+    { k: "Goal", v: goalName },
+    { k: "Frequency", v: `${data.dayIds.length} days / wk` },
     { k: "Duration", v: `${data.duration} min` },
-    { k: "Level", v: data.level },
+    { k: "Level", v: levelName },
   ];
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-5">

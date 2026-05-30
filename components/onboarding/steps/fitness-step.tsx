@@ -2,43 +2,17 @@
 
 import { Chip, RadioDot } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
-import type { FitnessLevel, Goal, WizardData } from "../types";
+import type { WizardData } from "../types";
+import { useGetFitnessGoalQuery, useGetFitnessLevelQuery } from "@/store/services/master";
 
-const LEVELS: Array<{
-  value: FitnessLevel;
-  title: string;
-  description: string;
-}> = [
-  {
-    value: "beginner",
-    title: "Beginner",
-    description: "New to training or returning after a break.",
-  },
-  {
-    value: "intermediate",
-    title: "Intermediate",
-    description: "Training consistently for 6+ months.",
-  },
-  {
-    value: "advanced",
-    title: "Advanced",
-    description: "2+ years of structured training.",
-  },
-];
-
-const GOALS: Array<{
-  value: Goal;
-  title: string;
-  description: string;
-  emoji: string;
-}> = [
-  { value: "fat-loss", title: "Fat Loss", description: "Lose weight and lean out.", emoji: "🔥" },
-  { value: "muscle-gain", title: "Muscle Gain", description: "Build size and add mass.", emoji: "💪" },
-  { value: "strength", title: "Strength", description: "Lift heavier, get stronger.", emoji: "🏋️" },
-  { value: "endurance", title: "Endurance", description: "Improve stamina and cardio.", emoji: "🏃" },
-  { value: "general", title: "General Fitness", description: "Stay active and healthy.", emoji: "✨" },
-  { value: "mobility", title: "Mobility", description: "Flexibility, posture, movement.", emoji: "🧘" },
-];
+const GOAL_EMOJI: Record<string, string> = {
+  "fat loss": "🔥",
+  "muscle gain": "💪",
+  strength: "🏋️",
+  endurance: "🏃",
+  "general fitness": "✨",
+  mobility: "🧘",
+};
 
 interface Props {
   data: WizardData;
@@ -48,6 +22,9 @@ interface Props {
 }
 
 export function FitnessStep({ data, update, onBack, onNext }: Props) {
+  const { data: levels = [], isLoading: levelsLoading } = useGetFitnessLevelQuery();
+  const { data: goals = [], isLoading: goalsLoading } = useGetFitnessGoalQuery();
+
   return (
     <StepShell
       eyebrow="Step 2 of 5"
@@ -72,51 +49,63 @@ export function FitnessStep({ data, update, onBack, onNext }: Props) {
     >
       <StepSection label="Current fitness level">
         <div className="grid gap-3">
-          {LEVELS.map((l) => {
-            const selected = data.level === l.value;
-            return (
-              <Chip
-                key={l.value}
-                variant="row"
-                selected={selected}
-                onClick={() => update("level", l.value)}
-                className="!py-4"
-              >
-                <span className="block">
-                  <span className="block font-display font-bold">{l.title}</span>
-                  <span className="mt-0.5 block text-sm text-neutral-600">
-                    {l.description}
-                  </span>
-                </span>
-                <RadioDot selected={selected} />
-              </Chip>
-            );
-          })}
+          {levelsLoading
+            ? Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-16 animate-pulse rounded-2xl bg-neutral-200" />
+              ))
+            : levels.map((l) => {
+                const selected = data.fitnessLevelId === l.id;
+                return (
+                  <Chip
+                    key={l.id}
+                    variant="row"
+                    selected={selected}
+                    onClick={() => update("fitnessLevelId", l.id)}
+                    className="py-4!"
+                  >
+                    <span className="block">
+                      <span className="block font-display font-bold">{l.name}</span>
+                      {l.description && (
+                        <span className="mt-0.5 block text-sm text-neutral-600">
+                          {l.description}
+                        </span>
+                      )}
+                    </span>
+                    <RadioDot selected={selected} />
+                  </Chip>
+                );
+              })}
         </div>
       </StepSection>
 
       <StepSection label="Primary goal" className="mt-8">
         <div className="grid gap-3 sm:grid-cols-2">
-          {GOALS.map((g) => {
-            const selected = data.goal === g.value;
-            return (
-              <Chip
-                key={g.value}
-                variant="card"
-                selected={selected}
-                onClick={() => update("goal", g.value)}
-                className="!p-4"
-              >
-                <span className="block text-2xl">{g.emoji}</span>
-                <span className="mt-2 block font-display font-bold">
-                  {g.title}
-                </span>
-                <span className="mt-0.5 block text-xs text-neutral-600">
-                  {g.description}
-                </span>
-              </Chip>
-            );
-          })}
+          {goalsLoading
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-24 animate-pulse rounded-2xl bg-neutral-200" />
+              ))
+            : goals.map((g) => {
+                const selected = data.fitnessGoalId === g.id;
+                return (
+                  <Chip
+                    key={g.id}
+                    variant="card"
+                    selected={selected}
+                    onClick={() => update("fitnessGoalId", g.id)}
+                    className="p-4!"
+                  >
+                    <span className="block text-2xl">
+                      {GOAL_EMOJI[g.name.toLowerCase()] ?? "🎯"}
+                    </span>
+                    <span className="mt-2 block font-display font-bold">{g.name}</span>
+                    {g.description && (
+                      <span className="mt-0.5 block text-xs text-neutral-600">
+                        {g.description}
+                      </span>
+                    )}
+                  </Chip>
+                );
+              })}
         </div>
       </StepSection>
     </StepShell>

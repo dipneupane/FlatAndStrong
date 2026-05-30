@@ -22,14 +22,26 @@ function LoginErrorToast() {
 export default function LoginPage() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (data: LoginFormData) => {
+    setIsSubmitting(true);
     try {
       const result = await signIn("credentials", {
         email: data.email,
         password: data.password,
         redirect: false,
       });
+
+      // Auth.js v5 returns { url } on both success and failure.
+      // A failed sign-in url contains ?error= in the search params.
+      if (result?.url) {
+        const errorParam = new URL(result.url).searchParams.get("error");
+        if (errorParam) {
+          toast.error("Invalid email or password");
+          return;
+        }
+      }
 
       const session = await getSession();
       if (session?.accessToken) {
@@ -39,14 +51,12 @@ export default function LoginPage() {
         });
         return;
       }
-      if (result && typeof result === "object" && result.error) {
-        toast.error("Invalid email or password");
-        return;
-      }
 
       toast.error("Something went wrong. Please try again.");
     } catch {
       toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -55,7 +65,7 @@ export default function LoginPage() {
       <Suspense>
         <LoginErrorToast />
       </Suspense>
-      <LoginForm onSubmit={handleSubmit} isPending={isPending} />
+      <LoginForm onSubmit={handleSubmit} isPending={isSubmitting || isPending} />
     </div>
   );
 }

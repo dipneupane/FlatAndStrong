@@ -4,23 +4,18 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Chip } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
-import type { Gender, Language, Units, WizardData } from "../types";
+import type { WizardData } from "../types";
+import {
+  useGetGenderQuery,
+  useGetLanguageQuery,
+  useGetMeasurementUnitQuery,
+} from "@/store/services/master";
 
-const GENDERS: Array<{ value: Gender; label: string; emoji: string }> = [
-  { value: "male", label: "Male", emoji: "👨" },
-  { value: "female", label: "Female", emoji: "👩" },
-  { value: "other", label: "Other", emoji: "🧑" },
-];
-
-const LANGUAGES: Array<{ value: Language; label: string }> = [
-  { value: "en", label: "🇺🇸 English" },
-  { value: "ne", label: "🇳🇵 नेपाली" },
-];
-
-const UNITS: Array<{ value: Units; label: string }> = [
-  { value: "metric", label: "📏 Metric (cm / kg)" },
-  { value: "imperial", label: "📐 Imperial (in / lb)" },
-];
+const GENDER_EMOJI: Record<string, string> = {
+  male: "👨",
+  female: "👩",
+  other: "🧑",
+};
 
 interface IntroStepProps {
   data: WizardData;
@@ -28,7 +23,21 @@ interface IntroStepProps {
   onNext: () => void;
 }
 
+function SkeletonRow({ count, height = "h-12" }: { count: number; height?: string }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className={`${height} animate-pulse rounded-2xl bg-neutral-200`} />
+      ))}
+    </>
+  );
+}
+
 export function IntroStep({ data, update, onNext }: IntroStepProps) {
+  const { data: genders = [], isLoading: gendersLoading } = useGetGenderQuery();
+  const { data: languages = [], isLoading: languagesLoading } = useGetLanguageQuery();
+  const { data: units = [], isLoading: unitsLoading } = useGetMeasurementUnitQuery();
+
   return (
     <StepShell
       eyebrow="Step 1 of 5"
@@ -44,10 +53,7 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
         <>
           <span className="text-sm text-neutral-500">
             Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-fs-black underline"
-            >
+            <Link href="/login" className="font-semibold text-fs-black underline">
               Log in
             </Link>
           </span>
@@ -60,7 +66,6 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
         </>
       }
     >
-      {/* Trust badge */}
       <div className="mb-10 flex items-start gap-4 rounded-2xl border border-fs-yellow/40 bg-fs-yellow-tint p-4">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fs-yellow text-fs-black">
           <ShieldCheck className="h-5 w-5" />
@@ -68,57 +73,70 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
         <div>
           <div className="font-display font-bold">Your data is 100% private</div>
           <p className="mt-1 text-sm text-neutral-700">
-            We only use your answers to build your plan. We never share or sell
-            your data.
+            We only use your answers to build your plan. We never share or sell your data.
           </p>
         </div>
       </div>
 
       <StepSection label="I am a">
         <div className="grid grid-cols-3 gap-3">
-          {GENDERS.map((g) => (
-            <Chip
-              key={g.value}
-              variant="tile"
-              selected={data.gender === g.value}
-              onClick={() => update("gender", g.value)}
-            >
-              <span className="text-2xl">{g.emoji}</span>
-              {g.label}
-            </Chip>
-          ))}
+          {gendersLoading ? (
+            <SkeletonRow count={3} height="h-20" />
+          ) : (
+            genders.map((g) => (
+              <Chip
+                key={g.id}
+                variant="tile"
+                selected={data.genderId === g.id}
+                onClick={() => update("genderId", g.id)}
+              >
+                <span className="text-2xl">
+                  {GENDER_EMOJI[g.name.toLowerCase()] ?? "🧑"}
+                </span>
+                {g.name}
+              </Chip>
+            ))
+          )}
         </div>
       </StepSection>
 
       <StepSection label="Language" className="mt-8">
         <div className="grid grid-cols-2 gap-3">
-          {LANGUAGES.map((l) => (
-            <Chip
-              key={l.value}
-              variant="pill"
-              selected={data.language === l.value}
-              onClick={() => update("language", l.value)}
-              className="!rounded-xl py-3"
-            >
-              {l.label}
-            </Chip>
-          ))}
+          {languagesLoading ? (
+            <SkeletonRow count={2} />
+          ) : (
+            languages.map((l) => (
+              <Chip
+                key={l.id}
+                variant="pill"
+                selected={data.languageId === l.id}
+                onClick={() => update("languageId", l.id)}
+                className="rounded-xl! py-3"
+              >
+                {l.name}
+              </Chip>
+            ))
+          )}
         </div>
       </StepSection>
 
       <StepSection label="Measurement" className="mt-8">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {UNITS.map((u) => (
-            <Chip
-              key={u.value}
-              variant="pill"
-              selected={data.units === u.value}
-              onClick={() => update("units", u.value)}
-              className="!rounded-xl py-3"
-            >
-              {u.label}
-            </Chip>
-          ))}
+          {unitsLoading ? (
+            <SkeletonRow count={2} />
+          ) : (
+            units.map((u) => (
+              <Chip
+                key={u.id}
+                variant="pill"
+                selected={data.measurementUnitId === u.id}
+                onClick={() => update("measurementUnitId", u.id)}
+                className="rounded-xl! py-3"
+              >
+                {u.name}
+              </Chip>
+            ))
+          )}
         </div>
       </StepSection>
     </StepShell>
