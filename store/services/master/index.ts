@@ -1,13 +1,18 @@
 import { baseQuery } from "@/store/baseQuery";
 import type { ApiResponse } from "@/types";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import type { IdNameDto } from "./types";
+import type { IdNameDescriptionDto, IdNameDto } from "./types";
 
 export const masterApi = createApi({
   reducerPath: "masterApi",
   baseQuery,
   tagTypes: ["Container", "ContainerList"],
   endpoints: (builder) => ({
+    getGender: builder.query<IdNameDto[], void>({
+      query: () => "/Master/GetGender",
+      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      providesTags: [],
+    }),
     getExercise: builder.query<IdNameDto[], void>({
       query: () => "/Master/GetExercise",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
@@ -33,14 +38,14 @@ export const masterApi = createApi({
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
       providesTags: [],
     }),
-    getFitnessGoal: builder.query<IdNameDto[], void>({
+    getFitnessGoal: builder.query<IdNameDescriptionDto[], void>({
       query: () => "/Master/getFitnessGoal",
-      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      transformResponse: (response: ApiResponse<IdNameDescriptionDto[]>) => response.data,
       providesTags: [],
     }),
-    getFitnessLevel: builder.query<IdNameDto[], void>({
+    getFitnessLevel: builder.query<IdNameDescriptionDto[], void>({
       query: () => "/Master/getFitnessLevel",
-      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      transformResponse: (response: ApiResponse<IdNameDescriptionDto[]>) => response.data,
       providesTags: [],
     }),
     getInjury: builder.query<IdNameDto[], void>({
@@ -89,7 +94,7 @@ export const masterApi = createApi({
       providesTags: [],
     }),
     getWorkOutDay: builder.query<IdNameDto[], void>({
-      query: () => "/Master/getWorkoutDay",
+      query: () => "/Master/getday",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
       providesTags: [],
     }),
@@ -107,6 +112,7 @@ export const masterApi = createApi({
 });
 
 export const {
+  useGetGenderQuery,
   useGetExerciseQuery,
   useGetBodyPositionQuery,
   useGetDifficultyLevelQuery,

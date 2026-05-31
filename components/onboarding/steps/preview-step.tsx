@@ -2,79 +2,24 @@
 
 import { Star } from "lucide-react";
 import { StepShell } from "./step-shell";
-import type {
-  Equipment,
-  FitnessLevel,
-  Gender,
-  Goal,
-  Injury,
-  Language,
-  StepNumber,
-  Units,
-  WeekDay,
-  WizardData,
-} from "../types";
-
-const GENDER_LABEL: Record<Gender, string> = {
-  male: "Male",
-  female: "Female",
-  other: "Other",
-};
-const LANG_LABEL: Record<Language, string> = {
-  en: "English 🇺🇸",
-  ne: "नेपाली 🇳🇵",
-};
-const UNITS_LABEL: Record<Units, string> = {
-  metric: "Metric (cm / kg)",
-  imperial: "Imperial (in / lb)",
-};
-const LEVEL_LABEL: Record<FitnessLevel, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
-const GOAL_LABEL: Record<Goal, string> = {
-  "fat-loss": "Fat Loss",
-  "muscle-gain": "Muscle Gain",
-  strength: "Strength",
-  endurance: "Endurance",
-  general: "General Fitness",
-  mobility: "Mobility",
-};
-const EQUIP_LABEL: Record<Equipment, string> = {
-  bodyweight: "Bodyweight",
-  dumbbells: "Dumbbells",
-  kettlebells: "Kettlebells",
-  band: "Resistance band",
-  gym: "Full gym",
-};
-const DAY_LABEL: Record<WeekDay, string> = {
-  sun: "Sun",
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-};
-const INJURY_LABEL: Record<Injury, string> = {
-  knee: "Knee",
-  back: "Back",
-  shoulder: "Shoulder",
-  ankle: "Ankle",
-  neck: "Neck",
-  wrist: "Wrist",
-  elbow: "Elbow",
-};
+import type { StepNumber, WizardData } from "../types";
+import {
+  useGetEquipmentQuery,
+  useGetFitnessGoalQuery,
+  useGetFitnessLevelQuery,
+  useGetGenderQuery,
+  useGetInjuryQuery,
+  useGetLanguageQuery,
+  useGetMeasurementUnitQuery,
+  useGetWorkOutDayQuery,
+} from "@/store/services/master";
 
 function formatTime(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
   const period = h >= 12 ? "PM" : "AM";
   const hour12 = ((h + 11) % 12) + 1;
-  return `${hour12.toString().padStart(2, "0")}:${m
-    .toString()
-    .padStart(2, "0")} ${period}`;
+  return `${hour12.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")} ${period}`;
 }
 
 interface Props {
@@ -85,21 +30,41 @@ interface Props {
 }
 
 export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
-  const dayOrder: WeekDay[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-  const orderedDays = dayOrder
-    .filter((d) => data.days.includes(d))
-    .map((d) => DAY_LABEL[d])
+  const { data: genders = [] } = useGetGenderQuery();
+  const { data: languages = [] } = useGetLanguageQuery();
+  const { data: units = [] } = useGetMeasurementUnitQuery();
+  const { data: levels = [] } = useGetFitnessLevelQuery();
+  const { data: goals = [] } = useGetFitnessGoalQuery();
+  const { data: workoutDays = [] } = useGetWorkOutDayQuery();
+  const { data: equipmentList = [] } = useGetEquipmentQuery();
+  const { data: injuryList = [] } = useGetInjuryQuery();
+
+  const genderName = genders.find((g) => g.id === data.genderId)?.name ?? "—";
+  const languageName = languages.find((l) => l.id === data.languageId)?.name ?? "—";
+  const unitName = units.find((u) => u.id === data.measurementUnitId)?.name ?? "—";
+  const levelName = levels.find((l) => l.id === data.fitnessLevelId)?.name ?? "—";
+  const goalName = goals.find((g) => g.id === data.fitnessGoalId)?.name ?? "—";
+
+  const orderedDays = workoutDays
+    .filter((d) => data.dayIds.includes(d.id))
+    .map((d) => d.name)
     .join(", ");
 
   const equipmentLabel =
-    data.equipment.length === 0
+    data.equipmentIds.length === 0
       ? "None selected"
-      : data.equipment.map((e) => EQUIP_LABEL[e]).join(", ");
+      : equipmentList
+          .filter((e) => data.equipmentIds.includes(e.id))
+          .map((e) => e.name)
+          .join(", ");
 
   const injuriesLabel =
-    data.injuries.length === 0
+    data.contraindicationIds.length === 0
       ? "None"
-      : data.injuries.map((i) => INJURY_LABEL[i]).join(", ");
+      : injuryList
+          .filter((i) => data.contraindicationIds.includes(i.id))
+          .map((i) => i.name)
+          .join(", ");
 
   return (
     <StepShell
@@ -107,8 +72,8 @@ export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
       title="Review your plan."
       lead={
         <>
-          Tap <span className="font-semibold text-fs-yellow-deep">Edit</span> on
-          any card to update it before you continue.
+          Tap <span className="font-semibold text-fs-yellow-deep">Edit</span> on any card
+          to update it before you continue.
         </>
       }
       actions={
@@ -128,7 +93,6 @@ export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
         </>
       }
     >
-      {/* Looking great banner */}
       <div className="mb-6 flex items-center gap-4 rounded-2xl border border-fs-yellow/40 bg-fs-yellow-tint p-4">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-fs-yellow text-fs-black">
           <Star className="h-5 w-5 fill-current" />
@@ -143,14 +107,14 @@ export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
 
       <div className="grid gap-4">
         <SummaryCard label="About you" onEdit={() => goTo(1)}>
-          <Row k="Gender" v={GENDER_LABEL[data.gender]} />
-          <Row k="Language" v={LANG_LABEL[data.language]} />
-          <Row k="Units" v={UNITS_LABEL[data.units]} />
+          <Row k="Gender" v={genderName} />
+          <Row k="Language" v={languageName} />
+          <Row k="Units" v={unitName} />
         </SummaryCard>
 
         <SummaryCard label="Fitness profile" onEdit={() => goTo(2)}>
-          <Row k="Level" v={LEVEL_LABEL[data.level]} />
-          <Row k="Goal" v={GOAL_LABEL[data.goal]} />
+          <Row k="Level" v={levelName} />
+          <Row k="Goal" v={goalName} />
         </SummaryCard>
 
         <SummaryCard label="Schedule" onEdit={() => goTo(3)}>
@@ -183,10 +147,7 @@ function SummaryCard({
         <div className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
           {label}
         </div>
-        <button
-          onClick={onEdit}
-          className="text-xs font-bold text-fs-yellow-deep underline"
-        >
+        <button onClick={onEdit} className="text-xs font-bold text-fs-yellow-deep underline">
           Edit
         </button>
       </div>

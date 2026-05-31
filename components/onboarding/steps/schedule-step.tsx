@@ -2,19 +2,10 @@
 
 import { Chip } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
-import type { SessionDuration, WeekDay, WizardData } from "../types";
+import type { SessionDuration, WizardData } from "../types";
+import { useGetWorkOutDayQuery } from "@/store/services/master";
 
 const DURATIONS: SessionDuration[] = [20, 30, 45, 60, 90, 120];
-
-const DAYS: Array<{ value: WeekDay; label: string; full: string }> = [
-  { value: "sun", label: "Su", full: "Sunday" },
-  { value: "mon", label: "Mo", full: "Monday" },
-  { value: "tue", label: "Tu", full: "Tuesday" },
-  { value: "wed", label: "We", full: "Wednesday" },
-  { value: "thu", label: "Th", full: "Thursday" },
-  { value: "fri", label: "Fr", full: "Friday" },
-  { value: "sat", label: "Sa", full: "Saturday" },
-];
 
 const QUICK_TIMES = [
   { value: "05:00", label: "5 AM" },
@@ -35,15 +26,18 @@ interface Props {
 }
 
 export function ScheduleStep({ data, update, onBack, onNext }: Props) {
-  function toggleDay(day: WeekDay) {
-    const set = new Set(data.days);
-    if (set.has(day)) set.delete(day);
-    else set.add(day);
-    update("days", Array.from(set) as WeekDay[]);
+  const { data: workoutDays = [], isLoading: daysLoading } = useGetWorkOutDayQuery();
+
+  function toggleDay(dayId: number) {
+    const set = new Set(data.dayIds);
+    if (set.has(dayId)) set.delete(dayId);
+    else set.add(dayId);
+    update("dayIds", Array.from(set));
   }
 
-  const restDays = DAYS.filter((d) => !data.days.includes(d.value))
-    .map((d) => d.full)
+  const restDays = workoutDays
+    .filter((d) => !data.dayIds.includes(d.id))
+    .map((d) => d.name)
     .join(", ");
 
   return (
@@ -90,25 +84,29 @@ export function ScheduleStep({ data, update, onBack, onNext }: Props) {
         label="Workout days"
         hint={
           <>
-            {data.days.length} day{data.days.length === 1 ? "" : "s"} selected
+            {data.dayIds.length} day{data.dayIds.length === 1 ? "" : "s"} selected
             {restDays ? ` · Rest: ${restDays}` : ""}
           </>
         }
         className="mt-8"
       >
         <div className="grid grid-cols-7 gap-2">
-          {DAYS.map((d) => (
-            <Chip
-              key={d.value}
-              variant="pill"
-              selected={data.days.includes(d.value)}
-              onClick={() => toggleDay(d.value)}
-              className="!aspect-square !rounded-xl !p-0 !text-sm !font-semibold"
-              aria-label={d.full}
-            >
-              {d.label}
-            </Chip>
-          ))}
+          {daysLoading
+            ? Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="aspect-square animate-pulse rounded-xl bg-neutral-200" />
+              ))
+            : workoutDays.map((d) => (
+                <Chip
+                  key={d.id}
+                  variant="pill"
+                  selected={data.dayIds.includes(d.id)}
+                  onClick={() => toggleDay(d.id)}
+                  className="aspect-square! rounded-xl! p-0! text-sm! font-semibold!"
+                  aria-label={d.name}
+                >
+                  {d.name.slice(0, 2)}
+                </Chip>
+              ))}
         </div>
       </StepSection>
 
@@ -128,7 +126,7 @@ export function ScheduleStep({ data, update, onBack, onNext }: Props) {
               variant="pill"
               selected={data.preferredTime === t.value}
               onClick={() => update("preferredTime", t.value)}
-              className="!px-4 !py-1.5 !text-xs"
+              className="px-4! py-1.5! text-xs!"
             >
               {t.label}
             </Chip>

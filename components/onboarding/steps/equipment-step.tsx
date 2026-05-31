@@ -2,30 +2,17 @@
 
 import { CheckBox, Chip } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
-import type { Equipment, Injury, WizardData } from "../types";
+import type { WizardData } from "../types";
+import { useGetEquipmentQuery, useGetInjuryQuery } from "@/store/services/master";
 
-const EQUIPMENT: Array<{
-  value: Equipment;
-  label: string;
-  emoji: string;
-  fullWidth?: boolean;
-}> = [
-  { value: "bodyweight", label: "Bodyweight", emoji: "🤸" },
-  { value: "dumbbells", label: "Dumbbells", emoji: "🏋️" },
-  { value: "kettlebells", label: "Kettlebells", emoji: "🔔" },
-  { value: "band", label: "Resistance band", emoji: "➰" },
-  { value: "gym", label: "Full gym access", emoji: "🏟️", fullWidth: true },
-];
-
-const INJURIES: Array<{ value: Injury; label: string }> = [
-  { value: "knee", label: "Knee" },
-  { value: "back", label: "Back" },
-  { value: "shoulder", label: "Shoulder" },
-  { value: "ankle", label: "Ankle" },
-  { value: "neck", label: "Neck" },
-  { value: "wrist", label: "Wrist" },
-  { value: "elbow", label: "Elbow" },
-];
+const EQUIPMENT_EMOJI: Record<string, string> = {
+  bodyweight: "🤸",
+  dumbbells: "🏋️",
+  kettlebells: "🔔",
+  "resistance band": "➰",
+  "full gym access": "🏟️",
+  gym: "🏟️",
+};
 
 interface Props {
   data: WizardData;
@@ -35,25 +22,24 @@ interface Props {
 }
 
 export function EquipmentStep({ data, update, onBack, onNext }: Props) {
-  function toggleEquipment(eq: Equipment) {
-    const set = new Set(data.equipment);
-    if (set.has(eq)) set.delete(eq);
-    else set.add(eq);
-    update("equipment", Array.from(set) as Equipment[]);
+  const { data: equipmentList = [], isLoading: equipmentLoading } = useGetEquipmentQuery();
+  const { data: injuryList = [], isLoading: injuryLoading } = useGetInjuryQuery();
+
+  function toggleEquipment(id: number) {
+    const set = new Set(data.equipmentIds);
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    update("equipmentIds", Array.from(set));
   }
 
-  function toggleInjury(injury: Injury) {
-    const set = new Set(data.injuries);
-    if (set.has(injury)) set.delete(injury);
-    else set.add(injury);
-    update("injuries", Array.from(set) as Injury[]);
+  function toggleInjury(id: number) {
+    const set = new Set(data.contraindicationIds);
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    update("contraindicationIds", Array.from(set));
   }
 
-  function selectNone() {
-    update("injuries", []);
-  }
-
-  const noneSelected = data.injuries.length === 0;
+  const noneSelected = data.contraindicationIds.length === 0;
 
   return (
     <StepShell
@@ -83,56 +69,65 @@ export function EquipmentStep({ data, update, onBack, onNext }: Props) {
     >
       <StepSection label="Available equipment">
         <div className="grid gap-3 sm:grid-cols-2">
-          {EQUIPMENT.map((eq) => {
-            const selected = data.equipment.includes(eq.value);
-            return (
-              <Chip
-                key={eq.value}
-                variant="row"
-                selected={selected}
-                onClick={() => toggleEquipment(eq.value)}
-                className={`!py-3.5 ${eq.fullWidth ? "sm:col-span-2" : ""}`}
-              >
-                <span className="flex items-center gap-3 font-semibold">
-                  <span className="text-xl">{eq.emoji}</span> {eq.label}
-                </span>
-                <CheckBox selected={selected} />
-              </Chip>
-            );
-          })}
+          {equipmentLoading
+            ? Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-14 animate-pulse rounded-2xl bg-neutral-200" />
+              ))
+            : equipmentList.map((eq) => {
+                const selected = data.equipmentIds.includes(eq.id);
+                return (
+                  <Chip
+                    key={eq.id}
+                    variant="row"
+                    selected={selected}
+                    onClick={() => toggleEquipment(eq.id)}
+                    className="py-3.5!"
+                  >
+                    <span className="flex items-center gap-3 font-semibold">
+                      <span className="text-xl">
+                        {EQUIPMENT_EMOJI[eq.name.toLowerCase()] ?? "🏃"}
+                      </span>
+                      {eq.name}
+                    </span>
+                    <CheckBox selected={selected} />
+                  </Chip>
+                );
+              })}
         </div>
       </StepSection>
 
       <StepSection
         label={<span className="text-red-500">Injuries / limitations</span>}
         trailing={
-          <span className="text-xs text-neutral-500">
-            select all that apply
-          </span>
+          <span className="text-xs text-neutral-500">select all that apply</span>
         }
         className="mt-8"
       >
         <div className="grid gap-2 sm:grid-cols-2">
-          {INJURIES.map((i) => {
-            const selected = data.injuries.includes(i.value);
-            return (
-              <Chip
-                key={i.value}
-                variant="row"
-                selected={selected}
-                onClick={() => toggleInjury(i.value)}
-                className="!py-3"
-              >
-                <span className="text-sm font-semibold">{i.label}</span>
-                <CheckBox selected={selected} />
-              </Chip>
-            );
-          })}
+          {injuryLoading
+            ? Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="h-12 animate-pulse rounded-2xl bg-neutral-200" />
+              ))
+            : injuryList.map((inj) => {
+                const selected = data.contraindicationIds.includes(inj.id);
+                return (
+                  <Chip
+                    key={inj.id}
+                    variant="row"
+                    selected={selected}
+                    onClick={() => toggleInjury(inj.id)}
+                    className="py-3!"
+                  >
+                    <span className="text-sm font-semibold">{inj.name}</span>
+                    <CheckBox selected={selected} />
+                  </Chip>
+                );
+              })}
           <Chip
             variant="row"
             selected={noneSelected}
-            onClick={selectNone}
-            className="!py-3"
+            onClick={() => update("contraindicationIds", [])}
+            className="py-3!"
           >
             <span className="text-sm font-semibold italic text-neutral-500">
               None of the above

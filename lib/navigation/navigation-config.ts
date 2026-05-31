@@ -12,7 +12,7 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
   {
     id: "dashboard",
     labelKey: "Dashboard",
-    href: "/",
+    href: "/dashboard",
     icon: Home,
   },
   {
