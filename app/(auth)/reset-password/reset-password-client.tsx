@@ -114,8 +114,8 @@ export function ResetPasswordClient() {
           </CardDescription>
         </CardHeader>
         <CardFooter className="flex justify-end">
-          <Button asChild>
-            <a href="/login">Go to sign in</a>
+          <Button render={<a href="/login" />}>
+            Go to sign in
           </Button>
         </CardFooter>
       </Card>
