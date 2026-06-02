@@ -4,19 +4,23 @@ import {
   Field,
   FieldContent,
   FieldError,
-  FieldLabel
+  FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@/components/ui/select";
-import { useGetBasicInformationQuery } from "@/store/services/exerrciseCatalog";
-import { useGetBodyPositionQuery, useGetDifficultyLevelQuery, useGetExerciseQuery, useGetExerciseTypeQuery, useGetLateralityQuery, useGetMovementPatternQuery, useGetPlaneOfMotionQuery } from "@/store/services/master";
+import { useGetBasicInformationQuery, useGetExercisesQuery } from "@/store/services/exerrciseCatalog";
+import { exerciseGroupBy } from "@/store/services/exerrciseCatalog/types";
+import {
+  useGetEnergySystemQuery,
+  useGetImpactLevelQuery,
+  useGetLateralityQuery,
+} from "@/store/services/master";
 import { useParams } from "next/navigation";
 import { useLayoutEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
@@ -26,463 +30,186 @@ export interface ContainerFormFieldsProps {
   isEditMode?: boolean;
 }
 
-export function ExerciseFormFields({
-  isEditMode = false,
-}: ContainerFormFieldsProps) {
+function SelectField({
+  name,
+  label,
+  options,
+  control,
+  error,
+}: {
+  name: keyof ExerciseForm;
+  label: string;
+  options?: { id: number; name: string }[];
+  control: ReturnType<typeof useFormContext<ExerciseForm>>["control"];
+  error?: { message?: string };
+}) {
+  return (
+    <Field className="col-span-1">
+      <FieldLabel>{label}</FieldLabel>
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <Select
+            value={field.value ? String(field.value) : ""}
+            onValueChange={(val) => field.onChange(val)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue
+                display={options?.find((s) => String(s.id) === String(field.value))?.name}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {options?.map((s) => (
+                <SelectItem key={s.id} value={String(s.id)}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+      {error && <FieldError errors={[error]} />}
+    </Field>
+  );
+}
 
+function NumberField({
+  name,
+  label,
+  control,
+  error,
+}: {
+  name: keyof ExerciseForm;
+  label: string;
+  control: ReturnType<typeof useFormContext<ExerciseForm>>["control"];
+  error?: { message?: string };
+}) {
+  return (
+    <Field className="col-span-1">
+      <FieldLabel>{label}</FieldLabel>
+      <FieldContent>
+        <Controller
+          name={name}
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              type="number"
+              value={typeof field.value === "boolean" ? "" : (field.value ?? "")}
+            />
+          )}
+        />
+        {error && <FieldError errors={[error]} />}
+      </FieldContent>
+    </Field>
+  );
+}
+
+export function ExerciseFormFields({ isEditMode = false }: ContainerFormFieldsProps) {
   const { control, setValue, formState: { errors } } = useFormContext<ExerciseForm>();
 
-  const { data: exercise } = useGetExerciseQuery();
-  const { data: difficultyLevel } = useGetDifficultyLevelQuery();
-  const { data: exerciseType } = useGetExerciseTypeQuery();
-  const { data: movementPattern } = useGetMovementPatternQuery();
-  const { data: bodyPosition } = useGetBodyPositionQuery();
   const { data: laterality } = useGetLateralityQuery();
-  const { data: planeOfMotion } = useGetPlaneOfMotionQuery();
+  const { data: impactLevels } = useGetImpactLevelQuery();
+  const { data: energySystems } = useGetEnergySystemQuery();
+  const { data: exerciseGroups } = useGetExercisesQuery(exerciseGroupBy.Exercise);
+
+  const exerciseOptions = exerciseGroups?.flatMap((g) =>
+    g.exercises.map((e) => ({ id: e.id, name: e.exerciseName }))
+  );
 
   const { id } = useParams();
-  const { data: basicInformationData } = useGetBasicInformationQuery(Number(id), { skip: !(isEditMode && id), refetchOnMountOrArgChange: true });
+  const { data: basicInformationData } = useGetBasicInformationQuery(Number(id), {
+    skip: !(isEditMode && id),
+    refetchOnMountOrArgChange: true,
+  });
 
   useLayoutEffect(() => {
-    if (basicInformationData) {
-      setValue("parentExercise", String(basicInformationData.parentExerciseId))
-      setValue("restTimeInSeconds", String(basicInformationData.restTimeSeconds))
-      setValue("uniqueName", String(basicInformationData.uniqueName))
-      setValue("displayName", String(basicInformationData.displayName))
-      setValue("slug", String(basicInformationData.slug))
-      setValue("difficulty", String(basicInformationData.difficultyLevelId))
-      setValue("exerciseType", String(basicInformationData.exerciseTypeId))
-      setValue("movementPattern", String(basicInformationData.movementPatternId))
-      setValue("bodyPosition", String(basicInformationData.bodyPositionId))
-      setValue("laterality", String(basicInformationData.lateralityId))
-      setValue("planeOfMotion", String(basicInformationData.planeOfMotionId))
-      setValue("setsMin", String(basicInformationData.minSets))
-      setValue("setsMax", String(basicInformationData.maxSets))
-      setValue("repetitionsMin", String(basicInformationData.minReps))
-      setValue("repetitionsMax", String(basicInformationData.maxReps))
-      setValue("descriptions", String(basicInformationData.description))
-      setValue("cuesAndCommonMistakes", String(basicInformationData.cues))
-    }
-  }, [basicInformationData, setValue])
-
-  // if (isInitialLoad) {
-  //   return (
-  //     <>
-  //       {!isEditMode && (
-  //         <div className="col-span-half space-y-2">
-  //           <Skeleton className="h-4 w-28" />
-  //           <Skeleton className="h-9 w-full rounded-md" />
-  //         </div>
-  //       )}
-  //       <FieldSkeleton />
-  //       <FieldSkeleton />
-  //       <FieldSkeleton />
-  //       <FieldSkeleton />
-  //     </>
-  //   );
-  // }
+    if (!basicInformationData) return;
+    const str = (v: number | undefined) => (v ? String(v) : "");
+    setValue("displayName", basicInformationData.displayName ?? "");
+    setValue("laterality", str(basicInformationData.lateralityId));
+    setValue("impactLevelId", str(basicInformationData.impactLevelId));
+    setValue("energySystemId", str(basicInformationData.energySystemId));
+    setValue("progressionExerciseId", str(basicInformationData.progressionExerciseId));
+    setValue("regressionExerciseId", str(basicInformationData.regressionExerciseId));
+    setValue("setsMin", str(basicInformationData.minSets));
+    setValue("setsMax", str(basicInformationData.maxSets));
+    setValue("repetitionsMin", str(basicInformationData.minReps));
+    setValue("repetitionsMax", str(basicInformationData.maxReps));
+    setValue("minWeightInKg", str(basicInformationData.minWeightInKg));
+    setValue("maxWeightInKg", str(basicInformationData.maxWeightInKg));
+    setValue("restTimeInSeconds", str(basicInformationData.restTimeSeconds));
+    setValue("estimatedDurationPerSetSeconds", str(basicInformationData.estimatedDurationPerSetSeconds));
+    setValue("metValue", str(basicInformationData.metValue));
+    setValue("isTimed", basicInformationData.isTimed ?? false);
+  }, [basicInformationData, setValue]);
 
   return (
     <>
-      <Field className="col-span-half">
-        <FieldLabel>Parent Exercise</FieldLabel>
-        <Controller
-          name="parentExercise"
-          control={control}
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={exercise?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {exercise?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {errors.parentExercise && <FieldError errors={[errors.parentExercise]} />}
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Rest Time in Seconds</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="restTimeInSeconds"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="number"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.restTimeInSeconds && <FieldError errors={[errors.restTimeInSeconds]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Unique Name</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="uniqueName"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="string"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.uniqueName && <FieldError errors={[errors.uniqueName]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
+      {/* Display Name — full width */}
+      <Field className="col-span-full">
         <FieldLabel>Display Name</FieldLabel>
         <FieldContent>
           <Controller
             name="displayName"
             control={control}
             render={({ field }) => (
-              <Input
-                {...field}
-                type="string"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
+              <Input {...field} type="text" value={field.value ?? ""} />
             )}
           />
           {errors.displayName && <FieldError errors={[errors.displayName]} />}
         </FieldContent>
       </Field>
 
-      <Field className="col-span-half">
-        <FieldLabel>Slug</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="slug"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="string"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.slug && <FieldError errors={[errors.slug]} />}
-        </FieldContent>
-      </Field>
+      <SelectField name="laterality" label="Laterality" options={laterality} control={control} error={errors.laterality} />
+      <SelectField name="impactLevelId" label="Impact Level" options={impactLevels} control={control} error={errors.impactLevelId} />
+      <SelectField name="energySystemId" label="Energy System" options={energySystems} control={control} error={errors.energySystemId} />
+      <SelectField name="progressionExerciseId" label="Progression Exercise" options={exerciseOptions} control={control} error={errors.progressionExerciseId} />
+      <SelectField name="regressionExerciseId" label="Regression Exercise" options={exerciseOptions} control={control} error={errors.regressionExerciseId} />
 
-      <Field className="col-span-half">
-        <FieldLabel>Difficulty</FieldLabel>
+      <NumberField name="setsMin" label="Sets Min" control={control} error={errors.setsMin} />
+      <NumberField name="setsMax" label="Sets Max" control={control} error={errors.setsMax} />
+      <NumberField name="repetitionsMin" label="Reps Min" control={control} error={errors.repetitionsMin} />
+      <NumberField name="repetitionsMax" label="Reps Max" control={control} error={errors.repetitionsMax} />
+      <NumberField name="minWeightInKg" label="Min Weight (kg)" control={control} error={errors.minWeightInKg} />
+      <NumberField name="maxWeightInKg" label="Max Weight (kg)" control={control} error={errors.maxWeightInKg} />
+      <NumberField name="restTimeInSeconds" label="Rest Time (seconds)" control={control} error={errors.restTimeInSeconds} />
+      <NumberField name="estimatedDurationPerSetSeconds" label="Est. Duration / Set (seconds)" control={control} error={errors.estimatedDurationPerSetSeconds} />
+      <NumberField name="metValue" label="MET Value" control={control} error={errors.metValue} />
+
+      {/* Toggles */}
+      <Field className="col-span-1 flex flex-row items-center justify-between rounded-lg border p-4">
+        <FieldLabel className="mb-0">Is Timed</FieldLabel>
         <Controller
-          name="difficulty"
+          name="isTimed"
           control={control}
           render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={difficultyLevel?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {difficultyLevel?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <input
+              type="checkbox"
+              checked={!!field.value}
+              onChange={(e) => field.onChange(e.target.checked)}
+              className="h-4 w-4"
+            />
           )}
         />
-        {errors.difficulty && <FieldError errors={[errors.difficulty]} />}
       </Field>
 
-      <Field className="col-span-half">
-        <FieldLabel> Exercise Type</FieldLabel>
+      <Field className="col-span-1 flex flex-row items-center justify-between rounded-lg border p-4">
+        <FieldLabel className="mb-0">Is Active</FieldLabel>
         <Controller
-          name="exerciseType"
+          name="isActive"
           control={control}
           render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={exerciseType?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {exerciseType?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <input
+              type="checkbox"
+              checked={!!field.value}
+              onChange={(e) => field.onChange(e.target.checked)}
+              className="h-4 w-4"
+            />
           )}
         />
-        {errors.exerciseType && <FieldError errors={[errors.exerciseType]} />}
       </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Movement Pattern</FieldLabel>
-        <Controller
-          name="movementPattern"
-          control={control}
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={movementPattern?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {movementPattern?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {errors.movementPattern && <FieldError errors={[errors.movementPattern]} />}
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Body Position</FieldLabel>
-        <Controller
-          name="bodyPosition"
-          control={control}
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={bodyPosition?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {bodyPosition?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {errors.bodyPosition && <FieldError errors={[errors.bodyPosition]} />}
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Laterility</FieldLabel>
-        <Controller
-          name="laterality"
-          control={control}
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={laterality?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {laterality?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {errors.laterality && <FieldError errors={[errors.laterality]} />}
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Plane of Motion</FieldLabel>
-        <Controller
-          name="planeOfMotion"
-          control={control}
-          render={({ field }) => (
-            <Select
-              {...field}
-              value={field.value ? String(field.value) : ""}
-              onValueChange={(val) => field.onChange(val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-
-                  display={planeOfMotion?.find((s) => String(s.id) == String(field.value))?.name}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {planeOfMotion?.map((s) => (
-                  <SelectItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {errors.planeOfMotion && <FieldError errors={[errors.planeOfMotion]} />}
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Sets Min</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="setsMin"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="number"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.setsMin && <FieldError errors={[errors.setsMin]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Sets Max</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="setsMax"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="number"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.setsMax && <FieldError errors={[errors.setsMax]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Reps Min</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="repetitionsMin"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                type="number"
-                value={field.value ?? ""}
-                placeholder={""}
-              />
-            )}
-          />
-          {errors.repetitionsMin && <FieldError errors={[errors.repetitionsMin]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Reps Max</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="repetitionsMax"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                value={field.value ?? ""}
-                placeholder={""}
-                type="number"
-              />
-            )}
-          />
-          {errors.repetitionsMax && <FieldError errors={[errors.repetitionsMax]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-half">
-        <FieldLabel>Description</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="descriptions"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                value={field.value ?? ""}
-                placeholder={""}
-                type="string"
-              />
-            )}
-          />
-          {errors.descriptions && <FieldError errors={[errors.descriptions]} />}
-        </FieldContent>
-      </Field>
-
-      <Field className="col-span-full">
-        <FieldLabel>Cues and Common mistakes</FieldLabel>
-        <FieldContent>
-          <Controller
-            name="cuesAndCommonMistakes"
-            control={control}
-            render={({ field }) => (
-              <RichTextEditor
-                value={field.value ?? ""}
-                onChange={field.onChange}
-              />
-            )}
-          />
-          {errors.cuesAndCommonMistakes && <FieldError errors={[errors.cuesAndCommonMistakes]} />}
-        </FieldContent>
-      </Field>
-
-
     </>
   );
 }

@@ -8,6 +8,16 @@ export const masterApi = createApi({
   baseQuery,
   tagTypes: ["Container", "ContainerList"],
   endpoints: (builder) => ({
+    getImpactLevel: builder.query<IdNameDto[], void>({
+      query: () => "/Master/getImpactLevel",
+      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      providesTags: [],
+    }),
+    getEnergySystem: builder.query<IdNameDto[], void>({
+      query: () => "/Master/getEnergySystem",
+      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      providesTags: [],
+    }),
     getGender: builder.query<IdNameDto[], void>({
       query: () => "/Master/GetGender",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
@@ -112,6 +122,8 @@ export const masterApi = createApi({
 });
 
 export const {
+  useGetImpactLevelQuery,
+  useGetEnergySystemQuery,
   useGetGenderQuery,
   useGetExerciseQuery,
   useGetBodyPositionQuery,

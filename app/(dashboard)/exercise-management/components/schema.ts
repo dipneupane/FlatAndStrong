@@ -13,23 +13,23 @@ export const STATUS_FILTER_OPTIONS = [
 ];
 
 export const ExerciseFormSchema = z.object({
-  parentExercise: z.string().min(1, "This field is required"),
-  restTimeInSeconds: z.string().min(1, "This field is required"),
-  uniqueName: z.string().min(1, "This field is required"),
   displayName: z.string().min(1, "This field is required"),
-  slug: z.string().min(1, "This field is required"),
-  difficulty: z.string().min(1, "This field is required"),
-  exerciseType: z.string().min(1, "This field is required"),
-  movementPattern: z.string().min(1, "This field is required"),
-  bodyPosition: z.string().min(1, "This field is required"),
   laterality: z.string().min(1, "This field is required"),
-  planeOfMotion: z.string().min(1, "This field is required"),
+  impactLevelId: z.string().min(1, "This field is required"),
+  energySystemId: z.string().min(1, "This field is required"),
+  progressionExerciseId: z.string().optional(),
+  regressionExerciseId: z.string().optional(),
   setsMin: z.string().min(1, "This field is required"),
   setsMax: z.string().min(1, "This field is required"),
   repetitionsMin: z.string().min(1, "This field is required"),
   repetitionsMax: z.string().min(1, "This field is required"),
-  descriptions: z.string().min(1, "This field is required"),
-  cuesAndCommonMistakes: z.string().min(1, "This field is required"),
+  minWeightInKg: z.string().min(1, "This field is required"),
+  maxWeightInKg: z.string().min(1, "This field is required"),
+  restTimeInSeconds: z.string().min(1, "This field is required"),
+  estimatedDurationPerSetSeconds: z.string().min(1, "This field is required"),
+  metValue: z.string().min(1, "This field is required"),
+  isTimed: z.boolean(),
+  isActive: z.boolean(),
 });
 
 export type ExerciseForm = z.infer<typeof ExerciseFormSchema>;

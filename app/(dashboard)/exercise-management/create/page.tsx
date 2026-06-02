@@ -19,34 +19,29 @@ export default function CreateContainerPage() {
     
     try {
       const result = await addExercise({
-        uniqueName: data?.uniqueName,
-        displayName: data?.displayName,
-        slug: data.slug,
-        description: data.descriptions,
-        difficultyLevelId: Number(data.difficulty),
-        exerciseTypeId: Number(data.exerciseType),
-        movementPatternId: Number(data.movementPattern),
-        bodyPositionId: Number(data.bodyPosition),
+        displayName: data.displayName,
         lateralityId: Number(data.laterality),
-        planeOfMotionId: Number(data.planeOfMotion),
-        parentExerciseId: Number(data.parentExercise),
+        impactLevelId: Number(data.impactLevelId),
+        energySystemId: Number(data.energySystemId),
+        progressionExerciseId: Number(data.progressionExerciseId ?? 0),
+        regressionExerciseId: Number(data.regressionExerciseId ?? 0),
         minSets: Number(data.setsMin),
         maxSets: Number(data.setsMax),
         minReps: Number(data.repetitionsMin),
         maxReps: Number(data.repetitionsMax),
+        minWeightInKg: Number(data.minWeightInKg),
+        maxWeightInKg: Number(data.maxWeightInKg),
         restTimeSeconds: Number(data.restTimeInSeconds),
-        cues: data.cuesAndCommonMistakes
+        estimatedDurationPerSetSeconds: Number(data.estimatedDurationPerSetSeconds),
+        metValue: Number(data.metValue),
+        isTimed: data.isTimed,
+        isActive: data.isActive,
       }).unwrap();
 
-      if (!result) {
-        toast.error(result?.[0] ?? "addFailed");
-        return;
-      }
-
-      toast.success("addedSuccess");
+      toast.success("Exercise added successfully");
       startTransition(() => router.push(ROUTES.EXERCISE_MANAGEMENT.LIST));
     } catch {
-      toast.error("addFailed");
+      toast.error("Failed to add exercise. Please try again.");
     }
   };
 
