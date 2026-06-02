@@ -1,7 +1,8 @@
+"use client"
+
 import { useGetExerciseByIdQuery, useUpdateActiveStatusMutation } from '@/store/services/exerrciseCatalog';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
-
 
 import { Badge } from '@/components/ui/badge';
 import { CustomModalForExercise, EXERCISE_TYPE_ENUM } from './CustomModalForExercise';
@@ -55,6 +56,7 @@ const ExerciseUpdateForm = () => {
       </div>
       {
         exerciseDetails?.items.map((data) => {
+          const cleanTitle = data.title.replace(/^\d+\.\s*/, '');
           return <div key={data.title} className='flex justify-between items-center border rounded-sm px-3 py-2'>
             <div className='flex justify-between items-center gap-3'>
               <p>{data.title}</p>
@@ -64,7 +66,7 @@ const ExerciseUpdateForm = () => {
 
             </div>
             <div className='flex justify-between items-center gap-3'>
-                <CustomModalForExercise exerciseType={data.title as EXERCISE_TYPE_ENUM} />
+              <CustomModalForExercise exerciseType={cleanTitle as EXERCISE_TYPE_ENUM} />
 
               {
                 data.isComplete ?

@@ -14,6 +14,7 @@ export const ROUTES = {
     LIST: `/exercise-management`,
     UPDATE: (id: number | string) => `/exercise-management/${id}/edit`,
     CREATE: `/exercise-management/create`,
+    BASIC_INFORMATION: (id: number | string) => `/exercise-management/${id}/edit/basic-information`,
   },
 } as const;
 

@@ -20,6 +20,7 @@ export function ExerciseCreateForm({
 
   const methods = useForm<ExerciseForm>({
     resolver: zodResolver(ExerciseFormSchema),
+    defaultValues: { isTimed: false, isActive: true },
     mode: "onSubmit",
   });
 

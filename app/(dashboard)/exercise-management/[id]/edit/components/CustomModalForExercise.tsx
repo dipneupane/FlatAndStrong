@@ -1,4 +1,7 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
+import { Pencil } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -33,7 +36,7 @@ export function CustomModalForExercise({ exerciseType }: props) {
   const displayFormBasedOnExerciseType = (exerciseType: EXERCISE_TYPE_ENUM) => {
     switch (exerciseType) {
       case EXERCISE_TYPE_ENUM.BASIC_INFOMRMATION:
-        return <BasicInfomrationUpdate exerciseType={EXERCISE_TYPE_ENUM.MUSCLES} />
+        return <BasicInfomrationUpdate />
 
       case EXERCISE_TYPE_ENUM.MUSCLES:
         return <Muscles exerciseType={EXERCISE_TYPE_ENUM.MUSCLES} />
@@ -58,8 +61,8 @@ export function CustomModalForExercise({ exerciseType }: props) {
   }
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        Edit {exerciseType}
+      <DialogTrigger render={<Button variant="outline" size="icon-sm" />}>
+        <Pencil className="h-4 w-4" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto p-6">

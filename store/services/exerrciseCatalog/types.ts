@@ -1,26 +1,42 @@
 export type addExerciseReqDto = {
-  uniqueName: string;
   displayName: string;
-  slug: string;
-  description: string;
-  difficultyLevelId: number;
-  exerciseTypeId: number;
-  movementPatternId: number;
-  bodyPositionId: number;
-  lateralityId: number;
-  planeOfMotionId: number;
-  parentExerciseId: number;
   minSets: number;
   maxSets: number;
   minReps: number;
   maxReps: number;
+  minWeightInKg: number;
+  maxWeightInKg: number;
   restTimeSeconds: number;
-  cues: string;
+  estimatedDurationPerSetSeconds: number;
+  metValue: number;
+  impactLevelId: number;
+  energySystemId: number;
+  lateralityId: number;
+  progressionExerciseId: number;
+  regressionExerciseId: number;
+  isTimed: boolean;
+  isActive: boolean;
 };
 
-export type updateExerciseReqDto = addExerciseReqDto & {
-  id:number
-}
+export type updateExerciseReqDto = {
+  id: number;
+  displayName: string;
+  minSets: number;
+  maxSets: number;
+  minReps: number;
+  maxReps: number;
+  minWeightInKg: number;
+  maxWeightInKg: number;
+  restTimeSeconds: number;
+  estimatedDurationPerSetSeconds: number;
+  metValue: number;
+  impactLevelId: number;
+  energySystemId: number;
+  lateralityId: number;
+  progressionExerciseId: number;
+  regressionExerciseId: number;
+  isTimed: boolean;
+};
 export type basicInfromationDto= updateExerciseReqDto;
 export type exerciseDto = {
   id: 0;
