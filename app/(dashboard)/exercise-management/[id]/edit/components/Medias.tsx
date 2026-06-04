@@ -3,7 +3,10 @@ import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAddMediaMutation, useDeleteMediaMutation, useListMediaByIdQuery } from "@/store/services/exerrciseCatalog";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
+
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/api$/, "");
+const mediaUrl = (url: string) =>
+  url.startsWith("http") ? url : `${API_ORIGIN}/${url.replace(/^\//, "")}`;
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -103,13 +106,14 @@ const Medias = ({ exerciseType }: props) => {
                     <TableCell>{media.id}</TableCell>
                     <TableCell>
                       {group.mediaType.toLowerCase().includes("video") ? (
-                        <video src={media.url} className="h-12 w-20 rounded object-cover" controls={false} muted />
+                        <video src={mediaUrl(media.url)} className="h-12 w-20 rounded object-cover" controls={false} muted />
                       ) : (
-                        <Image src={media.url} alt={`media-${media.id}`} width={80} height={48} className="rounded object-cover" />
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={mediaUrl(media.url)} alt={`media-${media.id}`} width={80} height={48} className="h-12 w-20 rounded object-cover" />
                       )}
                     </TableCell>
                     <TableCell>
-                      <a href={media.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 underline truncate max-w-[200px] block">
+                      <a href={mediaUrl(media.url)} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 underline truncate max-w-50 block">
                         {media.url}
                       </a>
                     </TableCell>

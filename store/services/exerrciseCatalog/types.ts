@@ -37,9 +37,11 @@ export type updateExerciseReqDto = {
   regressionExerciseId: number;
   isTimed: boolean;
 };
-export type basicInfromationDto= updateExerciseReqDto;
+
+export type basicInfromationDto = updateExerciseReqDto;
+
 export type exerciseDto = {
-  id: 0;
+  id: number;
   exerciseName: string;
   difficultyLevel: string;
   exerciseType: string;
@@ -69,80 +71,68 @@ export enum exerciseGroupBy {
 
 export type exerciseByIdDto = {
   id: number;
-  items: [
-    {
-      title: string;
-      count: number;
-      isComplete: boolean;
-    },
-  ];
+  items: { title: string; count: number; isComplete: boolean }[];
   isComplete: boolean;
 };
 
-export type muscleDto = {
-  id: number;
-  muscle: string;
-  musclePair: string;
-};
+// Muscle
+export type muscleDto = { id: number; muscle: string; musclePair: string };
+export type addMuscleReq = { exerciseId: number; muscleId: number; musclePairId: number };
 
-export type addMuscleReq = {
-  exerciseId: number;
-  muscleId: number;
-  musclePairId: number;
-};
+// Equipment
+export type equipmentDto = { id: number; equipment: string };
+export type addEquipmentReq = { exerciseId: number; equipmentId: number };
 
-export type equipmentDto = {
-  id: number;
-  equipment: string;
-};
+// Contraindication
+export type contraindication = { id: number; injury: string };
+export type addContraindicationReq = { exerciseId: number; injuryId: number };
 
-export type addEquipmentReq = {
-  exerciseId: number;
-  equipmentId: number;
-};
+// Fitness Goal
+export type fitnessGoalDto = { id: number; fitnessGoal: string };
+export type addFitnessGoalsReq = { exerciseId: number; fitnessGoalId: number };
 
-export type contraindication = {
-  id: number;
-  injury: string;
-};
+// Fitness Level
+export type fitnessLevelDto = { id: number; fitnessLevel: string };
+export type addFitnessLevelReq = { exerciseId: number; fitnessLevelId: number };
 
-export type addContraindicationReq = {
-  exerciseId: number;
-  injuryId: number;
-};
+// Workout Type
+export type workoutType = { id: number; workoutType: string };
+export type addWorkoutReq = { exerciseId: number; workTypeId: number };
 
-export type fitnessGoalDto = {
-  id: number;
-  fitnessGoal: string;
-};
+// Exercise Type
+export type exerciseTypeDto = { id: number; exerciseType: string };
+export type addExerciseTypeReq = { exerciseId: number; exerciseTypeId: number };
 
-export type addFitnessGoalsReq = {
-  exerciseId: number;
-  fitnessGoalId: number;
-};
+// Difficulty Level
+export type difficultyLevelDto = { id: number; difficultyLevel: string };
+export type addDifficultyLevelReq = { exerciseId: number; difficultyLevelId: number };
 
-export type addFitnessLevelReq = {
-  exerciseId: number;
-  fitnessLevelId: number;
-};
+// Movement Pattern
+export type movementPatternDto = { id: number; movementPattern: string };
+export type addMovementPatternReq = { exerciseId: number; movementPatternId: number };
 
-export type addWorkoutReq = {
-  exerciseId: number;
-  workTypeId: number;
-};
-export type workoutType = {
-  id: number;
-  workoutType: string;
-};
-export type fitnessLevelDto = {
-  id: number;
-  fitnessLevel: string;
-};
+// Body Position
+export type bodyPositionDto = { id: number; bodyPosition: string };
+export type addBodyPositionReq = { exerciseId: number; bodyPositionId: number };
 
+// Plane of Motion
+export type planeOfMotionDto = { id: number; planeOfMotion: string };
+export type addPlaneOfMotionReq = { exerciseId: number; planeOfMotionId: number };
+
+// Substitute
+export type substituteDto = { id: number; exerciseName: string };
+export type addSubstituteReq = { exerciseId: number; substituteExerciseId: number };
+
+// Prerequisite
+export type prerequisiteDto = { id: number; exerciseName: string };
+export type addPrerequisiteReq = { exerciseId: number; prerequisiteExerciseId: number };
+
+// Cue
+export type cueDto = { id: number; cue: string };
+export type addCueReq = { exerciseId: number; cue: string };
+
+// Media
 export type listMedia = {
   mediaType: string;
-  medias: {
-      id: number;
-      url: string;
-    }[];
+  medias: { id: number; url: string }[];
 };
