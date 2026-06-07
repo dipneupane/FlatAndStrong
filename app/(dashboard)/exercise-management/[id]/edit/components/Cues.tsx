@@ -12,7 +12,12 @@ import { toast } from "sonner";
 import * as z from "zod";
 import type { EXERCISE_TYPE_ENUM } from "./CustomModalForExercise";
 
-const schema = z.object({ cue: z.string().min(1, "Cue is required") });
+const schema = z.object({
+  instructionEn: z.string().min(1, "Required"),
+  instructionNp: z.string().min(1, "Required"),
+  commonMistakesEn: z.string().min(1, "Required"),
+  commonMistakesNp: z.string().min(1, "Required"),
+});
 
 export default function Cues({ exerciseType }: { exerciseType: EXERCISE_TYPE_ENUM }) {
   const { id } = useParams();
@@ -22,7 +27,13 @@ export default function Cues({ exerciseType }: { exerciseType: EXERCISE_TYPE_ENU
   const [remove] = useDeleteCueMutation();
 
   const handleAdd = async (data: z.infer<typeof schema>) => {
-    const res = await add({ exerciseId: Number(id), cue: data.cue });
+    const res = await add({
+      exerciseId: Number(id),
+      instructionEn: data.instructionEn,
+      instructionNp: data.instructionNp,
+      commonMistakesEn: data.commonMistakesEn,
+      commonMistakesNp: data.commonMistakesNp,
+    });
     if (res.data) { toast.success("Cue added"); refetch(); reset(); }
     else toast.error("Failed to add cue");
   };
@@ -30,27 +41,53 @@ export default function Cues({ exerciseType }: { exerciseType: EXERCISE_TYPE_ENU
   return (
     <form onSubmit={handleSubmit(handleAdd)}>
       <DialogHeader className="mb-4"><DialogTitle>Edit {exerciseType}</DialogTitle></DialogHeader>
-      <div className="flex items-end gap-3">
-        <Field className="flex-1">
-          <FieldLabel>Cue</FieldLabel>
-          <FieldContent>
-            <Controller name="cue" control={control} render={({ field, fieldState }) => (
-              <>
-                <Input {...field} type="text" placeholder="Enter cue text" />
-                {fieldState.error && <FieldError errors={[fieldState.error]} />}
-              </>
-            )} />
-          </FieldContent>
-        </Field>
-        <Button type="submit">Add</Button>
+
+      <div className="grid grid-cols-2 gap-4">
+        {([
+          { name: "instructionEn", label: "Instruction (EN)" },
+          { name: "instructionNp", label: "Instruction (NP)" },
+          { name: "commonMistakesEn", label: "Common Mistakes (EN)" },
+          { name: "commonMistakesNp", label: "Common Mistakes (NP)" },
+        ] as const).map(({ name, label }) => (
+          <Field key={name}>
+            <FieldLabel>{label}</FieldLabel>
+            <FieldContent>
+              <Controller name={name} control={control} render={({ field, fieldState }) => (
+                <>
+                  <Input {...field} type="text" placeholder={label} />
+                  {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                </>
+              )} />
+            </FieldContent>
+          </Field>
+        ))}
       </div>
+
+      <Button type="submit" className="mt-4">Add</Button>
+
       <Table className="mt-4">
-        <TableHeader><TableRow><TableHead>Id</TableHead><TableHead>Cue</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Id</TableHead>
+            <TableHead>Instruction EN</TableHead>
+            <TableHead>Instruction NP</TableHead>
+            <TableHead>Mistakes EN</TableHead>
+            <TableHead>Mistakes NP</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
         <TableBody>{items.map(item => (
           <TableRow key={item.id}>
             <TableCell>{item.id}</TableCell>
-            <TableCell>{item.cue}</TableCell>
-            <TableCell><Button variant="destructive" type="button" onClick={async () => { await remove(item.id); refetch(); }}>Delete</Button></TableCell>
+            <TableCell>{item.instructionEn}</TableCell>
+            <TableCell>{item.instructionNp}</TableCell>
+            <TableCell>{item.commonMistakesEn}</TableCell>
+            <TableCell>{item.commonMistakesNp}</TableCell>
+            <TableCell>
+              <Button variant="destructive" type="button" onClick={async () => { await remove(item.id); refetch(); }}>
+                Delete
+              </Button>
+            </TableCell>
           </TableRow>
         ))}</TableBody>
       </Table>
