@@ -128,8 +128,20 @@ export type prerequisiteDto = { id: number; exerciseName: string };
 export type addPrerequisiteReq = { exerciseId: number; prerequisiteExerciseId: number };
 
 // Cue
-export type cueDto = { id: number; cue: string };
-export type addCueReq = { exerciseId: number; cue: string };
+export type cueDto = {
+  id: number;
+  instructionEn: string;
+  instructionNp: string;
+  commonMistakesEn: string;
+  commonMistakesNp: string;
+};
+export type addCueReq = {
+  exerciseId: number;
+  instructionEn: string;
+  instructionNp: string;
+  commonMistakesEn: string;
+  commonMistakesNp: string;
+};
 
 // Media
 export type listMedia = {

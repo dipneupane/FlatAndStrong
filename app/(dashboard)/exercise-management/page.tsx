@@ -2,12 +2,8 @@
 
 import { DataTable } from "@/components/shared/data-table";
 import { ListPageLayout } from "@/components/shared/list-page-layout";
-import {
-  RowActionLink,
-  RowActionsMenu
-} from "@/components/shared/row-actions-menu";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button-link";
+import Link from "next/link";
 import {
   Select,
   SelectContent,
@@ -21,28 +17,8 @@ import { useGetExercisesQuery } from "@/store/services/exerrciseCatalog";
 import { exerciseDto, exerciseGroupBy } from "@/store/services/exerrciseCatalog/types";
 import { fromQuery } from "@/types/async-data";
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
 import { STATUS_FILTER_OPTIONS } from "./components/schema";
-
-function RowActionsCell({
-  container
-}: {
-  container: exerciseDto;
-}) {
-
-  return (
-    <RowActionsMenu>
-      <RowActionLink
-        href={ROUTES.EXERCISE_MANAGEMENT.UPDATE(container.id)}
-        icon={<Pencil className="size-4" />}
-      >
-        {"edit"}
-      </RowActionLink>
-
-    </RowActionsMenu>
-  );
-}
 
 export default function ExerciseManangementPage() {
 
@@ -55,7 +31,18 @@ export default function ExerciseManangementPage() {
       header: "SN",
       accessorKey: "id"
     },
-    { header: "Name", accessorKey: "exerciseName" },
+    {
+      header: "Name",
+      accessorKey: "exerciseName",
+      cell: ({ row }) => (
+        <Link
+          href={ROUTES.EXERCISE_MANAGEMENT.UPDATE(row.original.id)}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.exerciseName}
+        </Link>
+      ),
+    },
     { header: "Difficulty", accessorKey: "difficultyLevel" },
     { header: "Type", accessorKey: "exerciseType" },
     {
@@ -81,15 +68,6 @@ export default function ExerciseManangementPage() {
         <Badge variant={row.original.isActive ? "default" : "destructive"}>{row.original.isActive ? "Yes" : "No"}</Badge>
       ),
     },
-    {
-      id: "actions",
-      header: "",
-      cell: ({ row }) => (
-        <RowActionsCell
-          container={row.original}
-        />
-      ),
-    },
   ];
 
   return (
@@ -108,7 +86,7 @@ export default function ExerciseManangementPage() {
           value={statusFilter}
           onValueChange={(v) => setStatusFilter(v ?? exerciseGroupBy.Exercise)}
         >
-          <SelectTrigger className="w-full sm:w-[200px]">
+          <SelectTrigger className="w-full sm:w-50">
             <SelectValue
               placeholder={"filterByStatus"}
               display={exerciseGroupBy[statusFilter]}
