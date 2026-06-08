@@ -68,7 +68,7 @@ export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
 
   return (
     <StepShell
-      eyebrow="Step 5 of 5"
+      eyebrow="Step 6 of 6"
       title="Review your plan."
       lead={
         <>
@@ -112,18 +112,24 @@ export function PreviewStep({ data, onBack, onNext, goTo }: Props) {
           <Row k="Units" v={unitName} />
         </SummaryCard>
 
-        <SummaryCard label="Fitness profile" onEdit={() => goTo(2)}>
+        <SummaryCard label="Body metrics" onEdit={() => goTo(2)}>
+          {data.ageRange && <Row k="Age range" v={data.ageRange} />}
+          <Row k="Height" v={`${data.heightCm} cm`} />
+          <Row k="Weight" v={`${data.weightKg} kg`} />
+        </SummaryCard>
+
+        <SummaryCard label="Fitness profile" onEdit={() => goTo(3)}>
           <Row k="Level" v={levelName} />
           <Row k="Goal" v={goalName} />
         </SummaryCard>
 
-        <SummaryCard label="Schedule" onEdit={() => goTo(3)}>
+        <SummaryCard label="Schedule" onEdit={() => goTo(4)}>
           <Row k="Duration" v={`${data.duration} min`} />
           <Row k="Days" v={orderedDays || "None selected"} />
           <Row k="Time" v={formatTime(data.preferredTime)} />
         </SummaryCard>
 
-        <SummaryCard label="Equipment & health" onEdit={() => goTo(4)}>
+        <SummaryCard label="Equipment & health" onEdit={() => goTo(5)}>
           <Row k="Equipment" v={equipmentLabel} />
           <Row k="Injuries" v={injuriesLabel} />
         </SummaryCard>

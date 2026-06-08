@@ -70,7 +70,7 @@ export function useWizardState(): WizardController {
 
   const stepLabel = useMemo(() => {
     if (step <= ASSESSMENT_STEPS) return `Step ${step} of ${ASSESSMENT_STEPS}`;
-    if (step === 6) return "Create account";
+    if (step === TOTAL_STEPS - 1) return "Create account";
     return "Done";
   }, [step]);
 
