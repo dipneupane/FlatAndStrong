@@ -3,6 +3,7 @@
 import { useWizardState } from "./use-wizard-state";
 import { WizardHeader } from "./wizard-header";
 import { IntroStep } from "./steps/intro-step";
+import { BodyMetricsStep } from "./steps/body-metrics-step";
 import { FitnessStep } from "./steps/fitness-step";
 import { ScheduleStep } from "./steps/schedule-step";
 import { EquipmentStep } from "./steps/equipment-step";
@@ -32,7 +33,7 @@ export function OnboardingWizard() {
           />
         )}
         {wiz.step === 2 && (
-          <FitnessStep
+          <BodyMetricsStep
             data={wiz.data}
             update={wiz.update}
             onBack={wiz.back}
@@ -40,7 +41,7 @@ export function OnboardingWizard() {
           />
         )}
         {wiz.step === 3 && (
-          <ScheduleStep
+          <FitnessStep
             data={wiz.data}
             update={wiz.update}
             onBack={wiz.back}
@@ -48,7 +49,7 @@ export function OnboardingWizard() {
           />
         )}
         {wiz.step === 4 && (
-          <EquipmentStep
+          <ScheduleStep
             data={wiz.data}
             update={wiz.update}
             onBack={wiz.back}
@@ -56,6 +57,14 @@ export function OnboardingWizard() {
           />
         )}
         {wiz.step === 5 && (
+          <EquipmentStep
+            data={wiz.data}
+            update={wiz.update}
+            onBack={wiz.back}
+            onNext={wiz.next}
+          />
+        )}
+        {wiz.step === 6 && (
           <PreviewStep
             data={wiz.data}
             onBack={wiz.back}
@@ -63,7 +72,7 @@ export function OnboardingWizard() {
             goTo={wiz.goTo}
           />
         )}
-        {wiz.step === 6 && (
+        {wiz.step === 7 && (
           <AccountStep
             data={wiz.data}
             update={wiz.update}
@@ -71,7 +80,7 @@ export function OnboardingWizard() {
             onComplete={wiz.next}
           />
         )}
-        {wiz.step === 7 && (
+        {wiz.step === 8 && (
           <QRStep data={wiz.data} onBack={wiz.back} />
         )}
       </main>

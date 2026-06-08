@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { CheckBox, Chip } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
 import type { WizardData } from "../types";
@@ -25,6 +26,14 @@ export function EquipmentStep({ data, update, onBack, onNext }: Props) {
   const { data: equipmentList = [], isLoading: equipmentLoading } = useGetEquipmentQuery();
   const { data: injuryList = [], isLoading: injuryLoading } = useGetInjuryQuery();
 
+  // Auto-select Gym
+  useEffect(() => {
+    if (equipmentList.length > 0 && data.equipmentIds.length === 0) {
+      const gym = equipmentList.find((e) => e.name.toLowerCase() === "gym");
+      if (gym) update("equipmentIds", [gym.id]);
+    }
+  }, [equipmentList]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function toggleEquipment(id: number) {
     const set = new Set(data.equipmentIds);
     if (set.has(id)) set.delete(id);
@@ -43,7 +52,7 @@ export function EquipmentStep({ data, update, onBack, onNext }: Props) {
 
   return (
     <StepShell
-      eyebrow="Step 4 of 5"
+      eyebrow="Step 5 of 6"
       title={
         <>
           Equipment <span className="whitespace-nowrap">&amp; health.</span>
@@ -104,6 +113,17 @@ export function EquipmentStep({ data, update, onBack, onNext }: Props) {
         className="mt-8"
       >
         <div className="grid gap-2 sm:grid-cols-2">
+          {/* None — always at the top */}
+          <Chip
+            variant="row"
+            selected={noneSelected}
+            onClick={() => update("contraindicationIds", [])}
+            className="py-3! sm:col-span-2"
+          >
+            <span className="text-sm font-semibold text-neutral-500">None</span>
+            <CheckBox selected={noneSelected} />
+          </Chip>
+
           {injuryLoading
             ? Array.from({ length: 7 }).map((_, i) => (
                 <div key={i} className="h-12 animate-pulse rounded-2xl bg-neutral-200" />
@@ -123,17 +143,6 @@ export function EquipmentStep({ data, update, onBack, onNext }: Props) {
                   </Chip>
                 );
               })}
-          <Chip
-            variant="row"
-            selected={noneSelected}
-            onClick={() => update("contraindicationIds", [])}
-            className="py-3!"
-          >
-            <span className="text-sm font-semibold italic text-neutral-500">
-              None of the above
-            </span>
-            <CheckBox selected={noneSelected} />
-          </Chip>
         </div>
       </StepSection>
     </StepShell>
