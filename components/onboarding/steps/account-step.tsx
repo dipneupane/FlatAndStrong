@@ -5,10 +5,7 @@ import Link from "next/link";
 import { Lock, LockKeyhole, Mail, Star } from "lucide-react";
 import { StepShell } from "./step-shell";
 import type { WizardData } from "../types";
-import {
-  useSignUpByEmailMutation,
-  toSignUpPayload,
-} from "@/store/services/account";
+import { useSignUpByEmailMutation } from "@/store/services/account";
 
 interface Props {
   data: WizardData;
@@ -34,7 +31,27 @@ export function AccountStep({ data, update, onBack, onComplete }: Props) {
   async function handleSubmit() {
     setError(null);
     try {
-      const result = await signUp(toSignUpPayload(data, password)).unwrap();
+      const userTimeZone = typeof window !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
+      const result = await signUp({
+        email: data.account.email,
+        password,
+        preferences: {
+          genderId: data.genderId ?? 0,
+          ageRangeId: 0,
+          heightInCm: 0,
+          weightInKg: 0,
+          languageId: data.languageId ?? 0,
+          measurementUnitId: data.measurementUnitId ?? 1,
+          fitnessLevel: "",
+          fitnessGoal: "",
+          sessionDurationInMinutes: data.duration ?? 45,
+          userTimeZone,
+          workoutTime: `${data.preferredTime ?? "07:00"}:00`,
+          days: [],
+          equipments: [],
+          injuries: [],
+        },
+      }).unwrap();
       if (result.succeeded) {
         onComplete();
       } else {
