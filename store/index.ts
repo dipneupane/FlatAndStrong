@@ -6,13 +6,14 @@ import { dashboardApi } from "./slices/dashboard";
 import { masterApi } from "./services/master";
 import { exerciseCatalogApi } from "./services/exerrciseCatalog";
 import { accountApi } from "./services/account";
-
+import { onboardingApi } from "./services/onboarding";
 export const store = configureStore({
   reducer: {
-    [dashboardApi.reducerPath]: dashboardApi.reducer,
-    [masterApi.reducerPath]: masterApi.reducer,
+    [dashboardApi.reducerPath]:      dashboardApi.reducer,
+    [masterApi.reducerPath]:         masterApi.reducer,
     [exerciseCatalogApi.reducerPath]: exerciseCatalogApi.reducer,
-    [accountApi.reducerPath]: accountApi.reducer,
+    [accountApi.reducerPath]:        accountApi.reducer,
+    [onboardingApi.reducerPath]:     onboardingApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
@@ -21,6 +22,7 @@ export const store = configureStore({
       exerciseCatalogApi.middleware,
       masterApi.middleware,
       accountApi.middleware,
+      onboardingApi.middleware,
     ]),
 });
 

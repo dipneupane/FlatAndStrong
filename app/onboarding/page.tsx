@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { OnboardingWizard } from "@/components/onboarding/wizard";
+import { OnboardingFlowWizard } from "@/components/onboarding-flow/wizard";
 
 export const metadata: Metadata = {
-  title: "Get started — Flat & Strong",
-  description:
-    "Build your personalized workout plan in 5 quick steps. Tell us your goals, schedule and equipment — we'll handle the rest.",
+  title: "Set up your plan — Flat & Strong",
+  description: "Tell us about your goals, schedule and equipment — we'll build a personalised workout plan just for you.",
 };
 
 export default function OnboardingPage() {
-  return <OnboardingWizard />;
+  return <OnboardingFlowWizard />;
 }
