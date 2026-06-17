@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { ShieldCheck } from "lucide-react";
+import { Clock, Dumbbell, ShieldCheck, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BrandLogo } from "@/components/landing/brand-logo";
+import Image from "next/image";
 import { RadioDot, CheckBox } from "@/components/onboarding/chip";
 import { RulerPicker } from "./ruler-picker";
 import { CreateAccountStep } from "./steps/create-account-step";
@@ -127,7 +127,7 @@ function WizardHeader({ current, total }: { current: number; total: number }) {
     <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" aria-label="Flat & Strong home">
-          <BrandLogo size={32} />
+          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
         </Link>
         <span />
         <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
@@ -152,7 +152,7 @@ function LoadingSkeleton() {
     <div className="min-h-dvh bg-neutral-50">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-          <BrandLogo size={32} />
+          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
           <div className="h-3 w-16 animate-pulse rounded bg-neutral-200" />
           <div className="h-3 w-6 animate-pulse rounded bg-neutral-200" />
         </div>
@@ -212,6 +212,44 @@ export function OnboardingFlowWizard() {
   const proceed       = canProceed(currentScreen.id, stepData);
 
 
+  // Auto-select defaults when master data loads
+  useEffect(() => {
+    if (genders.length > 0 && stepData.genderId === null) {
+      setStepData((d) => ({ ...d, genderId: genders[0].id }));
+    }
+  }, [genders]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (fitnessLevels.length > 0 && stepData.fitnessLevelId === null) {
+      const beginner = fitnessLevels.find((l) => l.name.toLowerCase() === "beginner") ?? fitnessLevels[0];
+      setStepData((d) => ({ ...d, fitnessLevelId: beginner.id }));
+    }
+  }, [fitnessLevels]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (fitnessGoals.length > 0 && stepData.fitnessGoalId === null) {
+      const fatLoss = fitnessGoals.find((g) => g.name.toLowerCase().includes("fat")) ?? fitnessGoals[0];
+      setStepData((d) => ({ ...d, fitnessGoalId: fatLoss.id }));
+    }
+  }, [fitnessGoals]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (workoutDays.length > 0 && stepData.dayIds.length === 0) {
+      const targets = ["sunday", "monday", "tuesday", "friday"];
+      const ids = workoutDays
+        .filter((d) => targets.includes(d.name.toLowerCase()))
+        .map((d) => d.id);
+      if (ids.length > 0) setStepData((d) => ({ ...d, dayIds: ids }));
+    }
+  }, [workoutDays]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (languages.length > 0 && stepData.languageId === null) {
+      const english = languages.find((l) => l.name.toLowerCase().includes("english")) ?? languages[0];
+      setStepData((d) => ({ ...d, languageId: english.id }));
+    }
+  }, [languages]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onChange = useCallback((updates: Partial<StepData>) => {
     setStepData((d) => ({ ...d, ...updates }));
   }, []);
@@ -269,20 +307,38 @@ export function OnboardingFlowWizard() {
 
       case "welcome":
         return (
-          <div className="space-y-6">
+          <div className="space-y-4">
+            {/* Privacy card */}
             <div className="flex items-start gap-4 rounded-2xl border border-fs-yellow/40 bg-fs-yellow-tint p-4">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fs-yellow text-fs-black">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
                 <div className="font-display font-bold">Your data is 100% private</div>
-                <p className="mt-1 text-sm text-neutral-700">
+                <p className="mt-1 text-sm text-fs-yellow-deep">
                   We only use your answers to build your plan. We never share or sell your data.
                 </p>
               </div>
             </div>
+
+            {/* Feature rows */}
+            <div className="space-y-3 pt-1">
+              {[
+                { icon: <Dumbbell className="h-5 w-5" />, text: "Personalised workout plan" },
+                { icon: <Target   className="h-5 w-5" />, text: "Matched to your fitness level & goals" },
+                { icon: <Clock    className="h-5 w-5" />, text: "Fits your schedule & equipment" },
+              ].map(({ icon, text }) => (
+                <div key={text} className="flex items-center gap-4">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-fs-black">
+                    {icon}
+                  </div>
+                  <span className="font-semibold">{text}</span>
+                </div>
+              ))}
+            </div>
+
             {!isAuthenticated && (
-              <p className="text-sm text-neutral-500">
+              <p className="pt-1 text-sm text-neutral-500">
                 Already have an account?{" "}
                 <Link href="/login" className="font-semibold text-fs-black underline">Log in</Link>
               </p>

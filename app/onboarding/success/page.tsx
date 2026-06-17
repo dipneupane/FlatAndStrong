@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { BrandLogo } from "@/components/landing/brand-logo";
+import Image from "next/image";
 
 export default function OnboardingSuccessPage() {
   return (
@@ -10,7 +10,7 @@ export default function OnboardingSuccessPage() {
       {/* Header */}
       <header className="border-b border-neutral-200 bg-white px-4 py-4">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <BrandLogo size={32} />
+          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
           <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
             Back to home
           </Link>
@@ -131,5 +131,5 @@ function DecorativeQR() {
     }
   }, []);
 
-  return <div ref={ref} className="grid h-full w-full gap-[2px]" aria-hidden />;
+  return <div ref={ref} className="grid h-full w-full gap-0.5" aria-hidden />;
 }

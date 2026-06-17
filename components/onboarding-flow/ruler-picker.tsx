@@ -117,7 +117,7 @@ export function RulerPicker({
           className="overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing"
           style={{ scrollbarWidth: "none", touchAction: "pan-x" }}
         >
-          <div className="flex items-end pb-5 pt-2" style={{ paddingLeft: "50vw", paddingRight: "50vw" }}>
+          <div className="flex items-end pb-5 pt-2" style={{ paddingLeft: "50%", paddingRight: "50%" }}>
             {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((v) => {
               const isMajor   = v % majorEvery === 0;
               const showLabel = v % labelEvery === 0;

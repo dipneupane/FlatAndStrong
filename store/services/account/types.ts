@@ -20,3 +20,8 @@ export interface SignUpByEmailRequest {
   password:    string;
   preferences: SignUpPreferences;
 }
+
+export interface SignUpByGoogleRequest {
+  idToken:     string;
+  preferences: SignUpPreferences;
+}

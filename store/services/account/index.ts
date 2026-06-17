@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ApiResponse } from "@/types";
-import type { SignUpByEmailRequest } from "./types";
+import type { SignUpByEmailRequest, SignUpByGoogleRequest } from "./types";
 
 const accountBaseQuery = fetchBaseQuery({
   baseUrl:
@@ -20,7 +20,24 @@ export const accountApi = createApi({
         body,
       }),
     }),
+    signUpByGoogle: builder.mutation<ApiResponse<{ accessToken?: string; token?: string }>, SignUpByGoogleRequest>({
+      query: (body) => ({
+        url: "/Account/SignUpByGoogle",
+        method: "POST",
+        body,
+      }),
+    }),
+    signInByGoogle: builder.query<ApiResponse<{ accessToken?: string; token?: string }>, string>({
+      query: (idToken) => ({
+        url: `/Account/SignInByGoogle?idToken=${encodeURIComponent(idToken)}`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
-export const { useSignUpByEmailMutation } = accountApi;
+export const {
+  useSignUpByEmailMutation,
+  useSignUpByGoogleMutation,
+  useLazySignInByGoogleQuery,
+} = accountApi;
