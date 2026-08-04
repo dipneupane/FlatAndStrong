@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 // CONFIRM: legal entity + contact details used throughout the document.
 const COMPANY = "Flat & Strong";
 const LEGAL_ENTITY = "Absolvis"; // CONFIRM: registered company name, if different
-const CONTACT_EMAIL = "privacy@flatandstrong.com"; // CONFIRM: a monitored inbox
+const CONTACT_EMAIL = "flatandstrong@absolvis.com"; // CONFIRM: a monitored inbox
 const LAST_UPDATED = "August 4, 2026";
 
 type Section = {
