@@ -8,20 +8,32 @@ import type {
 import type { AugmentedJWT } from "@/types/next-auth";
 import {
   refreshAccessToken,
-  isAccessTokenExpired,
 } from "@/lib/auth/refresh-token";
 
-function authResponseToStoredFields(response: ApiAuthenticationResponseData) {
-  return {
-    accessToken: response.accessToken,
-    refreshToken: response.refreshToken
-  };
+/** Decode the exp claim from a JWT access token without a library. */
+function decodeAccessTokenExpiry(token: string): number | null {
+  try {
+    const base64Url = token.split(".")[1];
+    if (!base64Url) return null;
+    // base64url → base64
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(Buffer.from(base64, "base64").toString("utf-8"));
+    return typeof payload.exp === "number" ? payload.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True when the access token will expire within the next 30 seconds. */
+function isTokenExpiringSoon(expires: number | null | undefined): boolean {
+  if (!expires) return true;
+  return Date.now() / 1000 >= expires - 30;
 }
 
 function authResponseToUser(response: ApiAuthenticationResponseData) {
-  const fields = authResponseToStoredFields(response);
   return {
-    ...fields
+    accessToken: response.accessToken,
+    refreshToken: response.refreshToken,
   };
 }
 
@@ -90,22 +102,70 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/",
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, session, trigger }) {
       const t = token as AugmentedJWT;
 
+      // ── Explicit session update (e.g. after onboarding submits a new JWT) ──
+      if (trigger === "update" && session?.accessToken) {
+        const newExpires = decodeAccessTokenExpiry(session.accessToken as string);
+        return {
+          ...t,
+          accessToken: session.accessToken as string,
+          accessTokenExpires: newExpires,
+          error: undefined,
+        };
+      }
+
+      // ── Initial sign-in: store tokens and decode access token expiry ──
       if (user) {
+        const expires = decodeAccessTokenExpiry(user.accessToken);
         return {
           ...t,
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
+          accessTokenExpires: expires,
+          error: undefined,
         };
       }
-      return t;
+
+      // ── Subsequent calls: token is still valid ──
+      if (!isTokenExpiringSoon(t.accessTokenExpires)) {
+        return t;
+      }
+
+      // ── Access token expired or expiring soon: attempt refresh ──
+      if (!t.refreshToken) {
+        console.warn("[Auth] No refresh token available");
+        return { ...t, error: "RefreshTokenExpired" as const };
+      }
+
+      console.log("[Auth] Access token expiring, refreshing...");
+      const refreshed = await refreshAccessToken(t.refreshToken);
+
+      if (!refreshed) {
+        console.warn("[Auth] Refresh failed — session will be invalidated");
+        return { ...t, error: "RefreshTokenExpired" as const };
+      }
+
+      const newExpires = decodeAccessTokenExpiry(refreshed.accessToken);
+      console.log("[Auth] Token refreshed, new expiry:", newExpires);
+      return {
+        ...t,
+        accessToken: refreshed.accessToken,
+        refreshToken: refreshed.refreshToken,
+        accessTokenExpires: newExpires,
+        error: undefined,
+      };
     },
+
     session: ({ session, token }) => {
       const t = token as AugmentedJWT;
       return {
-        ...t
+        ...session,
+        accessToken: t.accessToken ?? "",
+        refreshToken: t.refreshToken ?? "",
+        accessTokenExpires: t.accessTokenExpires ?? null,
+        error: t.error,
       };
     },
   },

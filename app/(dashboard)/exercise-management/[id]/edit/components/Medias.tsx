@@ -113,7 +113,7 @@ const Medias = ({ exerciseType }: props) => {
                       )}
                     </TableCell>
                     <TableCell>
-                      <a href={mediaUrl(media.url)} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 underline truncate max-w-50 block">
+                      <a href={mediaUrl(media.url)} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline truncate max-w-50 block">
                         {media.url}
                       </a>
                     </TableCell>

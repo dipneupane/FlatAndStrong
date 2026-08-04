@@ -1,6 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
 import { AppSidebar } from "@/app/(dashboard)/(components)/sidebar";
 import {
   SidebarInset,
@@ -35,6 +37,15 @@ export function DashboardLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (session?.error === "RefreshTokenExpired") {
+      router.replace("/login?error=SessionExpired");
+    }
+  }, [session?.error, router]);
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -53,7 +64,7 @@ export function DashboardLayoutClient({
           </div>
         </header>
         <main className="flex min-h-0 flex-1 flex-col">
-          <div className="mx-auto w-full max-w-[1920px] flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10">
+          <div className="mx-auto w-full max-w-480 flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10">
             <Container>{children}</Container>
           </div>
         </main>

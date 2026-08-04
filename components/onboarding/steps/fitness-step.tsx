@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Chip, RadioDot } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
 import type { WizardData } from "../types";
@@ -14,6 +15,14 @@ const GOAL_EMOJI: Record<string, string> = {
   mobility: "🧘",
 };
 
+const LEVEL_EMOJI: Record<string, string> = {
+  beginner: "🌱",
+  intermediate: "⚡",
+  advanced: "🔥",
+  expert: "🏆",
+  elite: "🥇",
+};
+
 interface Props {
   data: WizardData;
   update<K extends keyof WizardData>(key: K, value: WizardData[K]): void;
@@ -25,9 +34,25 @@ export function FitnessStep({ data, update, onBack, onNext }: Props) {
   const { data: levels = [], isLoading: levelsLoading } = useGetFitnessLevelQuery();
   const { data: goals = [], isLoading: goalsLoading } = useGetFitnessGoalQuery();
 
+  // Auto-select Beginner
+  useEffect(() => {
+    if (levels.length > 0 && data.fitnessLevelId === 0) {
+      const beginner = levels.find((l) => l.name.toLowerCase().includes("beginner"));
+      if (beginner) update("fitnessLevelId", beginner.id);
+    }
+  }, [levels]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-select Fat Loss
+  useEffect(() => {
+    if (goals.length > 0 && data.fitnessGoalId === 0) {
+      const fatLoss = goals.find((g) => g.name.toLowerCase().includes("fat loss"));
+      if (fatLoss) update("fitnessGoalId", fatLoss.id);
+    }
+  }, [goals]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <StepShell
-      eyebrow="Step 2 of 5"
+      eyebrow="Step 3 of 6"
       title="Your fitness profile."
       lead="We'll calibrate intensity and progression to match exactly where you are."
       actions={
@@ -55,21 +80,28 @@ export function FitnessStep({ data, update, onBack, onNext }: Props) {
               ))
             : levels.map((l) => {
                 const selected = data.fitnessLevelId === l.id;
+                const emoji =
+                  LEVEL_EMOJI[l.name.toLowerCase()] ??
+                  LEVEL_EMOJI[l.name.toLowerCase().split(" ")[0]] ??
+                  "🏅";
                 return (
                   <Chip
                     key={l.id}
                     variant="row"
                     selected={selected}
                     onClick={() => update("fitnessLevelId", l.id)}
-                    className="py-4!"
+                    className="py-4! text-left!"
                   >
-                    <span className="block">
-                      <span className="block font-display font-bold">{l.name}</span>
-                      {l.description && (
-                        <span className="mt-0.5 block text-sm text-neutral-600">
-                          {l.description}
-                        </span>
-                      )}
+                    <span className="flex items-center gap-3">
+                      <span className="text-2xl">{emoji}</span>
+                      <span className="block">
+                        <span className="block font-display font-bold">{l.name}</span>
+                        {l.description && (
+                          <span className="mt-0.5 block text-sm text-neutral-600">
+                            {l.description}
+                          </span>
+                        )}
+                      </span>
                     </span>
                     <RadioDot selected={selected} />
                   </Chip>

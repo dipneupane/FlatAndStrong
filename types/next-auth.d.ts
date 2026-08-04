@@ -9,6 +9,10 @@ declare module "next-auth" {
   interface Session {
     accessToken: string;
     refreshToken: string;
+    /** Unix timestamp (seconds) when the access token expires */
+    accessTokenExpires: number | null;
+    /** Set when the refresh token has expired and the user must re-authenticate */
+    error?: "RefreshTokenExpired";
   }
 }
 
@@ -16,10 +20,14 @@ declare module "@auth/core/jwt" {
   interface JWT {
     accessToken?: string;
     refreshToken?: string;
+    accessTokenExpires?: number | null;
+    error?: "RefreshTokenExpired";
   }
 }
 
 export type AugmentedJWT = JWT & {
   accessToken?: string;
   refreshToken?: string;
+  accessTokenExpires?: number | null;
+  error?: "RefreshTokenExpired";
 };

@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ApiResponse } from "@/types";
-import type { WizardData } from "@/components/onboarding/types";
-import type { SignUpByEmailRequest } from "./types";
+import type { SignUpByEmailRequest, SignUpByGoogleRequest } from "./types";
 
 const accountBaseQuery = fetchBaseQuery({
   baseUrl:
@@ -9,34 +8,6 @@ const accountBaseQuery = fetchBaseQuery({
     process.env.NEXT_PUBLIC_API_URL ??
     "/api",
 });
-
-export function toSignUpPayload(
-  data: WizardData,
-  password: string,
-): SignUpByEmailRequest {
-  const userTimeZone =
-    typeof window !== "undefined"
-      ? Intl.DateTimeFormat().resolvedOptions().timeZone
-      : "UTC";
-
-  return {
-    email: data.account.email,
-    password,
-    preferences: {
-      genderId: data.genderId,
-      languageId: data.languageId,
-      measurementUnitId: data.measurementUnitId,
-      fitnessLevelId: data.fitnessLevelId,
-      fitnessGoalId: data.fitnessGoalId,
-      sessionDurationInMinutes: data.duration,
-      userTimeZone,
-      workoutTime: `${data.preferredTime}:00`,
-      dayIds: data.dayIds,
-      equipmentIds: data.equipmentIds,
-      contraindicationIds: data.contraindicationIds,
-    },
-  };
-}
 
 export const accountApi = createApi({
   reducerPath: "accountApi",
@@ -49,7 +20,24 @@ export const accountApi = createApi({
         body,
       }),
     }),
+    signUpByGoogle: builder.mutation<ApiResponse<{ accessToken?: string; token?: string }>, SignUpByGoogleRequest>({
+      query: (body) => ({
+        url: "/Account/SignUpByGoogle",
+        method: "POST",
+        body,
+      }),
+    }),
+    signInByGoogle: builder.query<ApiResponse<{ accessToken?: string; token?: string }>, string>({
+      query: (idToken) => ({
+        url: `/Account/SignInByGoogle?idToken=${encodeURIComponent(idToken)}`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
-export const { useSignUpByEmailMutation } = accountApi;
+export const {
+  useSignUpByEmailMutation,
+  useSignUpByGoogleMutation,
+  useLazySignInByGoogleQuery,
+} = accountApi;

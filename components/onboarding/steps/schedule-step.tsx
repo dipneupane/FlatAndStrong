@@ -35,14 +35,9 @@ export function ScheduleStep({ data, update, onBack, onNext }: Props) {
     update("dayIds", Array.from(set));
   }
 
-  const restDays = workoutDays
-    .filter((d) => !data.dayIds.includes(d.id))
-    .map((d) => d.name)
-    .join(", ");
-
   return (
     <StepShell
-      eyebrow="Step 3 of 5"
+      eyebrow="Step 4 of 6"
       title="Your schedule."
       lead="When and how long do you want to train? We'll send a reminder before each session."
       actions={
@@ -82,18 +77,13 @@ export function ScheduleStep({ data, update, onBack, onNext }: Props) {
 
       <StepSection
         label="Workout days"
-        hint={
-          <>
-            {data.dayIds.length} day{data.dayIds.length === 1 ? "" : "s"} selected
-            {restDays ? ` · Rest: ${restDays}` : ""}
-          </>
-        }
+        hint="💡5 days a week is ideal for most workout plans"
         className="mt-8"
       >
-        <div className="grid grid-cols-7 gap-2">
+        <div className="flex flex-wrap gap-2">
           {daysLoading
             ? Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="aspect-square animate-pulse rounded-xl bg-neutral-200" />
+                <div key={i} className="h-9 w-24 animate-pulse rounded-xl bg-neutral-200" />
               ))
             : workoutDays.map((d) => (
                 <Chip
@@ -101,10 +91,10 @@ export function ScheduleStep({ data, update, onBack, onNext }: Props) {
                   variant="pill"
                   selected={data.dayIds.includes(d.id)}
                   onClick={() => toggleDay(d.id)}
-                  className="aspect-square! rounded-xl! p-0! text-sm! font-semibold!"
+                  className="rounded-xl! px-3! py-2! text-xs! font-semibold!"
                   aria-label={d.name}
                 >
-                  {d.name.slice(0, 2)}
+                  {d.name}
                 </Chip>
               ))}
         </div>

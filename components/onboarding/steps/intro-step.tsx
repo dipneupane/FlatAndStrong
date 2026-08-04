@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
 import { Chip } from "../chip";
 import { StepSection, StepShell } from "./step-shell";
 import type { WizardData } from "../types";
@@ -15,6 +16,22 @@ const GENDER_EMOJI: Record<string, string> = {
   male: "👨",
   female: "👩",
   other: "🧑",
+};
+
+const LANGUAGE_EMOJI: Record<string, string> = {
+  english: "🇬🇧",
+  nepali: "🇳🇵",
+  hindi: "🇮🇳",
+  spanish: "🇪🇸",
+  french: "🇫🇷",
+  german: "🇩🇪",
+  chinese: "🇨🇳",
+  japanese: "🇯🇵",
+};
+
+const MEASUREMENT_EMOJI: Record<string, string> = {
+  metric: "📏",
+  imperial: "🦅",
 };
 
 interface IntroStepProps {
@@ -38,9 +55,31 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
   const { data: languages = [], isLoading: languagesLoading } = useGetLanguageQuery();
   const { data: units = [], isLoading: unitsLoading } = useGetMeasurementUnitQuery();
 
+  // Auto-select defaults once API data loads
+  useEffect(() => {
+    if (genders.length > 0 && data.genderId === 0) {
+      const male = genders.find((g) => g.name.toLowerCase() === "male");
+      if (male) update("genderId", male.id);
+    }
+  }, [genders]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (languages.length > 0 && data.languageId === 0) {
+      const english = languages.find((l) => l.name.toLowerCase() === "english");
+      if (english) update("languageId", english.id);
+    }
+  }, [languages]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (units.length > 0 && data.measurementUnitId === 0) {
+      const metric = units.find((u) => u.name.toLowerCase().includes("metric"));
+      if (metric) update("measurementUnitId", metric.id);
+    }
+  }, [units]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <StepShell
-      eyebrow="Step 1 of 5"
+      eyebrow="Step 1 of 6"
       title={
         <>
           Let&apos;s build your
@@ -105,17 +144,30 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
           {languagesLoading ? (
             <SkeletonRow count={2} />
           ) : (
-            languages.map((l) => (
-              <Chip
-                key={l.id}
-                variant="pill"
-                selected={data.languageId === l.id}
-                onClick={() => update("languageId", l.id)}
-                className="rounded-xl! py-3"
-              >
-                {l.name}
-              </Chip>
-            ))
+            languages.map((l) => {
+              const emoji = LANGUAGE_EMOJI[l.name.toLowerCase()] ?? "🌐";
+              return (
+                <Chip
+                  key={l.id}
+                  variant="row"
+                  selected={data.languageId === l.id}
+                  onClick={() => update("languageId", l.id)}
+                  className="rounded-xl! py-3"
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span className="text-xl">{emoji}</span>
+                    {l.name}
+                  </span>
+                  <span
+                    className={`h-4 w-4 rounded-full border-2 transition ${
+                      data.languageId === l.id
+                        ? "border-fs-black bg-fs-black"
+                        : "border-neutral-300"
+                    }`}
+                  />
+                </Chip>
+              );
+            })
           )}
         </div>
       </StepSection>
@@ -125,17 +177,31 @@ export function IntroStep({ data, update, onNext }: IntroStepProps) {
           {unitsLoading ? (
             <SkeletonRow count={2} />
           ) : (
-            units.map((u) => (
-              <Chip
-                key={u.id}
-                variant="pill"
-                selected={data.measurementUnitId === u.id}
-                onClick={() => update("measurementUnitId", u.id)}
-                className="rounded-xl! py-3"
-              >
-                {u.name}
-              </Chip>
-            ))
+            units.map((u) => {
+              const key = u.name.toLowerCase().replace(/s$/, "");
+              const emoji = MEASUREMENT_EMOJI[key] ?? MEASUREMENT_EMOJI[u.name.toLowerCase()] ?? "📐";
+              return (
+                <Chip
+                  key={u.id}
+                  variant="row"
+                  selected={data.measurementUnitId === u.id}
+                  onClick={() => update("measurementUnitId", u.id)}
+                  className="rounded-xl! py-3"
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span className="text-xl">{emoji}</span>
+                    {u.name}
+                  </span>
+                  <span
+                    className={`h-4 w-4 rounded-full border-2 transition ${
+                      data.measurementUnitId === u.id
+                        ? "border-fs-black bg-fs-black"
+                        : "border-neutral-300"
+                    }`}
+                  />
+                </Chip>
+              );
+            })
           )}
         </div>
       </StepSection>
