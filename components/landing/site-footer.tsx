@@ -9,7 +9,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()}</span>
         </div>
         <div className="flex gap-6">
-          <a href="#" className="hover:text-fs-black">
+          <a href="/privacy-policy" className="hover:text-fs-black">
             Privacy
           </a>
           <a href="#" className="hover:text-fs-black">
