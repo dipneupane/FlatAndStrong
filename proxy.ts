@@ -8,7 +8,7 @@ const AUTH_ROUTES = ["/login", "/unauthorized"];
  * Public marketing/onboarding routes — anonymous visitors can hit these
  * without being bounced to /login. Authenticated users can hit them too.
  */
-const PUBLIC_ROUTES = ["/", "/onboarding"];
+const PUBLIC_ROUTES = ["/", "/onboarding", "/privacy-policy"];
 
 function matches(pathname: string, routes: string[]) {
   return routes.some(
