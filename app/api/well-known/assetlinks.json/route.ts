@@ -16,7 +16,7 @@ export function GET() {
       relation: ["delegate_permission/common.handle_all_urls"],
       target: {
         namespace: "android_app",
-        package_name: "com.fakeananda.fnsmobile",
+        package_name: "com.absolvis.flatandstrong",
         sha256_cert_fingerprints: [
           "REPLACE_WITH_SHA256_FINGERPRINT_FROM_eas_credentials",
         ],

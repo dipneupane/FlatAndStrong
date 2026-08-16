@@ -2,7 +2,13 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 
 /** Routes that are never gated (auth screens). */
-const AUTH_ROUTES = ["/login", "/unauthorized"];
+const AUTH_ROUTES = [
+  "/login",
+  "/unauthorized",
+  // Email-link landing pages — reached by anonymous users from their inbox.
+  "/auth/reset-password",
+  "/auth/confirm-email",
+];
 
 /**
  * Public marketing/onboarding routes — anonymous visitors can hit these
