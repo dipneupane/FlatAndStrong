@@ -8,14 +8,17 @@ export function SiteFooter() {
           <BrandLogo size={28} />
           <span>© {new Date().getFullYear()}</span>
         </div>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a href="/privacy-policy" className="hover:text-fs-black">
             Privacy
           </a>
-          <a href="#" className="hover:text-fs-black">
+          <a href="/terms-conditions" className="hover:text-fs-black">
             Terms
           </a>
-          <a href="#" className="hover:text-fs-black">
+          <a
+            href="mailto:flatandstrong@absolvis.com"
+            className="hover:text-fs-black"
+          >
             Support
           </a>
         </div>

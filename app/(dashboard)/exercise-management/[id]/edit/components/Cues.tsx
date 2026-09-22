@@ -42,7 +42,7 @@ export default function Cues({ exerciseType }: { exerciseType: EXERCISE_TYPE_ENU
     <form onSubmit={handleSubmit(handleAdd)}>
       <DialogHeader className="mb-4"><DialogTitle>Edit {exerciseType}</DialogTitle></DialogHeader>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {([
           { name: "instructionEn", label: "Instruction (EN)" },
           { name: "instructionNp", label: "Instruction (NP)" },

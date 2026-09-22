@@ -258,4 +258,9 @@
     .step-enter-forward, .step-enter-backward { animation: none; }
   }
 
+  /* Respect the iOS home-indicator inset on fixed bottom bars (needs viewportFit: "cover"). */
+  .safe-bottom {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
 }

@@ -27,7 +27,7 @@ export function ConfirmEmailClient() {
   const linkValid = !!email && !!token;
 
   const [status, setStatus] = useState<Status>(linkValid ? "loading" : "invalid");
-  const [triedDeepLink, setTriedDeepLink] = useState(false);
+  const triedDeepLink = useRef(false);
   const ran = useRef(false);
 
   const appDeepLink = useMemo(() => {
@@ -39,10 +39,10 @@ export function ConfirmEmailClient() {
   // On mobile, hand off to the app immediately (belt-and-braces if the App Link
   // didn't intercept the original https click).
   useEffect(() => {
-    if (!linkValid || triedDeepLink || !isMobileUserAgent()) return;
-    setTriedDeepLink(true);
+    if (!linkValid || triedDeepLink.current || !isMobileUserAgent()) return;
+    triedDeepLink.current = true;
     window.location.href = appDeepLink;
-  }, [linkValid, triedDeepLink, appDeepLink]);
+  }, [linkValid, appDeepLink]);
 
   // Confirm via API (browser fallback for users without the app).
   useEffect(() => {

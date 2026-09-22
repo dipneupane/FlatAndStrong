@@ -20,7 +20,7 @@ export default function NotFound() {
           </div>
           <CardTitle className="text-2xl font-display">Page not found</CardTitle>
           <CardDescription>
-            The page you're looking for doesn't exist or was moved.
+            The page you&apos;re looking for doesn&apos;t exist or was moved.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">

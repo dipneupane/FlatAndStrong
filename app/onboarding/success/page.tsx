@@ -10,7 +10,7 @@ export default function OnboardingSuccessPage() {
       {/* Header */}
       <header className="border-b border-neutral-200 bg-white px-4 py-4">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
+          <Image src="/logo.png" alt="Flat&Strong" width={120} height={32} className="h-8 w-auto object-contain" />
           <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
             Back to home
           </Link>
@@ -25,7 +25,7 @@ export default function OnboardingSuccessPage() {
           </div>
           <h1 className="font-display text-3xl font-bold sm:text-4xl">You&apos;re all set!</h1>
           <p className="mt-2 text-neutral-500">
-            Your account is created. Download the Flat &amp; Strong app to start your programme.
+            Your account is created. Download the Flat&Strong app to start your programme.
           </p>
         </div>
 

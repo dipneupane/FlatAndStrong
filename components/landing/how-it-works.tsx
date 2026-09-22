@@ -3,21 +3,27 @@ import Link from "next/link";
 const STEPS = [
   {
     n: "01",
-    title: "Quick assessment",
+    title: "Tell us about you",
     description:
-      "Tell us about your body, goals and how active you are. Takes 60 seconds.",
+      "Answer a few quick questions about your goal, fitness level, training experience, weekly schedule, available equipment and any injuries. It takes about a minute — no fitness knowledge needed.",
   },
   {
     n: "02",
-    title: "Get your plan",
+    title: "Get your tailored plan",
     description:
-      "We build a workout program designed for your week, your equipment and your level.",
+      "We build a complete weekly programme matched to your level and goals — using only the equipment you have and fitting the days and session length you choose. Every exercise, set and rep is picked for you.",
   },
   {
     n: "03",
-    title: "Download the app",
+    title: "Train anywhere",
     description:
-      "Scan the QR. Your plan is ready the moment you log in on mobile.",
+      "Follow your plan step by step with clear instructions and a demo for every move. Log each session as you go and pick up right where you left off — your plan syncs across web and the mobile app.",
+  },
+  {
+    n: "04",
+    title: "Track progress & adapt",
+    description:
+      "Watch your streaks, completed sessions and strength build over time. As you progress your plan adjusts to keep you challenged — and you can regenerate it anytime your goals or schedule change.",
   },
 ];
 
@@ -31,10 +37,14 @@ export function HowItWorks() {
               How it works
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
-              Three steps to your
+              Your personal coach,
               <br />
-              personal coach.
+              in four steps.
             </h2>
+            <p className="mt-4 text-white/60">
+              From a one-minute assessment to a plan that adapts as you get
+              stronger — here&apos;s exactly what to expect.
+            </p>
           </div>
           <Link
             href="/onboarding"
@@ -44,11 +54,11 @@ export function HowItWorks() {
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:mt-14 md:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
             <div
               key={s.n}
-              className="rounded-3xl border border-white/10 p-6 sm:p-7"
+              className="flex flex-col rounded-3xl border border-white/10 p-6 sm:p-7"
             >
               <div className="font-display text-4xl font-bold text-fs-yellow sm:text-5xl">
                 {s.n}

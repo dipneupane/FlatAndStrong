@@ -12,7 +12,7 @@ interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /**
  * Selectable chip / pill / card / tile used across the wizard. Selection is
  * driven by the `selected` prop — parents own the choice. Styles are
- * Flat & Strong brand: black text on white at rest, black-on-yellow when active.
+ * Flat&Strong brand: black text on white at rest, black-on-yellow when active.
  */
 export function Chip({
   selected = false,

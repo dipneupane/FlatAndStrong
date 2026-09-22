@@ -58,6 +58,16 @@ export const masterApi = createApi({
       transformResponse: (response: ApiResponse<IdNameDescriptionDto[]>) => response.data,
       providesTags: [],
     }),
+    getTrainingStyle: builder.query<IdNameDescriptionDto[], void>({
+      query: () => "/Master/GetTrainingStyle",
+      transformResponse: (response: ApiResponse<IdNameDescriptionDto[]>) => response.data,
+      providesTags: [],
+    }),
+    getTrainingExperience: builder.query<IdNameDescriptionDto[], void>({
+      query: () => "/Master/GetTrainingExperience",
+      transformResponse: (response: ApiResponse<IdNameDescriptionDto[]>) => response.data,
+      providesTags: [],
+    }),
     getInjury: builder.query<IdNameDto[], void>({
       query: () => "/Master/getInjury",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
@@ -132,6 +142,8 @@ export const {
   useGetExerciseTypeQuery,
   useGetFitnessGoalQuery,
   useGetFitnessLevelQuery,
+  useGetTrainingStyleQuery,
+  useGetTrainingExperienceQuery,
   useGetInjuryQuery,
   useGetLanguageQuery,
   useGetLateralityQuery,
