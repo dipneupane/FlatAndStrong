@@ -7,7 +7,7 @@ import { CallToAction } from "@/components/landing/cta";
 import { SiteFooter } from "@/components/landing/site-footer";
 
 export const metadata: Metadata = {
-  title: "Flat & Strong — Train smarter. Feel stronger.",
+  title: "Flat&Strong — Train smarter. Feel stronger.",
   description:
     "Personalized workout plans built around your body, your goals and your schedule — with smart reminders so you never miss a session.",
 };

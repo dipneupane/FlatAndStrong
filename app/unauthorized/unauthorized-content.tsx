@@ -18,7 +18,7 @@ export function UnauthorizedContent({ error }: { error: string | null }) {
     process.env.NEXT_PUBLIC_EB_SITE_URL || "https://www.flatandstrong.com";
 
   return (
-    <Card className="max-w-md w-full` border-destructive/20 shadow-lg animate-in fade-in zoom-in duration-300">
+    <Card className="max-w-md w-full border-destructive/20 shadow-lg animate-in fade-in zoom-in duration-300">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
           <AlertCircle className="size-6 text-destructive" />

@@ -7,7 +7,7 @@ import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { toast } from "sonner";
 import { auth } from "@/lib/firebase";
 import type { StepData } from "../types";
-import { NONE_ID } from "../types";
+import { NONE_ID, toCm, toKg } from "../types";
 import {
   useSignUpByEmailMutation,
   useSignUpByGoogleMutation,
@@ -17,11 +17,12 @@ import type { SignUpByEmailRequest, SignUpPreferences } from "@/store/services/a
 interface NamedItem { id: number; name: string; }
 
 interface MasterData {
-  fitnessLevels: NamedItem[];
-  fitnessGoals:  NamedItem[];
-  workoutDays:   NamedItem[];
-  equipment:     NamedItem[];
-  injuries:      NamedItem[];
+  fitnessLevels:  NamedItem[];
+  fitnessGoals:   NamedItem[];
+  trainingStyles: NamedItem[];
+  workoutDays:    NamedItem[];
+  equipment:      NamedItem[];
+  injuries:       NamedItem[];
 }
 
 interface Props {
@@ -36,12 +37,14 @@ function buildPreferences(data: StepData, md: MasterData): SignUpPreferences {
   return {
     genderId:                 data.genderId ?? 0,
     ageRangeId:               data.ageRangeId ?? 0,
-    heightInCm:               data.heightInCm,
-    weightInKg:               data.weightInKg,
+    heightInCm:               toCm(data.heightInCm, data.measurementUnitId),
+    weightInKg:               toKg(data.weightInKg, data.measurementUnitId),
     languageId:               data.languageId ?? 0,
     measurementUnitId:        data.measurementUnitId || 1,
+    trainingExperienceId:     data.trainingExperienceId,
     fitnessLevel:             md.fitnessLevels.find((l) => l.id === data.fitnessLevelId)?.name ?? "",
     fitnessGoal:              md.fitnessGoals.find((g) => g.id === data.fitnessGoalId)?.name ?? "",
+    trainingStyle:            md.trainingStyles.find((s) => s.id === data.trainingStyleId)?.name ?? "",
     sessionDurationInMinutes: data.sessionDuration,
     userTimeZone:             typeof window !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC",
     workoutTime:              `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`,
@@ -203,9 +206,9 @@ export function CreateAccountStep({ data, onChange, onComplete, masterData }: Pr
         />
         <span className="text-sm text-neutral-600">
           I agree to the{" "}
-          <Link href="/terms" className="font-semibold text-fs-yellow-deep hover:underline">Terms</Link>
+          <Link href="/terms-conditions" className="font-semibold text-fs-yellow-deep hover:underline">Terms</Link>
           {" "}and{" "}
-          <Link href="/privacy" className="font-semibold text-fs-yellow-deep hover:underline">Privacy Policy</Link>
+          <Link href="/privacy-policy" className="font-semibold text-fs-yellow-deep hover:underline">Privacy Policy</Link>
         </span>
       </label>
 

@@ -5,8 +5,10 @@ export interface SignUpPreferences {
   weightInKg:               number;
   languageId:               number;
   measurementUnitId:        number;
+  trainingExperienceId:     number | null;
   fitnessLevel:             string;
   fitnessGoal:              string;
+  trainingStyle:            string;
   sessionDurationInMinutes: number;
   userTimeZone:             string;
   workoutTime:              string;

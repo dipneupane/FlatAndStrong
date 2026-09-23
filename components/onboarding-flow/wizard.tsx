@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -15,6 +15,8 @@ import {
   useGetGenderQuery,
   useGetFitnessLevelQuery,
   useGetFitnessGoalQuery,
+  useGetTrainingStyleQuery,
+  useGetTrainingExperienceQuery,
   useGetWorkOutDayQuery,
   useGetEquipmentQuery,
   useGetInjuryQuery,
@@ -26,8 +28,13 @@ import {
   AUTO_ADVANCE_SCREENS,
   DEFAULT_STEP_DATA,
   NONE_ID,
+  HEIGHT_METRIC,
+  HEIGHT_IMPERIAL,
+  WEIGHT_METRIC,
+  WEIGHT_IMPERIAL,
   type ScreenId,
   type StepData,
+  type RulerConfig,
 } from "./types";
 
 
@@ -43,14 +50,14 @@ const AGE_RANGES = [
 ];
 
 const TIME_PRESETS = [
-  { label: "5 AM",  hour: 5,  minute: 0, emoji: "🌅" },
-  { label: "6 AM",  hour: 6,  minute: 0, emoji: "🌄" },
-  { label: "7 AM",  hour: 7,  minute: 0, emoji: "☀️" },
-  { label: "9 AM",  hour: 9,  minute: 0, emoji: "🌤️" },
-  { label: "12 PM", hour: 12, minute: 0, emoji: "🌞" },
-  { label: "5 PM",  hour: 17, minute: 0, emoji: "🌇" },
-  { label: "7 PM",  hour: 19, minute: 0, emoji: "🌆" },
-  { label: "9 PM",  hour: 21, minute: 0, emoji: "🌙" },
+  { label: "5 AM",  hour: 5,  minute: 0 },
+  { label: "6 AM",  hour: 6,  minute: 0 },
+  { label: "7 AM",  hour: 7,  minute: 0 },
+  { label: "9 AM",  hour: 9,  minute: 0 },
+  { label: "12 PM", hour: 12, minute: 0 },
+  { label: "5 PM",  hour: 17, minute: 0 },
+  { label: "7 PM",  hour: 19, minute: 0 },
+  { label: "9 PM",  hour: 21, minute: 0 },
 ];
 
 const MEASUREMENT_OPTS = [
@@ -78,6 +85,31 @@ function ChipBtn({ selected, onClick, className, children }: {
   );
 }
 
+/** Metric ⇄ Imperial toggle used on the height & weight screens. */
+function UnitToggle({ unitId, metricLabel, imperialLabel, onSelect }: {
+  unitId: number; metricLabel: string; imperialLabel: string; onSelect: (id: number) => void;
+}) {
+  return (
+    <div className="mx-auto flex w-full max-w-xs gap-2">
+      {[{ id: 1, label: metricLabel }, { id: 2, label: imperialLabel }].map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => onSelect(o.id)}
+          className={cn(
+            "flex-1 rounded-full border-2 py-2 text-sm font-semibold transition",
+            unitId === o.id
+              ? "border-fs-yellow bg-fs-yellow-tint text-fs-black"
+              : "border-neutral-200 text-neutral-500 hover:border-fs-black",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
@@ -100,22 +132,23 @@ function ReviewCard({ title, children }: { title: string; children: React.ReactN
 
 function canProceed(id: ScreenId, data: StepData): boolean {
   switch (id) {
-    case "welcome":        return true;
-    case "gender":         return data.genderId !== null;
-    case "age_range":      return data.ageRangeId !== null;
-    case "height":         return true;
-    case "weight":         return true;
-    case "fitness_level":  return data.fitnessLevelId !== null;
-    case "fitness_goal":   return data.fitnessGoalId !== null;
-    case "duration":       return data.sessionDuration > 0;
-    case "workout_days":   return data.dayIds.length > 0;
-    case "workout_time":   return true;
-    case "equipment":      return data.equipmentIds.length > 0;
-    case "injuries":       return data.contraindicationIds.length > 0;
-    case "measurement":    return data.measurementUnitId !== 0;
-    case "language":       return data.languageId !== null;
-    case "review":         return true;
-    case "create_account": return true; // form has its own submit button
+    case "welcome":             return true;
+    case "fitness_goal":        return data.fitnessGoalId !== null;
+    case "fitness_level":       return data.fitnessLevelId !== null;
+    case "training_experience": return data.trainingExperienceId !== null;
+    case "training_style":      return data.trainingStyleId !== null;
+    case "gender":              return data.genderId !== null;
+    case "age_range":           return data.ageRangeId !== null;
+    case "measurement":         return data.measurementUnitId !== 0;
+    case "height":              return true;
+    case "weight":              return true;
+    case "equipment":           return data.equipmentIds.length > 0;
+    case "workout_days":        return data.dayIds.length > 0;
+    case "duration":            return data.sessionDuration > 0;
+    case "workout_time":        return true;
+    case "injuries":            return data.contraindicationIds.length > 0;
+    case "review":              return true;
+    case "create_account":      return true; // form has its own submit button
   }
 }
 
@@ -126,8 +159,8 @@ function WizardHeader({ current, total }: { current: number; total: number }) {
   return (
     <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" aria-label="Flat & Strong home">
-          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
+        <Link href="/" aria-label="Flat&Strong home">
+          <Image src="/logo.png" alt="Flat&Strong" width={120} height={32} className="h-8 w-auto object-contain" />
         </Link>
         <span />
         <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
@@ -152,7 +185,7 @@ function LoadingSkeleton() {
     <div className="min-h-dvh bg-neutral-50">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-          <Image src="/logo.png" alt="Flat & Strong" width={120} height={32} className="h-8 w-auto object-contain" />
+          <Image src="/logo.png" alt="Flat&Strong" width={120} height={32} className="h-8 w-auto object-contain" />
           <div className="h-3 w-16 animate-pulse rounded bg-neutral-200" />
           <div className="h-3 w-6 animate-pulse rounded bg-neutral-200" />
         </div>
@@ -176,33 +209,28 @@ export function OnboardingFlowWizard() {
   const router = useRouter();
   const { status } = useSession();
 
-  // Snapshot auth state once session is known; prevents activeScreens from
-  // changing mid-wizard if the session resolves after the user has already started.
-  const resolvedAuthRef = useRef<boolean | null>(null);
-  if (status !== "loading" && resolvedAuthRef.current === null) {
-    resolvedAuthRef.current = status === "authenticated";
-  }
-  const isAuthenticated = resolvedAuthRef.current ?? false;
+  const isAuthenticated = status === "authenticated";
 
-  const { data: genders       = [], isLoading: gL } = useGetGenderQuery();
-  const { data: fitnessLevels = [], isLoading: fL } = useGetFitnessLevelQuery();
-  const { data: fitnessGoals  = [], isLoading: gG } = useGetFitnessGoalQuery();
-  const { data: workoutDays   = [], isLoading: dL } = useGetWorkOutDayQuery();
-  const { data: equipment     = [], isLoading: eL } = useGetEquipmentQuery();
-  const { data: injuries      = [], isLoading: iL } = useGetInjuryQuery();
-  const { data: languages     = [], isLoading: lL } = useGetLanguageQuery();
+  const { data: genders             = [], isLoading: gL } = useGetGenderQuery();
+  const { data: fitnessLevels       = [], isLoading: fL } = useGetFitnessLevelQuery();
+  const { data: fitnessGoals        = [], isLoading: gG } = useGetFitnessGoalQuery();
+  const { data: trainingStyles      = [], isLoading: tS } = useGetTrainingStyleQuery();
+  const { data: trainingExperiences = [], isLoading: tE } = useGetTrainingExperienceQuery();
+  const { data: workoutDays         = [], isLoading: dL } = useGetWorkOutDayQuery();
+  const { data: equipment           = [], isLoading: eL } = useGetEquipmentQuery();
+  const { data: injuries            = [], isLoading: iL } = useGetInjuryQuery();
+  const { data: languages           = [], isLoading: lL } = useGetLanguageQuery();
   const ageRanges = AGE_RANGES;
-  const masterLoading = gL || fL || gG || dL || eL || iL || lL;
+  const masterLoading = gL || fL || gG || tS || tE || dL || eL || iL || lL;
 
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [stepData, setStepData]         = useState<StepData>(DEFAULT_STEP_DATA);
   const [animKey, setAnimKey]           = useState(0);
-  const directionRef                    = useRef<"forward" | "backward">("forward");
+  const [direction, setDirection]       = useState<"forward" | "backward">("forward");
 
-  // All users always reach the create_account screen;
-  // authenticated users see a "go to dashboard" UI there instead of the signup form.
+  // All users always reach the create_account screen.
   const activeScreens = ALL_SCREENS;
 
   const currentScreen = activeScreens[currentIndex];
@@ -212,50 +240,59 @@ export function OnboardingFlowWizard() {
   const proceed       = canProceed(currentScreen.id, stepData);
 
 
-  // Auto-select defaults when master data loads
+  // Seed smart defaults once all master data has loaded (mirrors mobile). Fills
+  // only unset fields, so it's idempotent and safe to run again. Language has no
+  // visible step — it's defaulted silently from the browser locale here.
   useEffect(() => {
-    if (genders.length > 0 && stepData.genderId === null) {
-      setStepData((d) => ({ ...d, genderId: genders[0].id }));
-    }
-  }, [genders]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (fitnessLevels.length > 0 && stepData.fitnessLevelId === null) {
-      const beginner = fitnessLevels.find((l) => l.name.toLowerCase() === "beginner") ?? fitnessLevels[0];
-      setStepData((d) => ({ ...d, fitnessLevelId: beginner.id }));
-    }
-  }, [fitnessLevels]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (fitnessGoals.length > 0 && stepData.fitnessGoalId === null) {
-      const fatLoss = fitnessGoals.find((g) => g.name.toLowerCase().includes("fat")) ?? fitnessGoals[0];
-      setStepData((d) => ({ ...d, fitnessGoalId: fatLoss.id }));
-    }
-  }, [fitnessGoals]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (workoutDays.length > 0 && stepData.dayIds.length === 0) {
-      const targets = ["sunday", "monday", "tuesday", "friday"];
-      const ids = workoutDays
-        .filter((d) => targets.includes(d.name.toLowerCase()))
-        .map((d) => d.id);
-      if (ids.length > 0) setStepData((d) => ({ ...d, dayIds: ids }));
-    }
-  }, [workoutDays]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (languages.length > 0 && stepData.languageId === null) {
-      const english = languages.find((l) => l.name.toLowerCase().includes("english")) ?? languages[0];
-      setStepData((d) => ({ ...d, languageId: english.id }));
-    }
-  }, [languages]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (masterLoading) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStepData((d) => {
+      const next: StepData = { ...d };
+      if (next.genderId === null && genders.length) {
+        next.genderId = (genders.find((g) => /male/i.test(g.name) && !/female/i.test(g.name)) ?? genders[0]).id;
+      }
+      if (next.fitnessLevelId === null && fitnessLevels.length) {
+        next.fitnessLevelId = (fitnessLevels.find((l) => l.name.toLowerCase().includes("beginner")) ?? fitnessLevels[0]).id;
+      }
+      if (next.fitnessGoalId === null && fitnessGoals.length) {
+        next.fitnessGoalId = (fitnessGoals.find((g) => /fat|loss/i.test(g.name)) ?? fitnessGoals[0]).id;
+      }
+      if (next.trainingStyleId === null && trainingStyles.length) {
+        next.trainingStyleId = (trainingStyles.find((s) => /full\s*body/i.test(s.name)) ?? trainingStyles[0]).id;
+      }
+      if (next.trainingExperienceId === null && trainingExperiences.length) {
+        next.trainingExperienceId = trainingExperiences[0].id;
+      }
+      if (next.equipmentIds.length === 0 && equipment.length) {
+        next.equipmentIds = [(equipment.find((e) => /gym|full/i.test(e.name)) ?? equipment[0]).id];
+      }
+      if (next.dayIds.length === 0 && workoutDays.length) {
+        const targets = ["sunday", "monday", "wednesday", "thursday", "friday"];
+        const ids = workoutDays.filter((x) => targets.includes(x.name.toLowerCase())).map((x) => x.id);
+        if (ids.length) next.dayIds = ids;
+      }
+      if (next.languageId === null && languages.length) {
+        const locale = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "en";
+        const wanted = locale.startsWith("ne") ? "nepali" : "english";
+        next.languageId = (languages.find((l) => l.name.toLowerCase().includes(wanted)) ?? languages[0]).id;
+      }
+      return next;
+    });
+  }, [masterLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onChange = useCallback((updates: Partial<StepData>) => {
     setStepData((d) => ({ ...d, ...updates }));
   }, []);
 
+  /** Switching the measurement unit re-seeds both rulers to that unit's default. */
+  const applyUnit = useCallback((id: number): Partial<StepData> => ({
+    measurementUnitId: id,
+    heightInCm: (id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
+    weightInKg: (id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
+  }), []);
+
   function goToStep(nextIndex: number) {
-    directionRef.current = nextIndex > currentIndex ? "forward" : "backward";
+    setDirection(nextIndex > currentIndex ? "forward" : "backward");
     setCurrentIndex(nextIndex);
     setAnimKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -314,9 +351,9 @@ export function OnboardingFlowWizard() {
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-display font-bold">Your data is 100% private</div>
+                <div className="font-display font-bold">100% Data Security</div>
                 <p className="mt-1 text-sm text-fs-yellow-deep">
-                  We only use your answers to build your plan. We never share or sell your data.
+                  Your answers shape your plan — nothing more. We never share or sell your data.
                 </p>
               </div>
             </div>
@@ -343,6 +380,95 @@ export function OnboardingFlowWizard() {
                 <Link href="/login" className="font-semibold text-fs-black underline">Log in</Link>
               </p>
             )}
+          </div>
+        );
+
+      case "fitness_goal":
+        return (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {fitnessGoals.map((g) => {
+              const selected = stepData.fitnessGoalId === g.id;
+              return (
+                <ChipBtn
+                  key={g.id}
+                  selected={selected}
+                  onClick={() => { onChange({ fitnessGoalId: g.id }); setTimeout(handleNext, 200); }}
+                  className="flex flex-col rounded-2xl px-4 py-5 text-left"
+                >
+                  <span className="block font-display font-bold">{g.name}</span>
+                  {g.description && <span className="mt-0.5 block text-xs text-neutral-600">{g.description}</span>}
+                </ChipBtn>
+              );
+            })}
+          </div>
+        );
+
+      case "fitness_level":
+        return (
+          <div className="grid gap-3">
+            {fitnessLevels.map((l) => {
+              const selected = stepData.fitnessLevelId === l.id;
+              return (
+                <ChipBtn
+                  key={l.id}
+                  selected={selected}
+                  onClick={() => { onChange({ fitnessLevelId: l.id }); setTimeout(handleNext, 200); }}
+                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
+                >
+                  <span className="flex-1">
+                    <span className="block font-display font-bold">{l.name}</span>
+                    {l.description && <span className="mt-0.5 block text-sm text-neutral-600">{l.description}</span>}
+                  </span>
+                  <RadioDot selected={selected} />
+                </ChipBtn>
+              );
+            })}
+          </div>
+        );
+
+      case "training_experience":
+        return (
+          <div className="grid gap-3">
+            {trainingExperiences.map((t) => {
+              const selected = stepData.trainingExperienceId === t.id;
+              return (
+                <ChipBtn
+                  key={t.id}
+                  selected={selected}
+                  onClick={() => { onChange({ trainingExperienceId: t.id }); setTimeout(handleNext, 200); }}
+                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
+                >
+                  <span className="flex-1">
+                    <span className="block font-display font-bold">{t.name}</span>
+                    {t.description && <span className="mt-0.5 block text-sm text-neutral-600">{t.description}</span>}
+                  </span>
+                  <RadioDot selected={selected} />
+                </ChipBtn>
+              );
+            })}
+          </div>
+        );
+
+      case "training_style":
+        return (
+          <div className="grid gap-3">
+            {trainingStyles.map((s) => {
+              const selected = stepData.trainingStyleId === s.id;
+              return (
+                <ChipBtn
+                  key={s.id}
+                  selected={selected}
+                  onClick={() => { onChange({ trainingStyleId: s.id }); setTimeout(handleNext, 200); }}
+                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
+                >
+                  <span className="flex-1">
+                    <span className="block font-display font-bold">{s.name}</span>
+                    {s.description && <span className="mt-0.5 block text-sm text-neutral-600">{s.description}</span>}
+                  </span>
+                  <RadioDot selected={selected} />
+                </ChipBtn>
+              );
+            })}
           </div>
         );
 
@@ -378,47 +504,22 @@ export function OnboardingFlowWizard() {
           </div>
         );
 
-      case "height":
+      case "measurement":
         return (
-          <div className="-mx-4">
-            <RulerPicker
-              value={stepData.heightInCm}
-              min={100} max={250}
-              unit="cm"
-              majorEvery={10} labelEvery={10}
-              onChange={(v) => onChange({ heightInCm: v })}
-            />
-          </div>
-        );
-
-      case "weight":
-        return (
-          <div className="-mx-4">
-            <RulerPicker
-              value={stepData.weightInKg}
-              min={30} max={200}
-              unit="kg"
-              majorEvery={10} labelEvery={10}
-              onChange={(v) => onChange({ weightInKg: v })}
-            />
-          </div>
-        );
-
-      case "fitness_level":
-        return (
-          <div className="grid gap-3">
-            {fitnessLevels.map((l) => {
-              const selected = stepData.fitnessLevelId === l.id;
+          <div className="grid gap-3 sm:grid-cols-2">
+            {MEASUREMENT_OPTS.map((m) => {
+              const selected = stepData.measurementUnitId === m.id;
               return (
                 <ChipBtn
-                  key={l.id}
+                  key={m.id}
                   selected={selected}
-                  onClick={() => { onChange({ fitnessLevelId: l.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
+                  onClick={() => { onChange(applyUnit(m.id)); setTimeout(handleNext, 200); }}
+                  className="flex items-center gap-4 rounded-2xl px-5 py-6"
                 >
-                  <span className="flex-1">
-                    <span className="block font-display font-bold">{l.name}</span>
-                    {l.description && <span className="mt-0.5 block text-sm text-neutral-600">{l.description}</span>}
+                  <span className="text-2xl">{m.emoji}</span>
+                  <span className="flex-1 text-left">
+                    <span className="block font-display font-bold">{m.label}</span>
+                    <span className="block text-sm text-neutral-600">{m.desc}</span>
                   </span>
                   <RadioDot selected={selected} />
                 </ChipBtn>
@@ -427,65 +528,127 @@ export function OnboardingFlowWizard() {
           </div>
         );
 
-      case "fitness_goal":
+      case "height": {
+        const cfg: RulerConfig = stepData.measurementUnitId === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC;
         return (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {fitnessGoals.map((g) => {
-              const selected = stepData.fitnessGoalId === g.id;
-              return (
-                <ChipBtn
-                  key={g.id}
-                  selected={selected}
-                  onClick={() => { onChange({ fitnessGoalId: g.id }); setTimeout(handleNext, 200); }}
-                  className="flex flex-col rounded-2xl px-4 py-5 text-left"
-                >
-                  <span className="block font-display font-bold">{g.name}</span>
-                  {g.description && <span className="mt-0.5 block text-xs text-neutral-600">{g.description}</span>}
-                </ChipBtn>
-              );
-            })}
+          <div>
+            <UnitToggle
+              unitId={stepData.measurementUnitId}
+              metricLabel="cm"
+              imperialLabel="ft / in"
+              onSelect={(id) => { if (id !== stepData.measurementUnitId) onChange(applyUnit(id)); }}
+            />
+            <div className="-mx-4 mt-8">
+              <RulerPicker
+                key={`h-${stepData.measurementUnitId}`}
+                value={stepData.heightInCm}
+                min={cfg.min} max={cfg.max}
+                unit={cfg.unit}
+                majorEvery={cfg.majorEvery} labelEvery={cfg.labelEvery}
+                format={cfg.format}
+                onChange={(v) => onChange({ heightInCm: v })}
+              />
+            </div>
           </div>
         );
+      }
 
-      case "duration":
+      case "weight": {
+        const cfg: RulerConfig = stepData.measurementUnitId === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC;
         return (
-          <div className="grid grid-cols-3 gap-3">
-            {DURATION_OPTIONS.map((d) => (
-              <ChipBtn
-                key={d}
-                selected={stepData.sessionDuration === d}
-                onClick={() => { onChange({ sessionDuration: d }); setTimeout(handleNext, 200); }}
-                className="rounded-2xl py-5 text-center"
-              >
-                <span className="block font-display text-2xl font-bold">{d}</span>
-                <span className="block text-xs text-neutral-500">min</span>
-              </ChipBtn>
-            ))}
+          <div>
+            <UnitToggle
+              unitId={stepData.measurementUnitId}
+              metricLabel="kg"
+              imperialLabel="lb"
+              onSelect={(id) => { if (id !== stepData.measurementUnitId) onChange(applyUnit(id)); }}
+            />
+            <div className="-mx-4 mt-8">
+              <RulerPicker
+                key={`w-${stepData.measurementUnitId}`}
+                value={stepData.weightInKg}
+                min={cfg.min} max={cfg.max}
+                unit={cfg.unit}
+                majorEvery={cfg.majorEvery} labelEvery={cfg.labelEvery}
+                format={cfg.format}
+                onChange={(v) => onChange({ weightInKg: v })}
+              />
+            </div>
           </div>
         );
+      }
 
-      case "workout_days":
+      case "equipment": {
+        function toggleEquip(eid: number) {
+          const set = new Set(stepData.equipmentIds);
+          if (set.has(eid)) set.delete(eid); else set.add(eid);
+          onChange({ equipmentIds: Array.from(set) });
+        }
         return (
-          <div className="grid grid-cols-2 gap-3">
-            {workoutDays.map((d) => {
-              const selected = stepData.dayIds.includes(d.id);
+          <div className="grid gap-2 sm:grid-cols-2">
+            {equipment.map((eq) => {
+              const selected = stepData.equipmentIds.includes(eq.id);
               return (
-                <ChipBtn
-                  key={d.id}
-                  selected={selected}
-                  onClick={() => {
-                    const set = new Set(stepData.dayIds);
-                    if (set.has(d.id)) set.delete(d.id); else set.add(d.id);
-                    onChange({ dayIds: Array.from(set) });
-                  }}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-left font-semibold"
-                >
-                  <span>{d.name}</span>
+                <ChipBtn key={eq.id} selected={selected} onClick={() => toggleEquip(eq.id)}
+                  className="flex items-center justify-between rounded-xl px-4 py-3 text-left font-semibold">
+                  <span className="flex-1">{eq.name}</span>
                   <CheckBox selected={selected} />
                 </ChipBtn>
               );
             })}
           </div>
+        );
+      }
+
+      case "workout_days":
+        return (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {workoutDays.map((d) => {
+                const selected = stepData.dayIds.includes(d.id);
+                return (
+                  <ChipBtn
+                    key={d.id}
+                    selected={selected}
+                    onClick={() => {
+                      const set = new Set(stepData.dayIds);
+                      if (set.has(d.id)) set.delete(d.id); else set.add(d.id);
+                      onChange({ dayIds: Array.from(set) });
+                    }}
+                    className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-left font-semibold"
+                  >
+                    <span>{d.name}</span>
+                    <CheckBox selected={selected} />
+                  </ChipBtn>
+                );
+              })}
+            </div>
+            <p className="mt-4 text-center text-sm text-fs-yellow-deep">
+              💡 5 days a week is ideal for most workout plans
+            </p>
+          </>
+        );
+
+      case "duration":
+        return (
+          <>
+            <div className="grid grid-cols-3 gap-3">
+              {DURATION_OPTIONS.map((d) => (
+                <ChipBtn
+                  key={d}
+                  selected={stepData.sessionDuration === d}
+                  onClick={() => { onChange({ sessionDuration: d }); setTimeout(handleNext, 200); }}
+                  className="rounded-2xl py-5 text-center"
+                >
+                  <span className="block font-display text-2xl font-bold">{d}</span>
+                  <span className="block text-xs text-neutral-500">min</span>
+                </ChipBtn>
+              ))}
+            </div>
+            <p className="mt-4 text-center text-sm text-neutral-500">
+              30–45 min suits most beginners. Advanced athletes often go 60–120 min.
+            </p>
+          </>
         );
 
       case "workout_time":
@@ -506,36 +669,6 @@ export function OnboardingFlowWizard() {
             })}
           </div>
         );
-
-      case "equipment": {
-        const noneEq = stepData.equipmentIds.includes(NONE_ID);
-        function toggleEquip(eid: number) {
-          if (eid === NONE_ID) { onChange({ equipmentIds: noneEq ? [] : [NONE_ID] }); return; }
-          const without = stepData.equipmentIds.filter((i) => i !== NONE_ID);
-          const set = new Set(without);
-          if (set.has(eid)) set.delete(eid); else set.add(eid);
-          onChange({ equipmentIds: Array.from(set) });
-        }
-        return (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <ChipBtn selected={noneEq} onClick={() => toggleEquip(NONE_ID)}
-              className="flex items-center justify-between rounded-xl px-4 py-3 font-semibold sm:col-span-2">
-              <span>None</span>
-              <CheckBox selected={noneEq} />
-            </ChipBtn>
-            {equipment.map((eq) => {
-              const selected = stepData.equipmentIds.includes(eq.id);
-              return (
-                <ChipBtn key={eq.id} selected={selected} onClick={() => toggleEquip(eq.id)}
-                  className="flex items-center justify-between rounded-xl px-4 py-3 text-left font-semibold">
-                  <span className="flex-1">{eq.name}</span>
-                  <CheckBox selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-      }
 
       case "injuries": {
         const noneInj = stepData.contraindicationIds.includes(NONE_ID);
@@ -568,88 +701,48 @@ export function OnboardingFlowWizard() {
         );
       }
 
-      case "measurement":
-        return (
-          <div className="grid gap-3">
-            {MEASUREMENT_OPTS.map((m) => {
-              const selected = stepData.measurementUnitId === m.id;
-              return (
-                <ChipBtn
-                  key={m.id}
-                  selected={selected}
-                  onClick={() => { onChange({ measurementUnitId: m.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-4 rounded-2xl px-5 py-4"
-                >
-                  <span className="flex-1 text-left">
-                    <span className="block font-display font-bold">{m.label}</span>
-                    <span className="block text-sm text-neutral-600">{m.desc}</span>
-                  </span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
-      case "language":
-        return (
-          <div className="grid grid-cols-2 gap-3">
-            {languages.map((l) => {
-              const selected = stepData.languageId === l.id;
-              return (
-                <ChipBtn
-                  key={l.id}
-                  selected={selected}
-                  onClick={() => { onChange({ languageId: l.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center justify-between rounded-2xl px-4 py-4 font-semibold"
-                >
-                  <span className="flex-1 text-left">{l.name}</span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
       case "review": {
         const h   = stepData.workoutTime.hour;
         const m   = stepData.workoutTime.minute;
         const per = h >= 12 ? "PM" : "AM";
         const h12 = ((h + 11) % 12) + 1;
         const timeStr = `${h12}:${String(m).padStart(2, "0")} ${per}`;
+        const imperial = stepData.measurementUnitId === 2;
 
-        const levelName = fitnessLevels.find((l) => l.id === stepData.fitnessLevelId)?.name ?? "—";
-        const goalName  = fitnessGoals.find((g) => g.id === stepData.fitnessGoalId)?.name ?? "—";
+        const goalName   = fitnessGoals.find((g) => g.id === stepData.fitnessGoalId)?.name ?? "—";
+        const levelName  = fitnessLevels.find((l) => l.id === stepData.fitnessLevelId)?.name ?? "—";
+        const expName    = trainingExperiences.find((t) => t.id === stepData.trainingExperienceId)?.name ?? "—";
+        const styleName  = trainingStyles.find((s) => s.id === stepData.trainingStyleId)?.name ?? "—";
         const genderName = genders.find((g) => g.id === stepData.genderId)?.name ?? "—";
-        const ageName   = ageRanges.find((a) => a.id === stepData.ageRangeId)?.name ?? "—";
-        const langName  = languages.find((l) => l.id === stepData.languageId)?.name ?? "—";
-        const dayNames  = workoutDays.filter((d) => stepData.dayIds.includes(d.id)).map((d) => d.name).join(", ");
-        const equipNames = stepData.equipmentIds.includes(NONE_ID) ? "None"
-          : equipment.filter((e) => stepData.equipmentIds.includes(e.id)).map((e) => e.name).join(", ");
+        const ageName    = ageRanges.find((a) => a.id === stepData.ageRangeId)?.name ?? "—";
+        const heightStr  = imperial ? (HEIGHT_IMPERIAL.format?.(stepData.heightInCm) ?? `${stepData.heightInCm} in`) : `${stepData.heightInCm} cm`;
+        const weightStr  = imperial ? `${stepData.weightInKg} lb` : `${stepData.weightInKg} kg`;
+        const dayNames   = workoutDays.filter((d) => stepData.dayIds.includes(d.id)).map((d) => d.name).join(", ");
+        const equipNames = equipment.filter((e) => stepData.equipmentIds.includes(e.id)).map((e) => e.name).join(", ");
         const injuryNames = stepData.contraindicationIds.includes(NONE_ID) ? "None"
           : injuries.filter((i) => stepData.contraindicationIds.includes(i.id)).map((i) => i.name).join(", ");
 
         return (
           <div className="space-y-4">
-            <ReviewCard title="About you">
+            <ReviewCard title="About You">
               <ReviewRow label="Gender"    value={genderName} />
               <ReviewRow label="Age range" value={ageName} />
-              <ReviewRow label="Height"    value={`${stepData.heightInCm} cm`} />
-              <ReviewRow label="Weight"    value={`${stepData.weightInKg} kg`} />
+              <ReviewRow label="Height"    value={heightStr} />
+              <ReviewRow label="Weight"    value={weightStr} />
             </ReviewCard>
-            <ReviewCard title="Fitness profile">
-              <ReviewRow label="Level" value={levelName} />
-              <ReviewRow label="Goal"  value={goalName} />
+            <ReviewCard title="Training Choices">
+              <ReviewRow label="Goal"       value={goalName} />
+              <ReviewRow label="Level"      value={levelName} />
+              <ReviewRow label="Experience" value={expName} />
+              <ReviewRow label="Style"      value={styleName} />
+              <ReviewRow label="Days"       value={dayNames || "—"} />
+              <ReviewRow label="Duration"   value={`${stepData.sessionDuration} min`} />
+              <ReviewRow label="Time"       value={timeStr} />
             </ReviewCard>
-            <ReviewCard title="Schedule">
-              <ReviewRow label="Days"     value={dayNames || "—"} />
-              <ReviewRow label="Duration" value={`${stepData.sessionDuration} min`} />
-              <ReviewRow label="Time"     value={timeStr} />
-            </ReviewCard>
-            <ReviewCard title="Setup">
+            <ReviewCard title="Equipment, Health & Preferences">
               <ReviewRow label="Equipment" value={equipNames || "—"} />
               <ReviewRow label="Injuries"  value={injuryNames} />
-              <ReviewRow label="Language"  value={langName} />
+              <ReviewRow label="Units"     value={imperial ? "Imperial" : "Metric"} />
             </ReviewCard>
           </div>
         );
@@ -661,7 +754,7 @@ export function OnboardingFlowWizard() {
             data={stepData}
             onChange={onChange}
             onComplete={() => router.push("/onboarding/success")}
-            masterData={{ fitnessLevels, fitnessGoals, workoutDays, equipment, injuries }}
+            masterData={{ fitnessLevels, fitnessGoals, trainingStyles, workoutDays, equipment, injuries }}
           />
         );
     }
@@ -677,7 +770,7 @@ export function OnboardingFlowWizard() {
         <div
           key={animKey}
           className={cn(
-            directionRef.current === "forward" ? "step-enter-forward" : "step-enter-backward",
+            direction === "forward" ? "step-enter-forward" : "step-enter-backward",
           )}
         >
           {/* Title */}
@@ -693,7 +786,7 @@ export function OnboardingFlowWizard() {
       </main>
 
       {/* Fixed bottom nav */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-white px-4 py-4 safe-bottom">
+      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-white px-4 pt-4 safe-bottom">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
           <button
             type="button"
@@ -716,7 +809,7 @@ export function OnboardingFlowWizard() {
                   : "cursor-not-allowed bg-neutral-200 text-neutral-400",
               )}
             >
-              {isUpdating ? "Saving…" : isLast ? "Finish setup" : currentScreen.id === "welcome" ? "Let's go →" : "Continue →"}
+              {isUpdating ? "Saving…" : currentScreen.id === "welcome" ? "Let's go →" : "Continue →"}
             </button>
           ) : (
             <span />

@@ -75,7 +75,7 @@ const Equipments = ({ exerciseType }: props) => {
           Make changes to form here.
         </DialogDescription> */}
       </DialogHeader>
-      <div className="flex justify-baseline items-baseline gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field>
             <FieldLabel>Select Muscle</FieldLabel>

@@ -14,12 +14,14 @@ interface RulerPickerProps {
   labelEvery?:  number;
   onChange:     (v: number) => void;
   displayValue?: string;
+  /** Optional formatter applied to the big readout and the tick labels (e.g. ft/in). */
+  format?:      (v: number) => string;
 }
 
 export function RulerPicker({
   min, max, value, unit,
   majorEvery = 10, labelEvery = 10,
-  onChange, displayValue,
+  onChange, displayValue, format,
 }: RulerPickerProps) {
   const trackRef    = useRef<HTMLDivElement>(null);
   const snapTimer   = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -94,7 +96,7 @@ export function RulerPicker({
       {/* Value readout */}
       <div className="mb-8 text-center">
         <span className="font-display text-7xl font-bold tabular-nums">
-          {displayValue ?? value}
+          {displayValue ?? (format ? format(value) : value)}
         </span>
         <span className="ml-2 text-xl font-semibold text-neutral-500">{unit}</span>
       </div>
@@ -129,7 +131,7 @@ export function RulerPicker({
                 >
                   <div className={cn("w-px", isMajor ? "h-8 bg-neutral-700" : "h-4 bg-neutral-300")} />
                   <span className="mt-1 text-[9px] text-neutral-400">
-                    {showLabel ? v : " "}
+                    {showLabel ? (format ? format(v) : v) : " "}
                   </span>
                 </div>
               );

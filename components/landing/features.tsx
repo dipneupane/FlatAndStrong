@@ -27,7 +27,7 @@ export function Features() {
     <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
       <div className="max-w-2xl">
         <span className="text-xs font-semibold uppercase tracking-widest text-fs-yellow-deep">
-          Why Flat &amp; Strong
+          Why Flat&Strong
         </span>
         <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
           Everything you need.

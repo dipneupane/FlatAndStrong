@@ -1,5 +1,5 @@
 /**
- * Scaled-down preview of the Flat & Strong mobile dashboard. Used inside the
+ * Scaled-down preview of the Flat&Strong mobile dashboard. Used inside the
  * hero so visitors can see the app they're about to download. All values are
  * presentational only.
  */
