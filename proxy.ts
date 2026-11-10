@@ -20,6 +20,7 @@ const PUBLIC_ROUTES = [
   "/partners",
   "/privacy-policy",
   "/terms-conditions",
+  "/contact",
 ];
 
 function matches(pathname: string, routes: string[]) {

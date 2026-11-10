@@ -15,6 +15,9 @@ export function SiteFooter() {
           <a href="/terms-conditions" className="hover:text-fs-black">
             Terms
           </a>
+          <a href="/contact" className="hover:text-fs-black">
+            Contact
+          </a>
           <a
             href="mailto:flatandstrong@absolvis.com"
             className="hover:text-fs-black"
