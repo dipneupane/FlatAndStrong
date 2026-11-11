@@ -50,7 +50,7 @@ const ROLE_ICON = {
 } as const;
 const INSIGHT_ICON = { people: Users, eye: Eye, tag: Tag } as const;
 const CONTROL_ICON = { price: Banknote, clock: Clock, pin: MapPin } as const;
-const CONTACT_EMAIL = "flatandstrong@absolvis.com";
+const CONTACT_EMAIL = "flatandstrong@gmail.com";
 const LINKEDIN = "https://linkedin.com/in/dipneupane";
 
 const withLang = (path: string, lang: Lang) =>

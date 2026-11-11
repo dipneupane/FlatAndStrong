@@ -55,8 +55,8 @@ export const APPLY: Record<Lang, ApplyCopy> = {
         ],
         gym: [
           "Your gym must have a proper training facility and equipment.",
-          "During verification, our team will visit your gym to take photos.",
-          "No in-house trainers? No worries — independent trainers can cover your clients.",
+          "As part of verification, our team will visit your gym to see the facility and equipment, meet you, and take photos for your profile.",
+          "Don't have in-house trainers? You can still join. If you allow it, vetted independent trainers can train clients at your gym.",
         ],
       },
     },
@@ -113,8 +113,8 @@ export const APPLY: Record<Lang, ApplyCopy> = {
         ],
         gym: [
           "तपाईंको जिममा उचित ट्रेनिङ सुविधा र उपकरण हुनुपर्छ।",
-          "प्रमाणीकरणका क्रममा हाम्रो टिम फोटो खिच्न तपाईंको जिममा आउनेछ।",
-          "आफ्नै ट्रेनर छैनन्? चिन्ता नगर्नुहोस् — स्वतन्त्र ट्रेनरले तपाईंका ग्राहक सम्हाल्न सक्छन्।",
+          "प्रमाणीकरणका क्रममा हाम्रो टिम तपाईंको जिममा आएर सुविधा र उपकरण हेर्नेछ, तपाईंसँग भेट्नेछ, र प्रोफाइलका लागि फोटो खिच्नेछ।",
+          "आफ्नै ट्रेनर छैनन्? तैपनि सामेल हुन सक्नुहुन्छ। तपाईंले अनुमति दिए, जाँचिएका स्वतन्त्र ट्रेनरले तपाईंकै जिममा ग्राहकलाई सिकाउन सक्छन्।",
         ],
       },
     },
