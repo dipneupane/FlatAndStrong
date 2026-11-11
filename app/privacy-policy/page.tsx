@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  */
 
 const COMPANY = "Flat&Strong";
-const CONTACT_EMAIL = "flatandstrong@absolvis.com";
+const CONTACT_EMAIL = "flatandstrong@gmail.com";
 const LAST_UPDATED = "April 22, 2026";
 
 type Section = {

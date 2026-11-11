@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { PartnerBriefing } from "../partner-briefing";
+import { GymProposal } from "./gym-proposal";
 
 export const metadata: Metadata = {
   title: { absolute: "Founding Gyms — Flat&Strong" },
   description:
-    "Briefing for gym owners in the Kathmandu Valley: new members through Flat&Strong, in-house trainers first, overflow covered by independent trainers.",
+    "Gym partnership for the Kathmandu Valley: new paying members through Flat&Strong, 10% on memberships and 15% on personal training, only when paid through the app, no monthly fee, your in-house trainers first.",
 };
 
-export default async function GymsBriefingPage({
+export default async function GymsProposalPage({
   searchParams,
 }: {
   searchParams: Promise<{ lang?: string }>;
 }) {
   const { lang } = await searchParams;
-  return <PartnerBriefing audience="gym" initialLang={lang === "ne" ? "ne" : "en"} />;
+  return <GymProposal initialLang={lang === "ne" ? "ne" : "en"} />;
 }

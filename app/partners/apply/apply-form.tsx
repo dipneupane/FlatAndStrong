@@ -149,9 +149,12 @@ export function ApplyForm({ type, initialLang }: { type: PartnerType; initialLan
             </span>
             <h1 className={cn("mt-4 font-display text-4xl font-bold", ne ? "leading-snug" : "leading-tight")}>{t.title[type]}</h1>
             <p className="mt-3 text-neutral-600">{t.sub[type]}</p>
-            <Link href={withLang(`/partners/apply?type=${other}`, lang)} className="mt-1 inline-block py-2.5 text-sm font-semibold underline underline-offset-4">
-              {t.switchTo[type]}
-            </Link>
+            {/* Gyms don't get a link over to the trainer form. */}
+            {!isGym && (
+              <Link href={withLang(`/partners/apply?type=${other}`, lang)} className="mt-1 inline-block py-2.5 text-sm font-semibold underline underline-offset-4">
+                {t.switchTo[type]}
+              </Link>
+            )}
 
             <div className="mt-8 rounded-3xl border-2 border-fs-yellow-deep bg-fs-yellow-tint p-6">
               <h2 className="flex items-center gap-2 font-display text-lg font-bold">
