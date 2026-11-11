@@ -6,9 +6,9 @@ import { Menu, X } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
 
 const NAV_LINKS = [
-  { href: "#features", label: "Features" },
-  { href: "#how", label: "How it works" },
-  { href: "#download", label: "Download" },
+  { href: "/#features", label: "Features" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#get-the-app", label: "Get the app" },
 ];
 
 /**

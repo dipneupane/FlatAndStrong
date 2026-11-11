@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Clock, Dumbbell, ShieldCheck, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { BrandLogo } from "@/components/landing/brand-logo";
 import { RadioDot, CheckBox } from "@/components/onboarding/chip";
 import { RulerPicker } from "./ruler-picker";
 import { CreateAccountStep } from "./steps/create-account-step";
@@ -160,7 +160,7 @@ function WizardHeader({ current, total }: { current: number; total: number }) {
     <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" aria-label="Flat&Strong home">
-          <Image src="/logo.png" alt="Flat&Strong" width={120} height={32} className="h-8 w-auto object-contain" />
+          <BrandLogo size={32} />
         </Link>
         <span />
         <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
@@ -185,7 +185,7 @@ function LoadingSkeleton() {
     <div className="min-h-dvh bg-neutral-50">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-          <Image src="/logo.png" alt="Flat&Strong" width={120} height={32} className="h-8 w-auto object-contain" />
+          <BrandLogo size={32} />
           <div className="h-3 w-16 animate-pulse rounded bg-neutral-200" />
           <div className="h-3 w-6 animate-pulse rounded bg-neutral-200" />
         </div>

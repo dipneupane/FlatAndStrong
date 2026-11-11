@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { PhoneMockup } from "./phone-mockup";
 import { Marquee } from "./marquee";
+import { StoreBadges } from "./store-badges";
 
 const TRUST_STATS = [
   { value: "60s", label: "To your first plan" },
@@ -36,14 +35,9 @@ export function Hero() {
             your schedule — with smart reminders so you never miss a session.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/onboarding"
-              className="group flex items-center justify-center gap-2 rounded-full bg-fs-yellow px-7 py-4 font-semibold text-fs-black shadow-fs-glow transition hover:bg-fs-yellow-deep"
-            >
-              Start free assessment
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </Link>
+          <div className="mt-8">
+            <p className="text-xs font-semibold uppercase tracking-widest text-white/50">Get the app</p>
+            <StoreBadges tone="light" className="mt-3" />
           </div>
 
           <div className="mt-12 grid max-w-md grid-cols-3 gap-6">
