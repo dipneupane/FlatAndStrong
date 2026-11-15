@@ -113,6 +113,11 @@ export const masterApi = createApi({
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
       providesTags: [],
     }),
+    getAgeRange: builder.query<IdNameDto[], void>({
+      query: () => "/Master/GetAgeRange",
+      transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
+      providesTags: [],
+    }),
     getWorkOutDay: builder.query<IdNameDto[], void>({
       query: () => "/Master/getday",
       transformResponse: (response: ApiResponse<IdNameDto[]>) => response.data,
@@ -132,6 +137,7 @@ export const masterApi = createApi({
 });
 
 export const {
+  useGetAgeRangeQuery,
   useGetImpactLevelQuery,
   useGetEnergySystemQuery,
   useGetGenderQuery,

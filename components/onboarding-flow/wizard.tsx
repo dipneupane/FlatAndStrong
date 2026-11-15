@@ -1,818 +1,954 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+// Web onboarding: a screen-for-screen copy of the Flat&Strong mobile onboarding
+// (Fns-Mobile/app/auth/user-onboarding.tsx + styles/auth/userOnboarding.styles.ts): same screens,
+// order, copy, defaults, icons, colours and sizes. Nothing advances on its own: every screen moves
+// on only with its button. At the end the account is created here (email, or Google), then the
+// success page offers the app downloads.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { toast } from "sonner";
-import { Clock, Dumbbell, ShieldCheck, Target } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { BrandLogo } from "@/components/landing/brand-logo";
-import { RadioDot, CheckBox } from "@/components/onboarding/chip";
-import { RulerPicker } from "./ruler-picker";
-import { CreateAccountStep } from "./steps/create-account-step";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { FiEye, FiEyeOff } from "react-icons/fi";
+import type { IconType } from "react-icons";
 import {
-  useGetGenderQuery,
-  useGetFitnessLevelQuery,
-  useGetFitnessGoalQuery,
-  useGetTrainingStyleQuery,
-  useGetTrainingExperienceQuery,
-  useGetWorkOutDayQuery,
+  MdAccessibility, MdAccessibilityNew, MdAccessTime, MdBolt, MdChevronLeft, MdChevronRight, MdClose,
+  MdDirectionsRun, MdDirectionsWalk, MdErrorOutline, MdFitnessCenter, MdFlag, MdLightbulbOutline,
+  MdLocalFireDepartment, MdMan, MdMilitaryTech, MdPerson, MdRepeat, MdReplay, MdSchedule,
+  MdSelfImprovement, MdShield, MdShuffle, MdSportsMartialArts, MdSquareFoot, MdStraighten,
+  MdSwapVert, MdSyncAlt, MdTrackChanges, MdTrendingUp, MdWoman,
+} from "react-icons/md";
+import { cn } from "@/lib/utils";
+import { auth } from "@/lib/firebase";
+import { BrandLogo } from "@/components/landing/brand-logo";
+import { RulerPicker } from "./ruler-picker";
+import {
+  useGetAgeRangeQuery,
   useGetEquipmentQuery,
+  useGetFitnessGoalQuery,
+  useGetFitnessLevelQuery,
+  useGetGenderQuery,
   useGetInjuryQuery,
   useGetLanguageQuery,
+  useGetTrainingExperienceQuery,
+  useGetTrainingStyleQuery,
+  useGetWorkOutDayQuery,
 } from "@/store/services/master";
-import { useUpdateProfileMutation } from "@/store/services/onboarding";
+import {
+  useLazyIsEmailAlreadyExistQuery,
+  useSignUpByEmailMutation,
+  useSignUpByGoogleMutation,
+} from "@/store/services/account";
+import type { SignUpPreferences } from "@/store/services/account/types";
 import {
   ALL_SCREENS,
-  AUTO_ADVANCE_SCREENS,
   DEFAULT_STEP_DATA,
-  NONE_ID,
-  HEIGHT_METRIC,
   HEIGHT_IMPERIAL,
-  WEIGHT_METRIC,
+  HEIGHT_METRIC,
+  NONE_ID,
   WEIGHT_IMPERIAL,
-  type ScreenId,
-  type StepData,
+  WEIGHT_METRIC,
+  toCm,
+  toKg,
+  validators,
   type RulerConfig,
+  type StepData,
 } from "./types";
 
+const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700", "900"] });
+
+/** Where the success page reads the new account's email (never in the URL). */
+export const ONBOARDING_EMAIL_KEY = "fs.onboarding.email";
 
 const DURATION_OPTIONS = [20, 30, 45, 60, 90, 120];
-
-const AGE_RANGES = [
-  { id: 1, name: "Under 18" },
-  { id: 2, name: "18–25" },
-  { id: 3, name: "26–35" },
-  { id: 4, name: "36–45" },
-  { id: 5, name: "46–55" },
-  { id: 6, name: "56+" },
-];
-
 const TIME_PRESETS = [
-  { label: "5 AM",  hour: 5,  minute: 0 },
-  { label: "6 AM",  hour: 6,  minute: 0 },
-  { label: "7 AM",  hour: 7,  minute: 0 },
-  { label: "9 AM",  hour: 9,  minute: 0 },
+  { label: "5 AM", hour: 5, minute: 0 },
+  { label: "6 AM", hour: 6, minute: 0 },
+  { label: "7 AM", hour: 7, minute: 0 },
+  { label: "9 AM", hour: 9, minute: 0 },
   { label: "12 PM", hour: 12, minute: 0 },
-  { label: "5 PM",  hour: 17, minute: 0 },
-  { label: "7 PM",  hour: 19, minute: 0 },
-  { label: "9 PM",  hour: 21, minute: 0 },
+  { label: "5 PM", hour: 17, minute: 0 },
+  { label: "7 PM", hour: 19, minute: 0 },
+  { label: "9 PM", hour: 21, minute: 0 },
+];
+const BUILD_STEPS = [
+  "Reading your goal & experience",
+  "Choosing your weekly split",
+  "Selecting your exercises",
+  "Balancing your weekly volume",
+  "Personalizing sets, reps & weight",
 ];
 
-const MEASUREMENT_OPTS = [
-  { id: 1, label: "Metric",   desc: "Centimetres & kilograms", emoji: "📏" },
-  { id: 2, label: "Imperial", desc: "Feet, inches & pounds",   emoji: "🦅" },
-];
+type Item = { id: number; name: string; uniqueName?: string; description?: string };
+const key = (i?: Item) => i?.uniqueName ?? i?.name ?? "";
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// Icons, same rules as the app.
+const levelIcon = (n: string): IconType =>
+  n.includes("beginner") ? MdDirectionsWalk : n.includes("intermediate") ? MdDirectionsRun : n.includes("advanced") ? MdSportsMartialArts : MdFitnessCenter;
+const experienceIcon = (n: string): IconType =>
+  n.includes("new") || n.includes("never") ? MdFlag : n.includes("return") ? MdReplay : n.includes("building") ? MdTrendingUp : MdMilitaryTech;
+const goalIcon = (n: string): IconType =>
+  n.includes("fat") || n.includes("loss") ? MdLocalFireDepartment
+    : n.includes("muscle") || n.includes("gain") ? MdFitnessCenter
+      : n.includes("strength") ? MdSportsMartialArts
+        : n.includes("endurance") || n.includes("cardio") ? MdDirectionsRun
+          : n.includes("mobility") || n.includes("flex") ? MdAccessibilityNew
+            : MdTrackChanges;
+const styleIcon = (n: string): IconType =>
+  n.includes("full body") ? MdAccessibilityNew
+    : n.includes("upper") || n.includes("lower") ? MdSwapVert
+      : n.includes("push") || n.includes("pull") || n.includes("legs") ? MdRepeat
+        : n.includes("strength") ? MdSportsMartialArts
+          : n.includes("functional") ? MdSyncAlt
+            : n.includes("athletic") ? MdBolt
+              : n.includes("hybrid") ? MdShuffle
+                : n.includes("calisthenic") ? MdSelfImprovement
+                  : n.includes("mobility") || n.includes("flex") ? MdAccessibility
+                    : MdFitnessCenter;
 
-function ChipBtn({ selected, onClick, className, children }: {
-  selected: boolean; onClick: () => void; className?: string; children: React.ReactNode;
+const fmtTime = (h: number, m: number) => {
+  const period = h >= 12 ? "PM" : "AM";
+  const dh = h > 12 ? h - 12 : h === 0 ? 12 : h;
+  return `${String(dh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+};
+
+// ── Building blocks (mobile styles, 1:1) ─────────────────────────────────────
+
+const SELECTABLE = "border-2 transition-colors";
+const ON = "border-[#ffdd00] bg-[#FFFBEB]";
+const OFF = "border-[#EBEBEB] bg-[#FAFAFA] hover:border-[#dddddd]";
+
+function Radio({ active }: { active: boolean }) {
+  return (
+    <span
+      className={cn(
+        "grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2",
+        active ? "border-[#ffdd00] bg-[#ffdd00]" : "border-[#DDDDDD]",
+      )}
+    >
+      {active && <span className="h-2 w-2 rounded-full bg-[#1A1A1A]" />}
+    </span>
+  );
+}
+
+function ListRow({ active, onClick, icon: Icon, title, sub }: {
+  active: boolean; onClick: () => void; icon?: IconType; title: string; sub?: string | null;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn(
-        "border bg-white text-fs-black transition",
-        selected ? "border-fs-yellow bg-fs-yellow" : "border-neutral-200 hover:border-fs-black",
-        className,
-      )}
+      className={cn("flex w-full items-center justify-between gap-3 rounded-2xl px-[18px] py-[18px] text-left", SELECTABLE, active ? ON : OFF)}
     >
-      {children}
+      <span className="flex flex-1 items-center gap-3">
+        {Icon && (
+          <span className={cn("grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px]", active ? "bg-[#FEF08A]" : "bg-[#EFEFEF]")}>
+            <Icon size={20} color={active ? "#1A1A1A" : "#999"} />
+          </span>
+        )}
+        <span className="flex-1">
+          <span className={cn("block text-[15px] font-semibold", active ? "text-[#1A1A1A]" : "text-[#444]")}>{title}</span>
+          {sub ? <span className="mt-0.5 block text-xs text-[#AAA]">{sub}</span> : null}
+        </span>
+      </span>
+      <Radio active={active} />
     </button>
   );
 }
 
-/** Metric ⇄ Imperial toggle used on the height & weight screens. */
-function UnitToggle({ unitId, metricLabel, imperialLabel, onSelect }: {
-  unitId: number; metricLabel: string; imperialLabel: string; onSelect: (id: number) => void;
+function BigCard({ active, onClick, icon: Icon, iconSize, label, sub }: {
+  active: boolean; onClick: () => void; icon: IconType; iconSize: number; label: string; sub?: string;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-xs gap-2">
-      {[{ id: 1, label: metricLabel }, { id: 2, label: imperialLabel }].map((o) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn("flex flex-1 flex-col items-center gap-2.5 rounded-[20px] py-8", SELECTABLE, active ? ON : OFF)}
+    >
+      <Icon size={iconSize} color={active ? "#1A1A1A" : "#CCCCCC"} />
+      <span className={cn("text-base font-bold", active ? "text-[#1A1A1A]" : "text-[#BBBBBB]")}>{label}</span>
+      {sub ? <span className={cn("text-xs", active ? "text-[#888]" : "text-[#CCCCCC]")}>{sub}</span> : null}
+    </button>
+  );
+}
+
+function InlineError({ text }: { text?: string }) {
+  return text ? <p className="-mb-1 text-xs text-[#FF3B30]">{text}</p> : null;
+}
+
+function UnitToggle({ unitId, labels, onSelect }: { unitId: number; labels: [string, string]; onSelect: (id: number) => void }) {
+  return (
+    <div className="mx-auto mb-5 flex w-fit gap-2.5">
+      {[1, 2].map((id, i) => (
         <button
-          key={o.id}
+          key={id}
           type="button"
-          onClick={() => onSelect(o.id)}
+          onClick={() => onSelect(id)}
           className={cn(
-            "flex-1 rounded-full border-2 py-2 text-sm font-semibold transition",
-            unitId === o.id
-              ? "border-fs-yellow bg-fs-yellow-tint text-fs-black"
-              : "border-neutral-200 text-neutral-500 hover:border-fs-black",
+            "rounded-full border-2 px-6 py-2.5 text-sm font-semibold",
+            unitId === id ? "border-[#ffdd00] bg-[#FFFBEB] text-[#1A1A1A]" : "border-[#EBEBEB] bg-[#FAFAFA] text-[#BBBBBB]",
           )}
         >
-          {o.label}
+          {labels[i]}
         </button>
       ))}
     </div>
   );
 }
 
-function ReviewRow({ label, value }: { label: string; value: string }) {
+function GoogleIcon() {
   return (
-    <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
-      <span className="shrink-0 text-neutral-500">{label}</span>
-      <span className="text-right font-semibold">{value || "—"}</span>
+    <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden>
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+    </svg>
+  );
+}
+
+function Spinner({ className }: { className?: string }) {
+  return <span className={cn("inline-block h-5 w-5 animate-spin rounded-full border-2 border-[#1A1A1A]/25 border-t-[#1A1A1A]", className)} />;
+}
+
+/** Shown while the account (and the first plan) is being created: the app's "Building your plan". */
+function BuildingOverlay({ step }: { step: number }) {
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white px-8">
+      <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-[#ffdd00]">
+        <Spinner className="h-7 w-7" />
+      </div>
+      <h2 className="text-center text-[22px] font-black text-[#1A1A1A]">Building your personalized plan</h2>
+      <p className="mt-2 max-w-sm text-center text-[15px] text-[#999]">
+        Sit tight — we&apos;re tailoring every detail to your goals, schedule and equipment.
+      </p>
+      <ul className="mt-8 w-full max-w-sm space-y-3">
+        {BUILD_STEPS.map((s, i) => (
+          <li key={s} className={cn("flex items-center gap-3 text-sm", i <= step ? "text-[#1A1A1A]" : "text-[#CCCCCC]")}>
+            <span className={cn("grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold", i < step ? "bg-[#ffdd00]" : i === step ? "border-2 border-[#ffdd00]" : "border-2 border-[#EBEBEB]")}>
+              {i < step ? "✓" : ""}
+            </span>
+            {s}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-function ReviewCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">{title}</p>
-      <div className="divide-y divide-neutral-100">{children}</div>
-    </div>
-  );
-}
-
-// ── canProceed ────────────────────────────────────────────────────────────────
-
-function canProceed(id: ScreenId, data: StepData): boolean {
-  switch (id) {
-    case "welcome":             return true;
-    case "fitness_goal":        return data.fitnessGoalId !== null;
-    case "fitness_level":       return data.fitnessLevelId !== null;
-    case "training_experience": return data.trainingExperienceId !== null;
-    case "training_style":      return data.trainingStyleId !== null;
-    case "gender":              return data.genderId !== null;
-    case "age_range":           return data.ageRangeId !== null;
-    case "measurement":         return data.measurementUnitId !== 0;
-    case "height":              return true;
-    case "weight":              return true;
-    case "equipment":           return data.equipmentIds.length > 0;
-    case "workout_days":        return data.dayIds.length > 0;
-    case "duration":            return data.sessionDuration > 0;
-    case "workout_time":        return true;
-    case "injuries":            return data.contraindicationIds.length > 0;
-    case "review":              return true;
-    case "create_account":      return true; // form has its own submit button
-  }
-}
-
-// ── WizardHeader ─────────────────────────────────────────────────────────────
-
-function WizardHeader({ current, total }: { current: number; total: number }) {
-  const pct = Math.round(((current + 1) / total) * 100);
-  return (
-    <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" aria-label="Flat&Strong home">
-          <BrandLogo size={32} />
-        </Link>
-        <span />
-        <Link href="/" className="text-sm text-neutral-500 transition hover:text-fs-black">
-          Exit
-        </Link>
-      </div>
-      <div className="relative h-1 bg-neutral-100">
-        <div
-          className="h-full bg-fs-yellow transition-all duration-300"
-          style={{ width: `${pct}%` }}
-          aria-hidden
-        />
-      </div>
-    </header>
-  );
-}
-
-// ── LoadingSkeleton ───────────────────────────────────────────────────────────
-
-function LoadingSkeleton() {
-  return (
-    <div className="min-h-dvh bg-neutral-50">
-      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
-          <BrandLogo size={32} />
-          <div className="h-3 w-16 animate-pulse rounded bg-neutral-200" />
-          <div className="h-3 w-6 animate-pulse rounded bg-neutral-200" />
-        </div>
-        <div className="h-1 w-full bg-neutral-100" />
-      </header>
-      <div className="mx-auto max-w-lg px-4 pt-8">
-        <div className="mb-3 h-10 w-10 animate-pulse rounded-xl bg-neutral-200" />
-        <div className="h-10 w-56 animate-pulse rounded-xl bg-neutral-200" />
-        <div className="mt-2 h-4 w-72 animate-pulse rounded bg-neutral-200" />
-        <div className="mt-10 space-y-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-neutral-200" />)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Main Wizard ───────────────────────────────────────────────────────────────
+// ── Wizard ────────────────────────────────────────────────────────────────────
 
 export function OnboardingFlowWizard() {
   const router = useRouter();
-  const { status } = useSession();
 
-  const isAuthenticated = status === "authenticated";
+  const { data: genders = [], isLoading: l1, isError: e1, refetch: r1 } = useGetGenderQuery();
+  const { data: fitnessLevels = [], isLoading: l2, isError: e2, refetch: r2 } = useGetFitnessLevelQuery();
+  const { data: fitnessGoals = [], isLoading: l3, isError: e3, refetch: r3 } = useGetFitnessGoalQuery();
+  const { data: trainingStyles = [], isLoading: l4, isError: e4, refetch: r4 } = useGetTrainingStyleQuery();
+  const { data: trainingExperiences = [], isLoading: l5, isError: e5, refetch: r5 } = useGetTrainingExperienceQuery();
+  const { data: workoutDays = [], isLoading: l6, isError: e6, refetch: r6 } = useGetWorkOutDayQuery();
+  const { data: equipment = [], isLoading: l7, isError: e7, refetch: r7 } = useGetEquipmentQuery();
+  const { data: injuries = [], isLoading: l8, isError: e8, refetch: r8 } = useGetInjuryQuery();
+  const { data: languages = [], isLoading: l9, isError: e9, refetch: r9 } = useGetLanguageQuery();
+  const { data: ageRanges = [], isLoading: l10, isError: e10, refetch: r10 } = useGetAgeRangeQuery();
+  const masterLoading = l1 || l2 || l3 || l4 || l5 || l6 || l7 || l8 || l9 || l10;
+  const masterError = e1 || e2 || e3 || e4 || e5 || e6 || e7 || e8 || e9 || e10;
+  const retryMaster = () => [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10].forEach((r) => r());
 
-  const { data: genders             = [], isLoading: gL } = useGetGenderQuery();
-  const { data: fitnessLevels       = [], isLoading: fL } = useGetFitnessLevelQuery();
-  const { data: fitnessGoals        = [], isLoading: gG } = useGetFitnessGoalQuery();
-  const { data: trainingStyles      = [], isLoading: tS } = useGetTrainingStyleQuery();
-  const { data: trainingExperiences = [], isLoading: tE } = useGetTrainingExperienceQuery();
-  const { data: workoutDays         = [], isLoading: dL } = useGetWorkOutDayQuery();
-  const { data: equipment           = [], isLoading: eL } = useGetEquipmentQuery();
-  const { data: injuries            = [], isLoading: iL } = useGetInjuryQuery();
-  const { data: languages           = [], isLoading: lL } = useGetLanguageQuery();
-  const ageRanges = AGE_RANGES;
-  const masterLoading = gL || fL || gG || tS || tE || dL || eL || iL || lL;
+  const [checkEmail] = useLazyIsEmailAlreadyExistQuery();
+  const [signUpByEmail] = useSignUpByEmailMutation();
+  const [signUpByGoogle] = useSignUpByGoogleMutation();
 
-  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+  const [data, setData] = useState<StepData>(DEFAULT_STEP_DATA);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [building, setBuilding] = useState<number | null>(null); // build step while creating the account
+  const timeInput = useRef<HTMLInputElement>(null);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [stepData, setStepData]         = useState<StepData>(DEFAULT_STEP_DATA);
-  const [animKey, setAnimKey]           = useState(0);
-  const [direction, setDirection]       = useState<"forward" | "backward">("forward");
+  const screens = ALL_SCREENS;
+  const screen = screens[index];
+  const isFirst = index === 0;
+  const isLast = index === screens.length - 1;
+  const isImperial = data.measurementUnitId === 2;
 
-  // All users always reach the create_account screen.
-  const activeScreens = ALL_SCREENS;
-
-  const currentScreen = activeScreens[currentIndex];
-  const isFirst       = currentIndex === 0;
-  const isLast        = currentIndex === activeScreens.length - 1;
-  const isAutoAdvance = AUTO_ADVANCE_SCREENS.includes(currentScreen.id);
-  const proceed       = canProceed(currentScreen.id, stepData);
-
-
-  // Seed smart defaults once all master data has loaded (mirrors mobile). Fills
-  // only unset fields, so it's idempotent and safe to run again. Language has no
-  // visible step — it's defaulted silently from the browser locale here.
+  // Defaults once the lists load, exactly like the app (only unset fields).
   useEffect(() => {
     if (masterLoading) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStepData((d) => {
-      const next: StepData = { ...d };
-      if (next.genderId === null && genders.length) {
-        next.genderId = (genders.find((g) => /male/i.test(g.name) && !/female/i.test(g.name)) ?? genders[0]).id;
+    setData((d) => {
+      const n = { ...d };
+      if (n.genderId === null && genders.length)
+        n.genderId = (genders.find((g) => /male/i.test(g.name) && !/female/i.test(g.name)) ?? genders[0]).id;
+      if (n.ageRangeId === null && ageRanges.length) n.ageRangeId = ageRanges[0].id;
+      if (n.fitnessLevelId === null && fitnessLevels.length)
+        n.fitnessLevelId = (fitnessLevels.find((l) => l.name.toLowerCase().includes("beginner")) ?? fitnessLevels[0]).id;
+      if (n.fitnessGoalId === null && fitnessGoals.length)
+        n.fitnessGoalId = (fitnessGoals.find((g) => /fat|loss/i.test(g.name)) ?? fitnessGoals[0]).id;
+      if (n.trainingStyleId === null && trainingStyles.length)
+        n.trainingStyleId = (trainingStyles.find((s) => /full body/i.test(s.name)) ?? trainingStyles[0]).id;
+      if (n.trainingExperienceId === null && trainingExperiences.length) n.trainingExperienceId = trainingExperiences[0].id;
+      if (n.dayIds.length === 0 && workoutDays.length) {
+        const defaults = ["sunday", "monday", "wednesday", "thursday", "friday"];
+        n.dayIds = workoutDays.filter((x) => defaults.includes(x.name.toLowerCase())).map((x) => x.id);
       }
-      if (next.fitnessLevelId === null && fitnessLevels.length) {
-        next.fitnessLevelId = (fitnessLevels.find((l) => l.name.toLowerCase().includes("beginner")) ?? fitnessLevels[0]).id;
+      if (n.equipmentIds.length === 0 && equipment.length)
+        n.equipmentIds = [(equipment.find((e) => /gym|full/i.test(e.name)) ?? equipment[0]).id];
+      if (n.languageId === null && languages.length) {
+        const wanted = typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("ne") ? "nepali" : "english";
+        n.languageId = (languages.find((l) => key(l).toLowerCase() === wanted) ?? languages.find((l) => l.name.toLowerCase().includes(wanted)) ?? languages[0]).id;
       }
-      if (next.fitnessGoalId === null && fitnessGoals.length) {
-        next.fitnessGoalId = (fitnessGoals.find((g) => /fat|loss/i.test(g.name)) ?? fitnessGoals[0]).id;
-      }
-      if (next.trainingStyleId === null && trainingStyles.length) {
-        next.trainingStyleId = (trainingStyles.find((s) => /full\s*body/i.test(s.name)) ?? trainingStyles[0]).id;
-      }
-      if (next.trainingExperienceId === null && trainingExperiences.length) {
-        next.trainingExperienceId = trainingExperiences[0].id;
-      }
-      if (next.equipmentIds.length === 0 && equipment.length) {
-        next.equipmentIds = [(equipment.find((e) => /gym|full/i.test(e.name)) ?? equipment[0]).id];
-      }
-      if (next.dayIds.length === 0 && workoutDays.length) {
-        const targets = ["sunday", "monday", "wednesday", "thursday", "friday"];
-        const ids = workoutDays.filter((x) => targets.includes(x.name.toLowerCase())).map((x) => x.id);
-        if (ids.length) next.dayIds = ids;
-      }
-      if (next.languageId === null && languages.length) {
-        const locale = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "en";
-        const wanted = locale.startsWith("ne") ? "nepali" : "english";
-        next.languageId = (languages.find((l) => l.name.toLowerCase().includes(wanted)) ?? languages[0]).id;
-      }
-      return next;
+      return n;
     });
   }, [masterLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onChange = useCallback((updates: Partial<StepData>) => {
-    setStepData((d) => ({ ...d, ...updates }));
-  }, []);
+  const set = useCallback((u: Partial<StepData>) => setData((d) => ({ ...d, ...u })), []);
+  const clearError = (k: string) => setErrors((e) => ({ ...e, [k]: "" }));
 
-  /** Switching the measurement unit re-seeds both rulers to that unit's default. */
-  const applyUnit = useCallback((id: number): Partial<StepData> => ({
-    measurementUnitId: id,
-    heightInCm: (id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
-    weightInKg: (id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
-  }), []);
+  const go = (next: number) => {
+    setDirection(next > index ? "forward" : "backward");
+    setIndex(next);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  };
+  const back = () => (isFirst ? router.push("/") : go(index - 1));
 
-  function goToStep(nextIndex: number) {
-    setDirection(nextIndex > currentIndex ? "forward" : "backward");
-    setCurrentIndex(nextIndex);
-    setAnimKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  const handleBack = () => {
-    if (isFirst) { router.back(); return; }
-    goToStep(currentIndex - 1);
+  // ── Payload (unique names, like the app) ────────────────────────────────
+  const preferences = (): SignUpPreferences => {
+    const { hour, minute } = data.workoutTime;
+    return {
+      genderId: data.genderId ?? 0,
+      ageRangeId: data.ageRangeId ?? 0,
+      heightInCm: toCm(data.heightInCm, data.measurementUnitId),
+      weightInKg: toKg(data.weightInKg, data.measurementUnitId),
+      languageId: data.languageId ?? 0,
+      measurementUnitId: data.measurementUnitId,
+      trainingExperienceId: data.trainingExperienceId,
+      fitnessLevel: key(fitnessLevels.find((l) => l.id === data.fitnessLevelId)),
+      fitnessGoal: key(fitnessGoals.find((g) => g.id === data.fitnessGoalId)),
+      trainingStyle: key(trainingStyles.find((s) => s.id === data.trainingStyleId)),
+      sessionDurationInMinutes: data.sessionDuration,
+      userTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      workoutTime: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`,
+      days: data.dayIds.map((id) => key(workoutDays.find((d) => d.id === id))).filter(Boolean),
+      equipments: data.equipmentIds.filter((id) => id !== NONE_ID).map((id) => key(equipment.find((e) => e.id === id))).filter(Boolean),
+      injuries: data.contraindicationIds.filter((id) => id !== NONE_ID).map((id) => key(injuries.find((i) => i.id === id))).filter(Boolean),
+    };
   };
 
-  const handleNext = () => {
-    if (!isLast) { goToStep(currentIndex + 1); return; }
-    handleComplete();
+  // While the account and the first plan are created: step through the build list.
+  const startBuilding = () => {
+    setBuilding(0);
+    let s = 0;
+    const timer = setInterval(() => {
+      s = Math.min(s + 1, BUILD_STEPS.length - 1);
+      setBuilding(s);
+    }, 1800);
+    return () => clearInterval(timer);
   };
 
-  async function handleComplete() {
+  const finished = (email: string | null) => {
     try {
-      const { hour, minute } = stepData.workoutTime;
-      const timeHHMM = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-      const res = await updateProfile({
-        nickName:            "",
-        planName:            "",
-        fitnessLevelId:      stepData.fitnessLevelId ?? 0,
-        fitnessGoalId:       stepData.fitnessGoalId ?? 0,
-        sessionDuration:     stepData.sessionDuration,
-        equipmentIds:        stepData.equipmentIds.filter((id) => id !== NONE_ID),
-        contraindicationIds: stepData.contraindicationIds.filter((id) => id !== NONE_ID),
-        workoutDays:         stepData.dayIds.map((id) => ({ dayId: id, preferredTime: timeHHMM })),
-      });
-      if (!res.data?.succeeded) {
-        toast.error(res.data?.messages?.[0] ?? "Something went wrong.");
+      if (email) sessionStorage.setItem(ONBOARDING_EMAIL_KEY, email);
+    } catch {
+      // the success page just won't name the email
+    }
+    router.push("/onboarding/success");
+  };
+
+  // ── Next / complete ─────────────────────────────────────────────────────
+  const next = async () => {
+    if (checking || googleBusy || building !== null) return;
+    const id = screen.id;
+    const e: Record<string, string> = {};
+    if (id === "fitness_level" && !data.fitnessLevelId) e.fitnessLevel = "Please select your fitness level";
+    if (id === "fitness_goal" && !data.fitnessGoalId) e.fitnessGoal = "Please select your fitness goal";
+    if (id === "training_style" && !data.trainingStyleId) e.trainingStyle = "Please select a training style";
+    if (id === "training_experience" && !data.trainingExperienceId) e.trainingExperience = "Please select your training experience";
+    if (id === "workout_days" && data.dayIds.length === 0) e.workoutDays = "Please select at least one day";
+    if (id === "create_account") {
+      const em = validators.email(data.email.trim());
+      const pw = validators.password(data.password);
+      const cp = validators.confirmPassword(data.password, data.confirmPassword);
+      if (em) e.email = em;
+      if (pw) e.password = pw;
+      if (cp) e.confirmPassword = cp;
+    }
+    if (Object.values(e).some(Boolean)) {
+      setErrors(e);
+      return;
+    }
+    if (!isLast) {
+      go(index + 1);
+      return;
+    }
+
+    // Create the account with email.
+    const email = data.email.trim();
+    setChecking(true);
+    try {
+      const exists = await checkEmail(email).unwrap();
+      if (exists.data === true) {
+        setErrors({ email: "An account with this email already exists. Please sign in instead." });
         return;
       }
-      toast.success("Profile saved!");
-      router.push("/dashboard");
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      setErrors({ email: "Could not verify this email. Check your internet connection and try again." });
+      return;
+    } finally {
+      setChecking(false);
     }
+
+    const stop = startBuilding();
+    try {
+      const res = await signUpByEmail({ email, password: data.password, preferences: preferences() }).unwrap();
+      if (!res.succeeded) {
+        setErrors({ email: res.messages?.[0] ?? "Sign up failed. Please try again." });
+        return;
+      }
+      finished(email);
+    } catch (err: unknown) {
+      const msg = (err as { data?: { messages?: string[] } })?.data?.messages?.[0];
+      setErrors({ email: msg ?? "Something went wrong. Please try again." });
+    } finally {
+      stop();
+      setBuilding(null);
+    }
+  };
+
+  // Google: the popup, reject an email that already has an account, then create it.
+  const googleSignUp = async () => {
+    if (googleBusy || building !== null) return;
+    setErrors((p) => ({ ...p, signUpMethod: "" }));
+    setGoogleBusy(true);
+    let stop: (() => void) | null = null;
+    try {
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      const idToken = await result.user.getIdToken();
+      const email = result.user.email;
+      if (email) {
+        let exists = false;
+        try {
+          exists = (await checkEmail(email).unwrap()).data === true;
+        } catch {
+          setErrors((p) => ({ ...p, signUpMethod: "Could not verify this email. Check your internet connection and try again." }));
+          return;
+        }
+        if (exists) {
+          await signOut(auth).catch(() => {});
+          setErrors((p) => ({ ...p, signUpMethod: `An account with ${email} already exists. Please sign in instead.` }));
+          return;
+        }
+      }
+      stop = startBuilding();
+      const res = await signUpByGoogle({ idToken, preferences: preferences() }).unwrap();
+      if (!res.succeeded) {
+        setErrors((p) => ({ ...p, signUpMethod: res.messages?.[0] ?? "Google sign-up failed. Please try again." }));
+        return;
+      }
+      await signOut(auth).catch(() => {});
+      finished(email);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+      const msg = (err as { data?: { messages?: string[] } })?.data?.messages?.[0];
+      setErrors((p) => ({ ...p, signUpMethod: msg ?? "Google sign-up failed. Please try again." }));
+    } finally {
+      stop?.();
+      setBuilding(null);
+      setGoogleBusy(false);
+    }
+  };
+
+  // ── States ──────────────────────────────────────────────────────────────
+  if (masterLoading) {
+    return (
+      <div className={cn(inter.className, "flex min-h-dvh flex-col items-center justify-center gap-4 bg-white px-8")}>
+        <Spinner className="h-8 w-8 border-[#C77800]/25 border-t-[#C77800]" />
+        <p className="text-[15px] font-semibold text-[#C77800]">Initializing...</p>
+      </div>
+    );
+  }
+  if (masterError) {
+    return (
+      <div className={cn(inter.className, "flex min-h-dvh flex-col items-center justify-center gap-4 bg-white px-8 text-center")}>
+        <MdErrorOutline size={48} color="#FF3B30" />
+        <p className="text-xl font-bold text-[#1A1A1A]">Something went wrong</p>
+        <p className="text-sm text-[#666]">We couldn&apos;t load the options. Check your connection and try again.</p>
+        <button type="button" onClick={retryMaster} className="rounded-[10px] bg-[#ffdd00] px-7 py-3 text-[15px] font-bold text-[#1A1A1A]">
+          Try Again
+        </button>
+      </div>
+    );
   }
 
-  if (masterLoading) return <LoadingSkeleton />;
+  // ── Screen content ──────────────────────────────────────────────────────
+  const busy = checking || building !== null;
+  const ctaLabel = isLast ? "Complete" : screen.id === "welcome" ? "Let's go →" : screen.id === "sign_up_method" ? "Continue with Email →" : "Continue";
 
-  // ── renderContent ─────────────────────────────────────────────────────────
+  const cta = (
+    <button
+      type="button"
+      onClick={next}
+      disabled={busy}
+      className="flex w-full items-center justify-center rounded-2xl bg-[#ffdd00] py-[17px] text-base font-bold text-[#1A1A1A] shadow-[0_6px_10px_rgba(255,221,0,0.35)] transition hover:brightness-95 disabled:opacity-70"
+    >
+      {busy ? <Spinner /> : ctaLabel}
+    </button>
+  );
 
-  function renderContent() {
-    const id = currentScreen.id;
-
-    switch (id) {
-
+  const content = () => {
+    switch (screen.id) {
       case "welcome":
         return (
-          <div className="space-y-4">
-            {/* Privacy card */}
-            <div className="flex items-start gap-4 rounded-2xl border border-fs-yellow/40 bg-fs-yellow-tint p-4">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fs-yellow text-fs-black">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="font-display font-bold">100% Data Security</div>
-                <p className="mt-1 text-sm text-fs-yellow-deep">
+          <div className="flex flex-col gap-3">
+            <div className="mb-1 flex items-center gap-3 rounded-2xl border border-[#FEF08A] bg-[#ddfade] p-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#ddfade]">
+                <MdShield size={35} color="#279b37" />
+              </span>
+              <span className="flex-1">
+                <span className="mb-[3px] block text-sm font-bold text-[#1A1A1A]">100% Data Security</span>
+                <span className="block text-xs leading-[17px] text-[#92400E]">
                   Your answers shape your plan — nothing more. We never share or sell your data.
-                </p>
+                </span>
+              </span>
+            </div>
+            {[
+              { icon: MdFitnessCenter, label: "Personalised workout plan" },
+              { icon: MdTrackChanges, label: "Matched to your fitness level & goals" },
+              { icon: MdSchedule, label: "Fits your schedule & equipment" },
+            ].map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-3.5">
+                <span className="grid h-[42px] w-[42px] place-items-center rounded-xl border border-[#FEF08A] bg-[#FFFBEB]">
+                  <Icon size={18} color="#1A1A1A" />
+                </span>
+                <span className="flex-1 text-[15px] font-semibold text-[#1A1A1A]">{label}</span>
               </div>
-            </div>
-
-            {/* Feature rows */}
-            <div className="space-y-3 pt-1">
-              {[
-                { icon: <Dumbbell className="h-5 w-5" />, text: "Personalised workout plan" },
-                { icon: <Target   className="h-5 w-5" />, text: "Matched to your fitness level & goals" },
-                { icon: <Clock    className="h-5 w-5" />, text: "Fits your schedule & equipment" },
-              ].map(({ icon, text }) => (
-                <div key={text} className="flex items-center gap-4">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-fs-black">
-                    {icon}
-                  </div>
-                  <span className="font-semibold">{text}</span>
-                </div>
-              ))}
-            </div>
-
-            {!isAuthenticated && (
-              <p className="pt-1 text-sm text-neutral-500">
-                Already have an account?{" "}
-                <Link href="/login" className="font-semibold text-fs-black underline">Log in</Link>
-              </p>
-            )}
-          </div>
-        );
-
-      case "fitness_goal":
-        return (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {fitnessGoals.map((g) => {
-              const selected = stepData.fitnessGoalId === g.id;
-              return (
-                <ChipBtn
-                  key={g.id}
-                  selected={selected}
-                  onClick={() => { onChange({ fitnessGoalId: g.id }); setTimeout(handleNext, 200); }}
-                  className="flex flex-col rounded-2xl px-4 py-5 text-left"
-                >
-                  <span className="block font-display font-bold">{g.name}</span>
-                  {g.description && <span className="mt-0.5 block text-xs text-neutral-600">{g.description}</span>}
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
-      case "fitness_level":
-        return (
-          <div className="grid gap-3">
-            {fitnessLevels.map((l) => {
-              const selected = stepData.fitnessLevelId === l.id;
-              return (
-                <ChipBtn
-                  key={l.id}
-                  selected={selected}
-                  onClick={() => { onChange({ fitnessLevelId: l.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
-                >
-                  <span className="flex-1">
-                    <span className="block font-display font-bold">{l.name}</span>
-                    {l.description && <span className="mt-0.5 block text-sm text-neutral-600">{l.description}</span>}
-                  </span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
-      case "training_experience":
-        return (
-          <div className="grid gap-3">
-            {trainingExperiences.map((t) => {
-              const selected = stepData.trainingExperienceId === t.id;
-              return (
-                <ChipBtn
-                  key={t.id}
-                  selected={selected}
-                  onClick={() => { onChange({ trainingExperienceId: t.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
-                >
-                  <span className="flex-1">
-                    <span className="block font-display font-bold">{t.name}</span>
-                    {t.description && <span className="mt-0.5 block text-sm text-neutral-600">{t.description}</span>}
-                  </span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
-      case "training_style":
-        return (
-          <div className="grid gap-3">
-            {trainingStyles.map((s) => {
-              const selected = stepData.trainingStyleId === s.id;
-              return (
-                <ChipBtn
-                  key={s.id}
-                  selected={selected}
-                  onClick={() => { onChange({ trainingStyleId: s.id }); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-3 rounded-2xl px-4 py-4 text-left"
-                >
-                  <span className="flex-1">
-                    <span className="block font-display font-bold">{s.name}</span>
-                    {s.description && <span className="mt-0.5 block text-sm text-neutral-600">{s.description}</span>}
-                  </span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
+            ))}
           </div>
         );
 
       case "gender":
         return (
-          <div className="grid grid-cols-3 gap-3">
-            {genders.map((g) => (
-              <ChipBtn
-                key={g.id}
-                selected={stepData.genderId === g.id}
-                onClick={() => { onChange({ genderId: g.id }); setTimeout(handleNext, 200); }}
-                className="rounded-2xl p-5 text-center text-sm font-semibold"
-              >
-                {g.name}
-              </ChipBtn>
-            ))}
+          <div className="flex gap-3">
+            {genders.map((g) => {
+              const n = g.name.toLowerCase();
+              const icon = n.includes("female") || n.includes("woman") ? MdWoman : n.includes("male") || n.includes("man") ? MdMan : MdPerson;
+              return <BigCard key={g.id} active={data.genderId === g.id} onClick={() => set({ genderId: g.id })} icon={icon} iconSize={52} label={g.name} />;
+            })}
           </div>
         );
 
       case "age_range":
         return (
-          <div className="grid grid-cols-2 gap-3">
-            {ageRanges.map((a) => (
-              <ChipBtn
-                key={a.id}
-                selected={stepData.ageRangeId === a.id}
-                onClick={() => { onChange({ ageRangeId: a.id }); setTimeout(handleNext, 200); }}
-                className="rounded-2xl px-4 py-5 text-center font-semibold"
-              >
-                {a.name}
-              </ChipBtn>
+          <div className="flex flex-col gap-3">
+            {ageRanges.map((r) => (
+              <ListRow key={r.id} active={data.ageRangeId === r.id} onClick={() => set({ ageRangeId: r.id })} title={r.name} />
             ))}
           </div>
         );
 
       case "measurement":
         return (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {MEASUREMENT_OPTS.map((m) => {
-              const selected = stepData.measurementUnitId === m.id;
-              return (
-                <ChipBtn
-                  key={m.id}
-                  selected={selected}
-                  onClick={() => { onChange(applyUnit(m.id)); setTimeout(handleNext, 200); }}
-                  className="flex items-center gap-4 rounded-2xl px-5 py-6"
-                >
-                  <span className="text-2xl">{m.emoji}</span>
-                  <span className="flex-1 text-left">
-                    <span className="block font-display font-bold">{m.label}</span>
-                    <span className="block text-sm text-neutral-600">{m.desc}</span>
-                  </span>
-                  <RadioDot selected={selected} />
-                </ChipBtn>
-              );
-            })}
-          </div>
-        );
-
-      case "height": {
-        const cfg: RulerConfig = stepData.measurementUnitId === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC;
-        return (
-          <div>
-            <UnitToggle
-              unitId={stepData.measurementUnitId}
-              metricLabel="cm"
-              imperialLabel="ft / in"
-              onSelect={(id) => { if (id !== stepData.measurementUnitId) onChange(applyUnit(id)); }}
-            />
-            <div className="-mx-4 mt-8">
-              <RulerPicker
-                key={`h-${stepData.measurementUnitId}`}
-                value={stepData.heightInCm}
-                min={cfg.min} max={cfg.max}
-                unit={cfg.unit}
-                majorEvery={cfg.majorEvery} labelEvery={cfg.labelEvery}
-                format={cfg.format}
-                onChange={(v) => onChange({ heightInCm: v })}
+          <div className="flex gap-3">
+            {[
+              { id: 1, label: "Metric", sub: "kg · cm", icon: MdStraighten },
+              { id: 2, label: "Imperial", sub: "lb · in", icon: MdSquareFoot },
+            ].map((u) => (
+              <BigCard
+                key={u.id}
+                active={data.measurementUnitId === u.id}
+                onClick={() => set({
+                  measurementUnitId: u.id,
+                  heightInCm: (u.id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
+                  weightInKg: (u.id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
+                })}
+                icon={u.icon}
+                iconSize={40}
+                label={u.label}
+                sub={u.sub}
               />
-            </div>
+            ))}
           </div>
         );
-      }
 
+      case "height":
       case "weight": {
-        const cfg: RulerConfig = stepData.measurementUnitId === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC;
+        const isHeight = screen.id === "height";
+        const cfg: RulerConfig = isHeight ? (isImperial ? HEIGHT_IMPERIAL : HEIGHT_METRIC) : (isImperial ? WEIGHT_IMPERIAL : WEIGHT_METRIC);
         return (
           <div>
             <UnitToggle
-              unitId={stepData.measurementUnitId}
-              metricLabel="kg"
-              imperialLabel="lb"
-              onSelect={(id) => { if (id !== stepData.measurementUnitId) onChange(applyUnit(id)); }}
+              unitId={data.measurementUnitId}
+              labels={isHeight ? ["cm", "ft / in"] : ["kg", "lb"]}
+              onSelect={(id) => {
+                if (id === data.measurementUnitId) return;
+                set({
+                  measurementUnitId: id,
+                  heightInCm: (id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
+                  weightInKg: (id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
+                });
+              }}
             />
-            <div className="-mx-4 mt-8">
+            <div className="-mx-6">
               <RulerPicker
-                key={`w-${stepData.measurementUnitId}`}
-                value={stepData.weightInKg}
-                min={cfg.min} max={cfg.max}
+                key={`${screen.id}-${data.measurementUnitId}`}
+                value={isHeight ? data.heightInCm : data.weightInKg}
+                min={cfg.min}
+                max={cfg.max}
                 unit={cfg.unit}
-                majorEvery={cfg.majorEvery} labelEvery={cfg.labelEvery}
+                majorEvery={cfg.majorEvery}
+                labelEvery={cfg.labelEvery}
                 format={cfg.format}
-                onChange={(v) => onChange({ weightInKg: v })}
+                onChange={(v) => set(isHeight ? { heightInCm: v } : { weightInKg: v })}
               />
             </div>
           </div>
         );
       }
 
-      case "equipment": {
-        function toggleEquip(eid: number) {
-          const set = new Set(stepData.equipmentIds);
-          if (set.has(eid)) set.delete(eid); else set.add(eid);
-          onChange({ equipmentIds: Array.from(set) });
-        }
+      case "fitness_level":
         return (
-          <div className="grid gap-2 sm:grid-cols-2">
-            {equipment.map((eq) => {
-              const selected = stepData.equipmentIds.includes(eq.id);
-              return (
-                <ChipBtn key={eq.id} selected={selected} onClick={() => toggleEquip(eq.id)}
-                  className="flex items-center justify-between rounded-xl px-4 py-3 text-left font-semibold">
-                  <span className="flex-1">{eq.name}</span>
-                  <CheckBox selected={selected} />
-                </ChipBtn>
-              );
-            })}
+          <div className="flex flex-col gap-3">
+            <InlineError text={errors.fitnessLevel} />
+            {fitnessLevels.map((l) => (
+              <ListRow key={l.id} active={data.fitnessLevelId === l.id} icon={levelIcon(l.name.toLowerCase())} title={l.name} sub={l.description}
+                onClick={() => { set({ fitnessLevelId: l.id }); clearError("fitnessLevel"); }} />
+            ))}
           </div>
         );
-      }
 
-      case "workout_days":
+      case "training_experience":
         return (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              {workoutDays.map((d) => {
-                const selected = stepData.dayIds.includes(d.id);
-                return (
-                  <ChipBtn
-                    key={d.id}
-                    selected={selected}
-                    onClick={() => {
-                      const set = new Set(stepData.dayIds);
-                      if (set.has(d.id)) set.delete(d.id); else set.add(d.id);
-                      onChange({ dayIds: Array.from(set) });
-                    }}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-left font-semibold"
-                  >
-                    <span>{d.name}</span>
-                    <CheckBox selected={selected} />
-                  </ChipBtn>
-                );
-              })}
-            </div>
-            <p className="mt-4 text-center text-sm text-fs-yellow-deep">
-              💡 5 days a week is ideal for most workout plans
-            </p>
-          </>
+          <div className="flex flex-col gap-3">
+            <InlineError text={errors.trainingExperience} />
+            {trainingExperiences.map((x) => (
+              <ListRow key={x.id} active={data.trainingExperienceId === x.id} icon={experienceIcon(x.name.toLowerCase())} title={x.name} sub={x.description}
+                onClick={() => { set({ trainingExperienceId: x.id }); clearError("trainingExperience"); }} />
+            ))}
+          </div>
+        );
+
+      case "fitness_goal":
+        return (
+          <div className="flex flex-col gap-3">
+            <InlineError text={errors.fitnessGoal} />
+            {fitnessGoals.map((g) => (
+              <ListRow key={g.id} active={data.fitnessGoalId === g.id} icon={goalIcon(g.name.toLowerCase())} title={g.name} sub={g.description}
+                onClick={() => { set({ fitnessGoalId: g.id }); clearError("fitnessGoal"); }} />
+            ))}
+          </div>
+        );
+
+      case "training_style":
+        return (
+          <div className="flex flex-col gap-3">
+            <InlineError text={errors.trainingStyle} />
+            {trainingStyles.map((s) => (
+              <ListRow key={s.id} active={data.trainingStyleId === s.id} icon={styleIcon(s.name.toLowerCase())} title={s.name} sub={s.description}
+                onClick={() => { set({ trainingStyleId: s.id }); clearError("trainingStyle"); }} />
+            ))}
+          </div>
         );
 
       case "duration":
         return (
-          <>
+          <div className="flex flex-col gap-3">
             <div className="grid grid-cols-3 gap-3">
-              {DURATION_OPTIONS.map((d) => (
-                <ChipBtn
-                  key={d}
-                  selected={stepData.sessionDuration === d}
-                  onClick={() => { onChange({ sessionDuration: d }); setTimeout(handleNext, 200); }}
-                  className="rounded-2xl py-5 text-center"
-                >
-                  <span className="block font-display text-2xl font-bold">{d}</span>
-                  <span className="block text-xs text-neutral-500">min</span>
-                </ChipBtn>
-              ))}
+              {DURATION_OPTIONS.map((d) => {
+                const active = data.sessionDuration === d;
+                return (
+                  <button key={d} type="button" onClick={() => set({ sessionDuration: d })}
+                    className={cn("flex aspect-[1.15] flex-col items-center justify-center gap-0.5 rounded-[18px]", SELECTABLE, active ? ON : OFF)}>
+                    <span className={cn("text-[28px] font-black leading-none", active ? "text-[#1A1A1A]" : "text-[#CCCCCC]")}>{d}</span>
+                    <span className={cn("text-xs", active ? "text-[#888]" : "text-[#CCCCCC]")}>min</span>
+                  </button>
+                );
+              })}
             </div>
-            <p className="mt-4 text-center text-sm text-neutral-500">
-              30–45 min suits most beginners. Advanced athletes often go 60–120 min.
-            </p>
-          </>
+            <div className="mt-0.5 flex items-start gap-1.5">
+              <MdLightbulbOutline size={14} color="#92400E" className="mt-0.5 shrink-0" />
+              <p className="flex-1 text-xs leading-[17px] text-[#92400E]">30–45 min suits most beginners. Advanced athletes often go 60–120 min.</p>
+            </div>
+          </div>
+        );
+
+      case "workout_days":
+        return (
+          <div className="flex flex-col gap-3">
+            <InlineError text={errors.workoutDays} />
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {workoutDays.map((day) => {
+                const active = data.dayIds.includes(day.id);
+                return (
+                  <button key={day.id} type="button"
+                    onClick={() => {
+                      set({ dayIds: active ? data.dayIds.filter((d) => d !== day.id) : [...data.dayIds, day.id] });
+                      clearError("workoutDays");
+                    }}
+                    className={cn("rounded-3xl px-[18px] py-3 text-sm font-semibold", SELECTABLE, active ? cn(ON, "text-[#1A1A1A]") : cn(OFF, "text-[#BBBBBB]"))}>
+                    {capitalize(day.name)}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-0.5 text-xs leading-[17px] text-[#92400E]">💡 5 days a week is ideal for most workout plans</p>
+          </div>
         );
 
       case "workout_time":
         return (
-          <div className="grid grid-cols-2 gap-3">
-            {TIME_PRESETS.map((t) => {
-              const selected = stepData.workoutTime.hour === t.hour && stepData.workoutTime.minute === t.minute;
+          <div className="flex flex-col gap-3">
+            <button type="button" onClick={() => timeInput.current?.showPicker?.() ?? timeInput.current?.focus()}
+              className="relative flex items-center rounded-[18px] border-2 border-[#EBEBEB] bg-[#FAFAFA] px-5 py-[22px] text-left">
+              <span className="flex-1 text-[42px] font-bold leading-none text-[#1A1A1A]">{fmtTime(data.workoutTime.hour, data.workoutTime.minute)}</span>
+              <MdAccessTime size={24} color="#C77800" />
+              <input
+                ref={timeInput}
+                type="time"
+                aria-label="Workout time"
+                value={`${String(data.workoutTime.hour).padStart(2, "0")}:${String(data.workoutTime.minute).padStart(2, "0")}`}
+                onChange={(e) => {
+                  const [h, m] = e.target.value.split(":").map(Number);
+                  if (!Number.isNaN(h) && !Number.isNaN(m)) set({ workoutTime: { hour: h, minute: m } });
+                }}
+                className="pointer-events-none absolute inset-0 opacity-0"
+                tabIndex={-1}
+              />
+            </button>
+            <div className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 [scrollbar-width:none]">
+              {TIME_PRESETS.map((p) => {
+                const sel = data.workoutTime.hour === p.hour && data.workoutTime.minute === p.minute;
+                return (
+                  <button key={p.label} type="button" onClick={() => set({ workoutTime: { hour: p.hour, minute: p.minute } })}
+                    className={cn("shrink-0 rounded-[20px] px-4 py-[9px] text-[13px] font-semibold",
+                      sel ? "border-2 border-[#ffdd00] bg-[#FFFBEB] text-[#1A1A1A]" : "border-[1.5px] border-[#E5E5E5] bg-[#FAFAFA] text-[#888]")}>
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case "equipment":
+        return (
+          <div className="flex flex-wrap gap-2.5">
+            {equipment.map((item) => {
+              const sel = data.equipmentIds.includes(item.id);
               return (
-                <ChipBtn
-                  key={t.label}
-                  selected={selected}
-                  onClick={() => { onChange({ workoutTime: { hour: t.hour, minute: t.minute } }); setTimeout(handleNext, 200); }}
-                  className="rounded-2xl px-4 py-4 text-center font-semibold"
-                >
-                  {t.label}
-                </ChipBtn>
+                <button key={item.id} type="button"
+                  onClick={() => {
+                    const without = data.equipmentIds.filter((x) => x !== NONE_ID);
+                    set({ equipmentIds: without.includes(item.id) ? without.filter((x) => x !== item.id) : [...without, item.id] });
+                  }}
+                  className={cn("rounded-3xl px-[18px] py-3 text-sm font-semibold", SELECTABLE, sel ? cn(ON, "text-[#1A1A1A]") : cn(OFF, "text-[#777]"))}>
+                  {item.name}
+                </button>
               );
             })}
           </div>
         );
 
-      case "injuries": {
-        const noneInj = stepData.contraindicationIds.includes(NONE_ID);
-        function toggleInj(iid: number) {
-          if (iid === NONE_ID) { onChange({ contraindicationIds: [NONE_ID] }); return; }
-          const without = stepData.contraindicationIds.filter((i) => i !== NONE_ID);
-          const set = new Set(without);
-          if (set.has(iid)) set.delete(iid); else set.add(iid);
-          const result = Array.from(set);
-          onChange({ contraindicationIds: result.length > 0 ? result : [NONE_ID] });
-        }
+      case "injuries":
         return (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <ChipBtn selected={noneInj} onClick={() => toggleInj(NONE_ID)}
-              className="flex items-center justify-between rounded-xl px-4 py-3 font-semibold sm:col-span-2">
-              <span>None</span>
-              <CheckBox selected={noneInj} />
-            </ChipBtn>
-            {injuries.map((inj) => {
-              const selected = stepData.contraindicationIds.includes(inj.id);
+          <div className="grid grid-cols-2 gap-2.5">
+            {[{ id: NONE_ID, name: "None" }, ...injuries].map((item) => {
+              const sel = data.contraindicationIds.includes(item.id);
               return (
-                <ChipBtn key={inj.id} selected={selected} onClick={() => toggleInj(inj.id)}
-                  className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold">
-                  <span>{inj.name}</span>
-                  <CheckBox selected={selected} />
-                </ChipBtn>
+                <button key={item.id} type="button"
+                  onClick={() => {
+                    if (item.id === NONE_ID) {
+                      set({ contraindicationIds: sel ? [] : [NONE_ID] });
+                      return;
+                    }
+                    const without = data.contraindicationIds.filter((x) => x !== NONE_ID);
+                    set({ contraindicationIds: without.includes(item.id) ? without.filter((x) => x !== item.id) : [...without, item.id] });
+                  }}
+                  className={cn("flex items-center justify-center rounded-2xl p-3.5 text-center text-sm font-semibold", SELECTABLE, sel ? cn(ON, "text-[#1A1A1A]") : cn(OFF, "text-[#777]"))}>
+                  {item.name}
+                </button>
               );
             })}
           </div>
         );
-      }
 
       case "review": {
-        const h   = stepData.workoutTime.hour;
-        const m   = stepData.workoutTime.minute;
-        const per = h >= 12 ? "PM" : "AM";
-        const h12 = ((h + 11) % 12) + 1;
-        const timeStr = `${h12}:${String(m).padStart(2, "0")} ${per}`;
-        const imperial = stepData.measurementUnitId === 2;
-
-        const goalName   = fitnessGoals.find((g) => g.id === stepData.fitnessGoalId)?.name ?? "—";
-        const levelName  = fitnessLevels.find((l) => l.id === stepData.fitnessLevelId)?.name ?? "—";
-        const expName    = trainingExperiences.find((t) => t.id === stepData.trainingExperienceId)?.name ?? "—";
-        const styleName  = trainingStyles.find((s) => s.id === stepData.trainingStyleId)?.name ?? "—";
-        const genderName = genders.find((g) => g.id === stepData.genderId)?.name ?? "—";
-        const ageName    = ageRanges.find((a) => a.id === stepData.ageRangeId)?.name ?? "—";
-        const heightStr  = imperial ? (HEIGHT_IMPERIAL.format?.(stepData.heightInCm) ?? `${stepData.heightInCm} in`) : `${stepData.heightInCm} cm`;
-        const weightStr  = imperial ? `${stepData.weightInKg} lb` : `${stepData.weightInKg} kg`;
-        const dayNames   = workoutDays.filter((d) => stepData.dayIds.includes(d.id)).map((d) => d.name).join(", ");
-        const equipNames = equipment.filter((e) => stepData.equipmentIds.includes(e.id)).map((e) => e.name).join(", ");
-        const injuryNames = stepData.contraindicationIds.includes(NONE_ID) ? "None"
-          : injuries.filter((i) => stepData.contraindicationIds.includes(i.id)).map((i) => i.name).join(", ");
-
+        const hCfg = isImperial ? HEIGHT_IMPERIAL : HEIGHT_METRIC;
+        const wCfg = isImperial ? WEIGHT_IMPERIAL : WEIGHT_METRIC;
+        const fmt = (c: RulerConfig, v: number) => (c.format ? c.format(v) : `${v} ${c.unit}`.trim());
+        const groups = [
+          {
+            title: "About You",
+            rows: [
+              ["Gender", genders.find((g) => g.id === data.genderId)?.name || "—"],
+              ["Age Range", ageRanges.find((r) => r.id === data.ageRangeId)?.name || "—"],
+              ["Height", fmt(hCfg, data.heightInCm)],
+              ["Weight", fmt(wCfg, data.weightInKg)],
+            ],
+          },
+          {
+            title: "Training Choices",
+            rows: [
+              ["Current Level", fitnessLevels.find((l) => l.id === data.fitnessLevelId)?.name || "—"],
+              ["Experience", trainingExperiences.find((x) => x.id === data.trainingExperienceId)?.name || "—"],
+              ["Fitness Goal", fitnessGoals.find((g) => g.id === data.fitnessGoalId)?.name || "—"],
+              ["Training Style", trainingStyles.find((s) => s.id === data.trainingStyleId)?.name || "—"],
+              ["Session Duration", `${data.sessionDuration} min`],
+              ["Workout Days", `${data.dayIds.length} days / week`],
+              ["Workout Time", fmtTime(data.workoutTime.hour, data.workoutTime.minute)],
+            ],
+          },
+          {
+            title: "Equipment, Health & Preferences",
+            rows: [
+              ["Equipment", equipment.filter((e) => data.equipmentIds.includes(e.id)).map((e) => e.name).join(", ") || "None"],
+              ["Limitations", injuries.filter((i) => data.contraindicationIds.includes(i.id)).map((i) => i.name).join(", ") || "None"],
+              ["Measurement Unit", isImperial ? "Imperial" : "Metric"],
+              ["Language", /nepali/i.test(languages.find((l) => l.id === data.languageId)?.name ?? "") ? "Nepali 🇳🇵" : "English 🇬🇧"],
+            ],
+          },
+        ];
         return (
-          <div className="space-y-4">
-            <ReviewCard title="About You">
-              <ReviewRow label="Gender"    value={genderName} />
-              <ReviewRow label="Age range" value={ageName} />
-              <ReviewRow label="Height"    value={heightStr} />
-              <ReviewRow label="Weight"    value={weightStr} />
-            </ReviewCard>
-            <ReviewCard title="Training Choices">
-              <ReviewRow label="Goal"       value={goalName} />
-              <ReviewRow label="Level"      value={levelName} />
-              <ReviewRow label="Experience" value={expName} />
-              <ReviewRow label="Style"      value={styleName} />
-              <ReviewRow label="Days"       value={dayNames || "—"} />
-              <ReviewRow label="Duration"   value={`${stepData.sessionDuration} min`} />
-              <ReviewRow label="Time"       value={timeStr} />
-            </ReviewCard>
-            <ReviewCard title="Equipment, Health & Preferences">
-              <ReviewRow label="Equipment" value={equipNames || "—"} />
-              <ReviewRow label="Injuries"  value={injuryNames} />
-              <ReviewRow label="Units"     value={imperial ? "Imperial" : "Metric"} />
-            </ReviewCard>
+          <div className="flex flex-col gap-3">
+            {groups.map((g) => (
+              <div key={g.title} className="mb-1 overflow-hidden rounded-2xl border border-[#EBEBEB] bg-[#FAFAFA]">
+                <p className="px-4 pb-2 pt-3.5 text-[11px] font-bold uppercase tracking-[1px] text-[#BBBBBB]">{g.title}</p>
+                {g.rows.map(([label, value], i) => (
+                  <div key={label}>
+                    {i > 0 && <div className="mx-4 h-px bg-[#F0F0F0]" />}
+                    <div className="flex items-center justify-between px-4 py-3">
+                      <span className="text-sm text-[#999]">{label}</span>
+                      <span className="ml-4 flex-1 truncate text-right text-sm font-semibold text-[#1A1A1A]">{value}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
         );
       }
+
+      case "sign_up_method":
+        return (
+          <div className="flex flex-col gap-3">
+            <p className="mb-3 px-6 text-center text-xs leading-[18px] text-[#AAA]">
+              By continuing, you agree to our{" "}
+              <Link href="/terms-conditions" target="_blank" className="font-semibold text-[#C77800]">Terms &amp; Conditions</Link>
+              {" "}and{" "}
+              <Link href="/privacy-policy" target="_blank" className="font-semibold text-[#C77800]">Privacy Policy</Link>.
+            </p>
+            <button type="button" onClick={googleSignUp} disabled={googleBusy || building !== null}
+              className="flex items-center gap-3.5 rounded-[18px] border-2 border-[#ffdd00] bg-[#FFFBEB] p-[18px] text-left transition hover:brightness-[0.98] disabled:opacity-70">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#E5E5E5] bg-white"><GoogleIcon /></span>
+              <span className="flex-1">
+                <span className="block text-base font-bold text-[#1A1A1A]">SignUp with Google</span>
+                <span className="mt-[3px] block text-xs text-[#888]">Instant sign-up, no password needed</span>
+              </span>
+              {googleBusy ? <Spinner className="h-4 w-4 border-[#C77800]/25 border-t-[#C77800]" /> : <MdChevronRight size={14} color="#888" />}
+            </button>
+            {errors.signUpMethod ? <p className="text-center text-xs text-[#FF3B30]">{errors.signUpMethod}</p> : null}
+            <div className="flex items-center gap-2.5">
+              <span className="h-px flex-1 bg-[#E5E5E5]" />
+              <span className="text-[11px] font-semibold tracking-[1px] text-[#BBBBBB]">OR</span>
+              <span className="h-px flex-1 bg-[#E5E5E5]" />
+            </div>
+            {cta}
+          </div>
+        );
 
       case "create_account":
         return (
-          <CreateAccountStep
-            data={stepData}
-            onChange={onChange}
-            onComplete={() => router.push("/onboarding/success")}
-            masterData={{ fitnessLevels, fitnessGoals, trainingStyles, workoutDays, equipment, injuries }}
-          />
+          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); next(); }}>
+            {([
+              { k: "email", label: "Email", type: "email", placeholder: "e.g: makeme-strong@gmail.com", show: true, toggle: null as null | (() => void), autoComplete: "email" },
+              { k: "password", label: "Password", type: "password", placeholder: "••••••••••", show: showPassword, toggle: () => setShowPassword((v) => !v), autoComplete: "new-password" },
+              { k: "confirmPassword", label: "Confirm Password", type: "password", placeholder: "••••••••••", show: showConfirm, toggle: () => setShowConfirm((v) => !v), autoComplete: "new-password" },
+            ] as const).map((f) => {
+              const err = errors[f.k];
+              return (
+                <div key={f.k} className="flex flex-col gap-1.5">
+                  <label htmlFor={`ob-${f.k}`} className="text-[11px] font-bold uppercase tracking-[1px] text-[#C77800]">{f.label}</label>
+                  <div className={cn("flex h-[50px] items-center gap-2.5 rounded-xl border-[1.5px] px-3.5",
+                    err ? "border-[#FF3B30] bg-[#FFF5F5]" : "border-[#E5E5E5] bg-[#FAFAFA]")}>
+                    <input
+                      id={`ob-${f.k}`}
+                      type={f.type === "password" && f.show ? "text" : f.type}
+                      autoComplete={f.autoComplete}
+                      placeholder={f.placeholder}
+                      value={data[f.k]}
+                      onChange={(e) => { set({ [f.k]: e.target.value } as Partial<StepData>); clearError(f.k); }}
+                      className="flex-1 bg-transparent text-sm text-[#1A1A1A] outline-none placeholder:text-[#dbd8d8]"
+                    />
+                    {f.toggle ? (
+                      <button type="button" onClick={f.toggle} aria-label={f.show ? "Hide password" : "Show password"}>
+                        {f.show ? <FiEye size={16} color={err ? "#FF3B30" : "#CCCCCC"} /> : <FiEyeOff size={16} color={err ? "#FF3B30" : "#CCCCCC"} />}
+                      </button>
+                    ) : null}
+                  </div>
+                  {err ? <p className="text-xs text-[#FF3B30]">{err}</p> : null}
+                </div>
+              );
+            })}
+            <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
+          </form>
         );
     }
-  }
+  };
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  const progress = ((index + 1) / screens.length) * 100;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-neutral-50 text-fs-black">
-      <WizardHeader current={currentIndex} total={activeScreens.length} />
+    <div className={cn(inter.className, "flex min-h-dvh flex-col bg-white text-[#1A1A1A]")}>
+      {building !== null && <BuildingOverlay step={building} />}
 
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-32 flex flex-col justify-center">
-        <div
-          key={animKey}
-          className={cn(
-            direction === "forward" ? "step-enter-forward" : "step-enter-backward",
+      {/* Header */}
+      <header className="sticky top-0 z-20 bg-white">
+        <div className="mx-auto flex max-w-[520px] items-center justify-between px-4 py-3">
+          {!isFirst ? (
+            <button type="button" onClick={back} aria-label="Back" className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F5F5]">
+              <MdChevronLeft size={20} color="#1A1A1A" />
+            </button>
+          ) : (
+            <span className="h-9 w-9" />
           )}
-        >
-          {/* Title */}
-          <div className="mb-8 text-center">
-            <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
-              {currentScreen.title}
-            </h1>
-            <p className="mt-2 text-neutral-600">{currentScreen.subtitle}</p>
-          </div>
+          <Link href="/" aria-label="Flat&Strong home" className="flex items-center gap-2">
+            <BrandLogo size={32} />
+          </Link>
+          <Link href="/" aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F5F5]">
+            <MdClose size={20} color="#1A1A1A" />
+          </Link>
+        </div>
+        <div className="h-[3px] w-full bg-[#F0F0F0]">
+          <div className="h-[3px] bg-[#ffdd00] transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
+        </div>
+      </header>
 
-          {renderContent()}
+      {/* Screen */}
+      <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center px-6 pb-6 pt-2">
+        <div key={screen.id} className={direction === "forward" ? "step-enter-forward" : "step-enter-backward"}>
+          <div className="flex flex-col items-center pb-8 pt-2 text-center">
+            {screen.emoji ? <p className="mb-2.5 text-[22px] leading-7">{screen.emoji}</p> : null}
+            <h1 className="mb-2.5 text-[22px] font-black leading-7 text-[#1A1A1A]">{screen.title}</h1>
+            <p className="text-[15px] leading-[22px] text-[#999]">{screen.subtitle}</p>
+          </div>
+          {content()}
         </div>
       </main>
 
-      {/* Fixed bottom nav */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-white px-4 pt-4 safe-bottom">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="text-sm font-semibold text-neutral-600 hover:text-fs-black"
-          >
-            ← Back
-          </button>
-
-          {/* CTA: hidden for auto-advance screens unless a value is already selected (e.g. back navigation or pre-filled default) */}
-          {(!isAutoAdvance || proceed) && currentScreen.id !== "create_account" ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={!proceed || isUpdating}
-              className={cn(
-                "rounded-full px-6 py-2.5 text-sm font-semibold transition",
-                proceed && !isUpdating
-                  ? "bg-fs-black text-white hover:bg-fs-ink-800"
-                  : "cursor-not-allowed bg-neutral-200 text-neutral-400",
-              )}
-            >
-              {isUpdating ? "Saving…" : currentScreen.id === "welcome" ? "Let's go →" : "Continue →"}
-            </button>
-          ) : (
-            <span />
+      {/* Bottom CTA (the sign-up method screen has its own, under the Google option) */}
+      <div className={cn("sticky bottom-0 border-t border-[#F5F5F5] bg-white pb-[max(16px,env(safe-area-inset-bottom))] pt-3", screen.id === "sign_up_method" && "hidden")}>
+        <div className="mx-auto flex max-w-[520px] flex-col gap-3 px-6">
+          {screen.id !== "sign_up_method" && cta}
+          {screen.id !== "create_account" && screen.id !== "sign_up_method" && screen.id !== "welcome" && (
+            <Link href="/login" className="text-center text-[13px] text-[#AAA]">
+              Already have an account? <span className="font-bold text-[#C77800]">Log in</span>
+            </Link>
           )}
         </div>
       </div>

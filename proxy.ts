@@ -21,6 +21,7 @@ const PUBLIC_ROUTES = [
   "/privacy-policy",
   "/terms-conditions",
   "/contact",
+  "/download", // redirects to the right app store
 ];
 
 function matches(pathname: string, routes: string[]) {
