@@ -109,6 +109,35 @@ const styleIcon = (n: string): IconType =>
                   : n.includes("mobility") || n.includes("flex") ? MdAccessibility
                     : MdFitnessCenter;
 
+// The API's message from a response or an error (camelCase normally; PascalCase from its
+// unhandled-error handler), or a clear note when the server couldn't be reached.
+type ApiLike = { succeeded?: boolean; Succeeded?: boolean; messages?: string[]; Messages?: string[] };
+const apiFailed = (r?: ApiLike | null) => !!r && (r.succeeded === false || r.Succeeded === false);
+const apiMessage = (r?: ApiLike | null) => r?.messages?.[0] ?? r?.Messages?.[0] ?? null;
+function errorMessage(err: unknown, fallback: string): string {
+  const e = err as { status?: number | string; data?: ApiLike | string; error?: string };
+  if (e?.data && typeof e.data === "object" && apiMessage(e.data)) return apiMessage(e.data)!;
+  if (e?.status === "FETCH_ERROR") return "We couldn't reach the server. Check your connection and try again.";
+  if (typeof e?.status === "number") return `${fallback} (server error ${e.status})`;
+  return fallback;
+}
+
+// Google's own sign-in errors, in plain words.
+function firebaseMessage(code: string | undefined, message: string | undefined): string {
+  switch (code) {
+    case "auth/popup-blocked":
+      return "Your browser blocked the Google window. Allow pop-ups for this site and try again.";
+    case "auth/unauthorized-domain":
+      return "Google sign-in isn't enabled for this website address yet. Add it under Firebase › Authentication › Settings › Authorized domains.";
+    case "auth/operation-not-allowed":
+      return "Google sign-in is turned off for this app in Firebase.";
+    case "auth/network-request-failed":
+      return "We couldn't reach Google. Check your connection and try again.";
+    default:
+      return `Google sign-up failed${code ? ` (${code})` : ""}. ${message ?? ""}`.trim();
+  }
+}
+
 const fmtTime = (h: number, m: number) => {
   const period = h >= 12 ? "PM" : "AM";
   const dh = h > 12 ? h - 12 : h === 0 ? 12 : h;
@@ -407,14 +436,14 @@ export function OnboardingFlowWizard() {
     const stop = startBuilding();
     try {
       const res = await signUpByEmail({ email, password: data.password, preferences: preferences() }).unwrap();
-      if (!res.succeeded) {
-        setErrors({ email: res.messages?.[0] ?? "Sign up failed. Please try again." });
+      if (apiFailed(res)) {
+        setErrors({ email: apiMessage(res) ?? "Sign up failed. Please try again." });
         return;
       }
       finished(email);
     } catch (err: unknown) {
-      const msg = (err as { data?: { messages?: string[] } })?.data?.messages?.[0];
-      setErrors({ email: msg ?? "Something went wrong. Please try again." });
+      console.error("Email sign-up failed", err);
+      setErrors({ email: errorMessage(err, "Sign up failed. Please try again.") });
     } finally {
       stop();
       setBuilding(null);
@@ -427,8 +456,19 @@ export function OnboardingFlowWizard() {
     setErrors((p) => ({ ...p, signUpMethod: "" }));
     setGoogleBusy(true);
     let stop: (() => void) | null = null;
+    let result;
     try {
-      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      result = await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (err: unknown) {
+      const { code, message } = (err ?? {}) as { code?: string; message?: string };
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        console.error("Google popup failed", err);
+        setErrors((p) => ({ ...p, signUpMethod: firebaseMessage(code, message) }));
+      }
+      setGoogleBusy(false);
+      return;
+    }
+    try {
       const idToken = await result.user.getIdToken();
       const email = result.user.email;
       if (email) {
@@ -447,17 +487,15 @@ export function OnboardingFlowWizard() {
       }
       stop = startBuilding();
       const res = await signUpByGoogle({ idToken, preferences: preferences() }).unwrap();
-      if (!res.succeeded) {
-        setErrors((p) => ({ ...p, signUpMethod: res.messages?.[0] ?? "Google sign-up failed. Please try again." }));
+      if (apiFailed(res)) {
+        setErrors((p) => ({ ...p, signUpMethod: apiMessage(res) ?? "Google sign-up failed. Please try again." }));
         return;
       }
       await signOut(auth).catch(() => {});
       finished(email);
     } catch (err: unknown) {
-      const code = (err as { code?: string })?.code;
-      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
-      const msg = (err as { data?: { messages?: string[] } })?.data?.messages?.[0];
-      setErrors((p) => ({ ...p, signUpMethod: msg ?? "Google sign-up failed. Please try again." }));
+      console.error("Google sign-up failed", err);
+      setErrors((p) => ({ ...p, signUpMethod: errorMessage(err, "Google sign-up failed. Please try again.") }));
     } finally {
       stop?.();
       setBuilding(null);
