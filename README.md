@@ -1,275 +1,133 @@
 <div align="center">
 
-<img src="public/logo.png" alt="Flat&Strong logo" width="96" />
+<img src="public/logo.png" alt="Flat&Strong logo" width="88" />
 
-# Flat&Strong — Web
+# Flat&Strong
 
-**The web platform for [Flat&Strong](https://flatandstrong.com), a fitness product that builds and adapts training plans for each member and connects them with certified trainers and partner gyms.**
+**A live fitness platform that generates personalised training plans, adapts them session by session, and coaches members through an AI assistant.**
 
 [![Live](https://img.shields.io/badge/live-flatandstrong.com-f8d225?style=flat-square)](https://flatandstrong.com)
+![.NET 8](https://img.shields.io/badge/.NET-8-512bd4?style=flat-square&logo=dotnet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-EF_Core_8-4169e1?style=flat-square&logo=postgresql&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
-![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-multi--stage-2496ed?style=flat-square&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088ff?style=flat-square&logo=githubactions&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-GHCR-2496ed?style=flat-square&logo=docker&logoColor=white)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088ff?style=flat-square&logo=githubactions&logoColor=white)
 
 </div>
 
----
-
-## About the product
-
-Flat&Strong is a live fitness product with three applications, each in its own repository:
-
-| App | What it does | Stack |
-| --- | --- | --- |
-| **Web** (this repo) | Marketing site, web onboarding assessment, partner programme for trainers and gyms, and the admin dashboard for the exercise catalogue | Next.js 16, React 19, TypeScript |
-| **Mobile** | The member app on iOS and Android: plans, workouts, progress, bookings, and the Lakshya AI coach | Expo SDK 54, React Native 0.81 |
-| **API** | Planning engine, accounts, bookings, notifications, and AI orchestration | .NET 8, PostgreSQL |
-
-I designed, built and deployed all three end to end: product and UX, front ends, back end, database, AI features, infrastructure and CI/CD.
-
-This repository is the public one, so this README covers the whole platform as well as the web app.
+I designed, built and run Flat&Strong end to end: a **.NET 8 API**, a **React Native** mobile app, and this **Next.js** web app. The API and mobile repositories are private, so this README describes the backend architecture and the technical decisions behind it.
 
 ---
 
-## System architecture
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Clients
-        M["Mobile app<br/>Expo · React Native"]
-        W["Web app<br/>Next.js 16 (this repo)"]
+    M["Mobile app<br/>iOS · Android"] -- "REST · JWT" --> API
+    W["Web app<br/>this repo"] -- "REST · JWT" --> API
+
+    subgraph API[".NET 8 API · AWS EC2"]
+        direction TB
+        C["Controllers<br/>Mobile · Web · Shared"] --> APP["Application<br/>MediatR commands and queries"]
+        APP --> ENG["Domain engines<br/>plan composer · adaptation · AI coach"]
+        BG["Background workers<br/>push · reminders · AI memory"]
     end
 
-    subgraph Edge["DigitalOcean droplet"]
-        N["Nginx<br/>TLS · gzip · security headers"]
-        C["Docker container<br/>Next.js standalone server"]
-    end
-
-    subgraph Backend["AWS EC2"]
-        A[".NET 8 Web API<br/>Clean Architecture · CQRS"]
-        DB[("PostgreSQL")]
-    end
-
-    subgraph Services["Managed services"]
-        ST[("S3 · Cloudflare R2<br/>media storage")]
-        FB["Firebase<br/>Auth · Cloud Messaging"]
-        AI["OpenAI<br/>Lakshya coach"]
-        RS["Resend<br/>email"]
-        SN["Sentry<br/>monitoring"]
-    end
-
-    W --> N --> C
-    C -- "REST · JWT" --> A
-    M -- "REST · JWT" --> A
-    A --> DB
-    A --> ST
-    A --> AI
-    A --> RS
-    A -- "push" --> FB
-    M --> FB
-    W --> FB
-    M -.-> SN
-    A -.-> SN
+    API --> DB[("PostgreSQL")]
+    API --> EXT["OpenAI · Firebase FCM<br/>S3 / R2 · Resend · Sentry"]
 ```
 
-**Design decisions**
+The API follows **Clean Architecture**. Dependencies point inwards, so business rules never depend on frameworks:
 
-- **One API, two clients.** The API exposes separate controller groups for mobile (`Member`, `Partner`), web (`Coach`) and shared endpoints. Each client gets the shape it needs while sharing one domain model.
-- **The engine decides, the model explains.** Workout prescriptions (load, reps, progression, pain gating) come from deterministic, tested C# code. The LLM only chooses tools and phrases answers. It never invents numbers or writes data without the member confirming.
-- **Stateless web tier.** The Next.js server holds no data. Sessions are signed JWTs, so the container can be rebuilt and replaced on every deploy without downtime concerns.
-
----
-
-## What the web app does
-
-| Area | Highlights |
+| Project | Responsibility |
 | --- | --- |
-| **Marketing site** | Landing page with hero, features, "how it works" and app download sections. `/download` sends iPhone visitors to the App Store and Android visitors to Google Play, so one link or QR code works for both. |
-| **Web onboarding** | A multi-step assessment wizard (goals, body metrics with a custom ruler picker, experience) that builds a personalised plan and hands the member over to the mobile app. Sign-in with Google is handled through Firebase. |
-| **Partner programme** | Proposal pages for trainers and gyms, with charts and an application form. Trainers can work online, at home or at a partner gym. |
-| **Admin dashboard** | Role-based dashboard to manage the exercise catalogue. Each exercise records muscles, movement patterns, planes of motion, equipment, difficulty, contraindications, prerequisites, substitutes, coaching cues and media. |
-| **Mobile deep links** | Serves `apple-app-site-association` and `assetlinks.json` under `/.well-known`, so links to flatandstrong.com open straight in the app (Universal Links and App Links). |
-| **Account flows** | Email confirmation and password reset pages reached from transactional emails. |
+| `Domain` | Entities and core rules. No infrastructure dependencies. |
+| `Application` | Use cases as MediatR commands and queries, FluentValidation validators, the planning engine, and the AI orchestration. |
+| `Persistence` | EF Core 8 on PostgreSQL, with snake_case naming and a separate schema for each bounded area (`auth`, `account`, `exercise`, `workout`, `partner`, `lakshya`). |
+| `Infrastructure` | Adapters for the outside world: the OpenAI client, FCM push, S3 and R2 storage, email, hosted background workers, and rate limiting. |
+| `Api` | Thin controllers grouped by client (`Mobile/Member`, `Mobile/Partner`, `Web/Coach`, `Shared`). |
 
 ---
 
-## Web architecture
+## Key technical decisions
 
-```mermaid
-flowchart TB
-    R["Request"] --> P["proxy.ts<br/>route gating"]
-    P -->|public route| PUB["Marketing · onboarding · partners"]
-    P -->|signed out, protected route| L["/login?callbackUrl=…"]
-    P -->|signed in| D["(dashboard) routes"]
+| Decision | Why |
+| --- | --- |
+| **Deterministic engine, AI only explains** | Training loads, reps and progressions come from tested C# code. The language model picks tools and phrases the answer, and a reply guard on the server blocks any weight that doesn't appear in the data the model was given. This keeps the coach safe and predictable. |
+| **Cheapest correct path first** | Each chat turn tries, in order: an answer straight from the database, then a fixed rule-based reply, then the model. Most messages never reach the LLM, which keeps cost and latency down. |
+| **The model proposes, the user confirms** | AI tools can read data, but they can only *propose* changes, such as swapping an exercise or updating an injury. A change is written only after the member confirms it in the app. |
+| **Provider-agnostic `ILlmClient`** | The AI features depend on an interface, not on OpenAI, so models can be switched per tier through configuration. |
+| **Budgets and telemetry for AI usage** | Every turn logs its tokens, cost and latency. A daily token budget per user and a monthly cost cap protect spending. When the model budget runs out, answers from data and rules keep working. |
+| **Reproducible plan generation** | The plan composer uses a seeded random number generator. The same inputs always produce the same plan, so golden tests can lock its behaviour. |
+| **Controllers per client** | The mobile and web apps each get endpoints shaped for their needs, while sharing one application layer. |
+| **Background work outside requests** | Push notifications, workout reminders and AI memory extraction run as hosted workers, so API responses stay fast. |
+| **Defence at the edge** | Rate limiting per user or IP, a stricter limit on password resets, and centralised error-handling middleware. |
 
-    D --> SC["Server components<br/>getSessionRole() picks the view per role"]
-    SC --> CC["Client components"]
-    CC --> RTK["RTK Query services<br/>account · exercise catalogue · master data · onboarding"]
-    RTK --> BQ["baseQuery<br/>adds token · one shared refresh on 401"]
-    BQ --> API[".NET API"]
+---
 
-    L --> NA["Auth.js v5<br/>Credentials provider"]
-    NA -->|"sign in, then refresh"| API
-```
+## Under the hood
 
-**Authentication and sessions**
+**Workout plan composer.** Builds a member's plan in a pipeline of small, separately tested stages:
 
-- **Sign-in.** Auth.js v5 with a Credentials provider calls the API's sign-in endpoint and stores the access and refresh tokens inside an encrypted JWT session.
-- **Refresh.** The JWT callback decodes the access token's `exp` claim and refreshes it 30 seconds before expiry.
-- **One refresh at a time.** On the client, `baseQuery` shares a single refresh promise, so when several requests get a 401 at once only one refresh runs.
-- **Expired sessions.** If the refresh token has expired, `proxy.ts` redirects to `/login?error=SessionExpired`.
+`Eligibility` → `Selection` → `Structure` → `Prescription` → `Naming`
 
-**Route protection** — `proxy.ts` (Next.js 16's successor to `middleware.ts`) divides routes into three groups:
+- **Eligibility** filters out exercises that clash with injuries, contraindications, available equipment or level.
+- **Selection** scores the candidates and balances training volume per muscle across the week.
+- **Structure** shapes each training day.
+- **Prescription** sets the sets, reps and load.
+- **Naming** labels the days and sessions.
 
-- Auth routes, such as the login and password-reset pages.
-- Public routes, such as marketing, onboarding and partners.
-- Protected routes, which are everything else.
+After every session, an adaptation step applies double progression, holds back progress when the member reports pain, and handles time off training.
 
-Signed-out visitors to a protected route are redirected to login, and returned to the page they wanted afterwards.
+**Lakshya, the AI coach.** Streams replies over Server-Sent Events (SSE) and has six tools: three that read data, two that propose changes, and one that saves a fact to memory. It keeps long-term memory in two ways: background summarisation of conversations, and facts extracted from them. Each request sends a compact "client card" and relies on prompt caching instead of resending the full history. Medical emergencies are answered instantly by a rule and never wait on a model.
 
-**Role-based access** — a typed `ROLE_PERMISSIONS` map decides which permissions each role gets. Server components read the role with `getSessionRole()` and render the matching view for each route.
+---
 
-**State and data**
+## Quality and delivery
 
-- **Server state.** Redux Toolkit with RTK Query handles caching, request deduplication and invalidation.
-- **UI state.** A small set of slices.
-- **Forms.** React Hook Form with Zod schemas, so the same rules validate on the client and inform the types.
-
-**UI system**
-
-- **Components.** [shadcn/ui](https://ui.shadcn.com) on Base UI, with components copied into `components/ui/` (Base Vega style) and variants built with CVA.
-- **Composition.** Compound components are preferred over boolean props.
-- **Shared layouts.** Reusable building blocks for list, form and detail pages, plus TanStack Table data tables, a Lexical rich-text editor and skeleton loaders.
-
-**Performance**
-
-- **Compilation.** The React Compiler is enabled, so components are memoised automatically.
-- **Static assets.** Hashed assets in `/_next/static` are served through Nginx with a one-year immutable cache.
+- **Tests.** xUnit suites cover the planning engine (golden plans, exercise scoring, prescriptions, structure and volume) and the AI coach (router, agent, memory, prompt caching, push). They run in CI before every API deploy.
+- **API pipeline.** GitHub Actions runs the tests, publishes for Linux, generates `appsettings` from secrets for each environment, and deploys to EC2 under systemd. `main` deploys to stage; production deploys only when triggered manually.
+- **Web pipeline.** A multi-stage Docker build pushed to GHCR, deployed over SSH, with a health-checked rollout. The container runs as a non-root user behind Nginx with TLS.
+- **Secrets.** Never committed. They come from GitHub environment secrets or from server-only files.
+- **Monitoring.** Sentry on the API and the mobile app.
 
 ---
 
 ## Tech stack
 
-### Web (this repo)
-
-| Concern | Choice |
+| Layer | Technologies |
 | --- | --- |
-| Framework | Next.js 16 (App Router, `proxy.ts`, standalone output), React 19 with React Compiler |
-| Language | TypeScript (strict), `@/*` path aliases |
-| Styling | Tailwind CSS v4, shadcn/ui (Base UI), `tw-animate-css`, `next-themes` |
-| Auth | Auth.js v5 (Credentials, JWT sessions, token refresh), Firebase Auth (Google sign-in during onboarding) |
-| Data | Redux Toolkit, RTK Query, Axios |
-| Forms and validation | React Hook Form, Zod 4 |
-| Components | TanStack Table, Lexical rich text, React Day Picker, Sonner toasts, Lucide icons, `qrcode.react` |
-| Quality | ESLint 9 (`eslint-config-next`), `tsc --noEmit` type checks |
-
-### Rest of the platform
-
-| Layer | Choice |
-| --- | --- |
-| API | ASP.NET Core 8 Web API. **Clean Architecture**: Domain, Application, Persistence, Infrastructure, Shared and Api projects |
-| Patterns | CQRS with MediatR, FluentValidation, AutoMapper, background workers (`IHostedService`) |
-| Data | PostgreSQL via EF Core 8 and Dapper, SQL functions and seed scripts, NodaTime for time zones |
-| AI | **Lakshya**, an in-app coach using OpenAI with tool calling, a provider-agnostic `ILlmClient`, long-term memory, prompt caching, a deterministic router, and evals |
-| Testing | xUnit suites for the planning engine (golden plans, exercise scoring, prescriptions, volume) and Lakshya (agent, router, memory, prompt caching) |
-| Integrations | Firebase Admin (push), Google and Apple sign-in, S3 and Cloudflare R2 storage, Resend email, PDF and Excel export, Sentry |
-| Mobile | Expo SDK 54, React Native 0.81, Expo Router, NativeWind, Redux Toolkit, Reanimated, MMKV, i18next (English and Nepali), an offline mutation queue, and Sentry |
+| **Backend** | C#, ASP.NET Core 8, MediatR (CQRS), EF Core 8, PostgreSQL, FluentValidation, AutoMapper, ASP.NET Identity with JWT, NodaTime |
+| **AI** | OpenAI (tool calling, SSE streaming), custom orchestration, memory and evals |
+| **Integrations** | Firebase (auth, push), Google and Apple sign-in, AWS S3, Cloudflare R2, Resend, Sentry |
+| **Web** (this repo) | Next.js 16, React 19, TypeScript, Auth.js v5, RTK Query, Tailwind CSS v4, shadcn/ui |
+| **Mobile** | Expo SDK 54, React Native, Redux Toolkit, offline mutation queue |
+| **DevOps** | Docker, GitHub Actions, GHCR, AWS EC2, DigitalOcean, Nginx, Let's Encrypt, Codemagic |
 
 ---
 
-## From design to deployment
+## This repository
 
-### 1. Design
+The web app is the platform's public face and its admin console:
 
-- Mapped product flows for members, trainers, gyms and admins before building, and used HTML mock-ups for the onboarding wizard (see `public/design/`).
-- Kept one visual language across web and mobile: Flat&Strong yellow, a bold display type scale, and light and dark themes.
-- Modelled the domain in SQL first (`auth`, `master`, `exercise`, `account`, `workout`, `partner` and `lakshya` schemas), then built the API and UIs on top of it.
+- a marketing site;
+- a web onboarding assessment;
+- a partner programme for trainers and gyms;
+- an exercise-catalogue dashboard with role-based access.
 
-### 2. Development
-
-- **Conventions:** kebab-case files, no barrel imports, colocated route components in `(components)` and `(content)` route groups, and loading handled at the component level with skeletons.
-- **Environments:** separate `development`, `test` and `production` configurations loaded with `env-cmd`, so the same code builds against each backend.
-- **Testing where it matters:** the planning engine and AI coach have deterministic test suites, which run in CI before any API deploy.
-
-### 3. Deployment
-
-```mermaid
-flowchart LR
-    G["git push main"] --> GA["GitHub Actions"]
-    GA --> B["Docker Buildx<br/>multi-stage build<br/>GHA layer cache"]
-    B --> R[("GHCR<br/>:latest + :sha")]
-    GA -- "SSH" --> S["Droplet<br/>deploy/redeploy.sh"]
-    R --> S
-    S --> H["docker compose pull and up<br/>wait for healthy<br/>prune old images"]
-```
-
-| Concern | How it's handled |
-| --- | --- |
-| **Image** | A three-stage Dockerfile (deps, builder, runner) on `node:22-alpine`. It uses Next.js standalone output for a small image and runs as a non-root user with a health check. |
-| **CI/CD** | On every push to `main`, GitHub Actions builds the image with a layer cache and pushes it to GitHub Container Registry, tagged both `latest` and with the commit SHA. A `concurrency` group serialises deploys, so they never overlap. |
-| **Rollout** | The workflow connects to the server over SSH and runs `deploy/redeploy.sh`. The script syncs the compose and Nginx configs from git, pulls the new image, recreates the container and waits for it to report healthy, then prunes old images. |
-| **Edge** | Nginx on the host terminates TLS with Let's Encrypt (Certbot) and proxies to `127.0.0.1:3000`. It also adds gzip, security headers and long-lived caching for static assets. |
-| **Server hardening** | `deploy/bootstrap.sh` provisions a fresh Ubuntu droplet in one run. It sets up a non-root deploy user, key-only SSH, a UFW firewall, fail2ban, unattended upgrades, Docker and Certbot. |
-| **API** | GitHub Actions runs the test suites and publishes for Linux. It then generates per-environment `appsettings` from secrets and deploys to AWS EC2 under systemd. `main` deploys to stage; `production` deploys only when triggered manually. |
-| **Mobile** | Codemagic builds and signs the iOS app on Apple Silicon and uploads it to TestFlight. Build numbers are taken from App Store Connect and incremented. EAS Build produces Android app bundles. A pre-build check stops a release that points at the wrong API. |
-
-The full runbook is in [DEPLOYMENT.md](DEPLOYMENT.md).
-
----
-
-## Project structure
-
-```
-app/
-├── (auth)/                    # login, reset password
-├── (dashboard)/               # protected admin area
-│   ├── (components)/          # sidebar, overview, quick actions
-│   ├── dashboard/
-│   └── exercise-management/   # catalogue list, create, multi-section edit
-├── api/                       # Auth.js handlers, /.well-known deep-link files
-├── onboarding/                # web assessment wizard
-├── partners/                  # trainer and gym programme pages, application form
-├── download/                  # redirects to the right app store
-└── page.tsx                   # landing page
-components/
-├── ui/                        # shadcn/ui primitives
-├── shared/                    # layouts, data table, skeletons, page header
-├── landing/                   # marketing sections
-└── onboarding-flow/           # wizard, ruler picker
-lib/                           # auth helpers, role permissions, routes, utils
-store/                         # Redux store, RTK Query services and slices
-deploy/  nginx/  Dockerfile  docker-compose.yml  .github/workflows/
-proxy.ts                       # route protection
-auth.ts                        # Auth.js configuration
-```
-
----
-
-## Running locally
-
-Requires **Node.js 20.9+**. The production image uses Node 22.
+It signs in through the API with Auth.js. Tokens refresh automatically, and when several requests fail at once, only one refresh runs.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, uses .env.development
+npm run dev    # http://localhost:3000
 ```
 
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm run start` | Production build and server (`.env.production`) |
-| `npm run build:test` | Build against the staging API (`.env.test`) |
-| `npm run lint` / `npm run lint:fix` | ESLint |
-| `npm run type-check` | TypeScript check with no output |
-| `docker build -t fns-web .` | Production container image |
+Deployment runbook: [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ---
 
 <div align="center">
 
-Designed and built by **[Dipendra Neupane](https://www.linkedin.com/in/dipneupane/)**, software engineer and certified personal trainer.
+Built by **[Dipendra Neupane](https://www.linkedin.com/in/dipneupane/)**, software engineer.
 
 </div>
