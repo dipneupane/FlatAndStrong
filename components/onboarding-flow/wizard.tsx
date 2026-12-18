@@ -17,7 +17,7 @@ import {
   MdAccessibility, MdAccessibilityNew, MdAccessTime, MdBolt, MdChevronLeft, MdChevronRight, MdClose,
   MdDirectionsRun, MdDirectionsWalk, MdErrorOutline, MdFitnessCenter, MdFlag, MdLightbulbOutline,
   MdLocalFireDepartment, MdMan, MdMilitaryTech, MdPerson, MdRepeat, MdReplay, MdSchedule,
-  MdSelfImprovement, MdShield, MdShuffle, MdSportsMartialArts, MdSquareFoot, MdStraighten,
+  MdSelfImprovement, MdShield, MdShuffle, MdSportsMartialArts,
   MdSwapVert, MdSyncAlt, MdTrackChanges, MdTrendingUp, MdWoman,
 } from "react-icons/md";
 import { cn } from "@/lib/utils";
@@ -206,26 +206,6 @@ function BigCard({ active, onClick, icon: Icon, iconSize, label, sub }: {
 
 function InlineError({ text }: { text?: string }) {
   return text ? <p className="-mb-1 text-xs text-[#FF3B30]">{text}</p> : null;
-}
-
-function UnitToggle({ unitId, labels, onSelect }: { unitId: number; labels: [string, string]; onSelect: (id: number) => void }) {
-  return (
-    <div className="mx-auto mb-5 flex w-fit gap-2.5">
-      {[1, 2].map((id, i) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onSelect(id)}
-          className={cn(
-            "rounded-full border-2 px-6 py-2.5 text-sm font-semibold",
-            unitId === id ? "border-[#ffdd00] bg-[#FFFBEB] text-[#1A1A1A]" : "border-[#EBEBEB] bg-[#FAFAFA] text-[#BBBBBB]",
-          )}
-        >
-          {labels[i]}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 function GoogleIcon() {
@@ -591,48 +571,12 @@ export function OnboardingFlowWizard() {
           </div>
         );
 
-      case "measurement":
-        return (
-          <div className="flex gap-3">
-            {[
-              { id: 1, label: "Metric", sub: "kg · cm", icon: MdStraighten },
-              { id: 2, label: "Imperial", sub: "lb · in", icon: MdSquareFoot },
-            ].map((u) => (
-              <BigCard
-                key={u.id}
-                active={data.measurementUnitId === u.id}
-                onClick={() => set({
-                  measurementUnitId: u.id,
-                  heightInCm: (u.id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
-                  weightInKg: (u.id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
-                })}
-                icon={u.icon}
-                iconSize={40}
-                label={u.label}
-                sub={u.sub}
-              />
-            ))}
-          </div>
-        );
-
       case "height":
       case "weight": {
         const isHeight = screen.id === "height";
         const cfg: RulerConfig = isHeight ? (isImperial ? HEIGHT_IMPERIAL : HEIGHT_METRIC) : (isImperial ? WEIGHT_IMPERIAL : WEIGHT_METRIC);
         return (
           <div>
-            <UnitToggle
-              unitId={data.measurementUnitId}
-              labels={isHeight ? ["cm", "ft / in"] : ["kg", "lb"]}
-              onSelect={(id) => {
-                if (id === data.measurementUnitId) return;
-                set({
-                  measurementUnitId: id,
-                  heightInCm: (id === 2 ? HEIGHT_IMPERIAL : HEIGHT_METRIC).default,
-                  weightInKg: (id === 2 ? WEIGHT_IMPERIAL : WEIGHT_METRIC).default,
-                });
-              }}
-            />
             <div className="-mx-6">
               <RulerPicker
                 key={`${screen.id}-${data.measurementUnitId}`}

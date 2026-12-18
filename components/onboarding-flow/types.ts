@@ -21,7 +21,6 @@ export const ALL_SCREENS: ScreenDef[] = [
   { id: "training_style",      emoji: "🧩", title: "Training Style?",                subtitle: "How do you want your week structured?" },
   { id: "gender",              emoji: "👤", title: "What's Your Gender?",            subtitle: "This helps us personalise your training." },
   { id: "age_range",           emoji: "🎂", title: "How Old Are You?",               subtitle: "Age shapes your recovery and intensity." },
-  { id: "measurement",         emoji: "📐", title: "Preferred Measurement Unit?",    subtitle: "Pick the units you're most comfortable with." },
   { id: "height",              emoji: "📏", title: "What's Your Height?",            subtitle: "Used to calculate your personalised metrics." },
   { id: "weight",              emoji: "⚖️", title: "What's Your Weight?",            subtitle: "We'll use this to calibrate your plan." },
   { id: "equipment",           emoji: "🏋️", title: "Available Equipment?",           subtitle: "Select everything you have access to." },
