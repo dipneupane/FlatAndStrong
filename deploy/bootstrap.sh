@@ -173,8 +173,11 @@ as deploy@$( hostname -I | awk '{print $1}' ) ):
        dig +short $DOMAIN     # should return $(hostname -I | awk '{print $1}')
        dig +short $DOMAIN_ALT
 
-  2. First app build & start:
+  2. Create the server-only secrets file (never committed to git):
        cd $APP_DIR
+       (umask 077; printf 'AUTH_SECRET=%s\\n' "\$(openssl rand -base64 48)" > .env.secrets)
+
+     First app build & start:
        sudo docker compose up -d --build
        sudo docker compose logs -f web    # ctrl-c when you see "Ready"
 

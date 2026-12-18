@@ -224,22 +224,33 @@ sudo tail -f /var/log/nginx/error.log
 
 ---
 
-## 8. Updating env vars
+## 8. Env vars and secrets
 
-Server-side env (e.g. `AUTH_SECRET`) is read from `.env.production` at runtime
-because it's copied into the image. To change one:
+Env is split into two files:
 
-1. Edit `.env.production` in the repo, commit, push to `main`.
-2. Auto-deploy runs (or run `./deploy/redeploy.sh` manually).
-3. The build embeds the new `NEXT_PUBLIC_*` vars and the runtime picks up the
-   new `AUTH_SECRET`.
+| File | In git? | Holds |
+|---|---|---|
+| `.env.production` | Yes | Public values only: `NEXT_PUBLIC_*` API URLs, `AUTH_URL`, `AUTH_TRUST_HOST`. Baked into the build. |
+| `.env.secrets` | **No** (gitignored, server only) | `AUTH_SECRET` and any other secret. Injected at runtime by `docker-compose.yml`. |
 
-> `AUTH_SECRET` is currently the demo-looking JWT string from the original
-> `.env.production`. **Rotate it to a real secret before going live:**
-> ```bash
-> openssl rand -base64 48
-> ```
-> Paste the output as the new `AUTH_SECRET=` value in `.env.production`.
+**Create or rotate `.env.secrets` on the droplet** (as the `deploy` user):
+
+```bash
+cd /srv/fns-web
+umask 077
+printf 'AUTH_SECRET=%s\n' "$(openssl rand -base64 48)" > .env.secrets
+sudo docker compose up -d --force-recreate
+```
+
+Rotating `AUTH_SECRET` signs everyone out once; they just log in again.
+`git reset --hard` in `redeploy.sh` leaves this file alone because it is untracked.
+Compose refuses to start the container if `.env.secrets` is missing.
+
+**Public values:** edit `.env.production`, commit and push to `main`. The
+auto-deploy rebuilds the image with the new `NEXT_PUBLIC_*` values.
+
+**Vercel previews** (`vercel.sh`): set `AUTH_SECRET` in the Vercel project's
+Environment Variables. Never put it in a committed `.env.*` file.
 
 ---
 
@@ -251,6 +262,7 @@ because it's copied into the image. To change one:
 | Site loads on IP but not domain | DNS A record missing or wrong — recheck step 1. |
 | 502 Bad Gateway | Container is down or unhealthy. `sudo docker compose ps`, `…logs web`. |
 | `docker compose up` fails on build | Usually a missing `.env.production`. Confirm it exists in the repo and was pulled. |
+| `env file .env.secrets not found` | Create it on the droplet (see step 8). |
 | Out-of-memory during build | The 1 GB droplets are tight. Either resize to 2 GB or add swap: `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab` |
 | SSH locked out | Use the DigitalOcean web console to log in as root and check `/etc/ssh/sshd_config` + `~deploy/.ssh/authorized_keys`. |
 
@@ -262,6 +274,6 @@ because it's copied into the image. To change one:
 - [ ] `bootstrap.sh` finished cleanly
 - [ ] `docker compose ps` shows `fns-web` healthy
 - [ ] `https://flatandstrong.com` returns the app with a valid cert
-- [ ] `AUTH_SECRET` in `.env.production` rotated to a real secret (see step 8)
+- [ ] `.env.secrets` created on the droplet with a fresh `AUTH_SECRET` (see step 8)
 - [ ] GitHub Actions secrets added; a manual workflow run succeeds
 - [ ] HSTS header turned on once HTTPS has been stable for a few days

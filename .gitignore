@@ -152,3 +152,7 @@ temp/
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
+
+# Secrets: never commit. AUTH_SECRET and other server-only values live here.
+.env.secrets
+.env*.local

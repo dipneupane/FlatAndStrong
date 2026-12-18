@@ -20,12 +20,14 @@ services:
     # Bind only to localhost — Nginx on the host terminates TLS and proxies in.
     ports:
       - "127.0.0.1:3000:3000"
-    # Belt-and-suspenders: Next.js auto-loads .env.production at runtime
-    # because NODE_ENV=production, but explicitly injecting it via compose
-    # guarantees AUTH_SECRET / AUTH_URL / AUTH_TRUST_HOST are in process.env
-    # even if Next.js's loader misbehaves.
+    # .env.production (in git) holds only public values: API URLs, AUTH_URL,
+    # AUTH_TRUST_HOST. Secrets such as AUTH_SECRET live in .env.secrets, a
+    # server-only file that is gitignored and never baked into the image.
+    # Compose refuses to start if .env.secrets is missing, so a deploy can
+    # never come up without a secret.
     env_file:
       - .env.production
+      - .env.secrets
     environment:
       NODE_ENV: production
       PORT: "3000"

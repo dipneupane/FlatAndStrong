@@ -62,10 +62,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Server-side runtime needs AUTH_SECRET (and any non-NEXT_PUBLIC_ values)
-# at *runtime*, not just build time. Ship .env.production into the image so
-# the Next.js standalone server auto-loads it (it reads .env.production when
-# NODE_ENV=production) and next-auth / proxy.ts can read those values.
+# Ship .env.production (public values only: API URLs, AUTH_URL,
+# AUTH_TRUST_HOST) so the standalone server auto-loads it.
+# Secrets are NOT in the image: AUTH_SECRET is injected at runtime by
+# docker-compose from the server-only .env.secrets file.
 COPY --from=builder --chown=nextjs:nodejs /app/.env.production ./.env.production
 
 USER nextjs
